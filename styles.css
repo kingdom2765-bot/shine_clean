@@ -1633,3 +1633,10 @@ picture.block{display:block}
 .hero-cta-note{margin-top:2px;font-size:13px;line-height:22px;color:var(--secondary)}
 .hero-cta-note a{color:var(--action);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:767px){.hero-cta-note{display:none}}
+
+.home-work-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.home-work-photos figure{margin:0}
+.home-work-photos img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;display:block}
+.home-work-photos figcaption{font-size:12px;line-height:18px;color:var(--secondary);margin-top:8px}
+.home-work-photos .home-work-photos-note{grid-column:1/-1;font-size:13px;line-height:20px;color:var(--secondary);margin-top:4px}
+@media (max-width:767px){.home-work-photos{display:none}}
