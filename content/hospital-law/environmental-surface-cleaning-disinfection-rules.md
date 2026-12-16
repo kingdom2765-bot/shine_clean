@@ -5,7 +5,7 @@ category: infection-control
 basis: 공식 지침·권고
 slug: environmental-surface-cleaning-disinfection-rules
 title: 환경표면 청소·소독, 법적 의무와 권고는 어떻게 다른가요?
-seo_title: 의료기관 환경표면 청소·소독 기준 | 법적 의무와 권고안 차이 | 원내케어
+seo_title: 의료기관 환경표면 청소·소독 기준 | 법적 의무와 권고안 차이 | 병원청소업체 원내케어
 meta_description: 진료실·대기실 환경표면 청소·소독은 질병관리청 권고안(2022)을 따릅니다. 법정 정기소독, 폐기물·세탁물 보관장소 소독 등 법적 의무와의 차이와 다빈도 접촉 표면 관리법을 확인하세요.
 summary: 질병관리청 환경표면 권고안의 핵심 원칙과 법정 정기소독·보관장소 소독 등 법적 의무의 차이를 구분합니다.
 author: 원내케어

@@ -5,7 +5,7 @@ category: disinfection
 basis: 법적 의무
 slug: clinic-regular-disinfection-duty
 title: 의원도 법정 정기소독을 해야 하나요?
-seo_title: 의원 법정 정기소독 의무는? 병원·건물별 대상과 횟수 | 원내케어
+seo_title: 의원 법정 정기소독 의무는? 병원·건물별 대상과 횟수 | 병원청소업체 원내케어
 meta_description: 의원·치과의원·한의원은 의료기관 항목의 정기소독 대상이 아닙니다. 병원급 기관과 입주 건물의 의무를 구분하고, 소독 횟수·신고된 소독업자·과태료 기준을 확인하세요.
 summary: 의원 자체와 입주 건물의 정기소독 의무를 나누고, 병원급 의료기관의 소독 횟수와 실시 주체를 확인합니다.
 author: 원내케어

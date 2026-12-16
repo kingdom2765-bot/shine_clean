@@ -14,16 +14,16 @@
 .estimate-required-note{font-size:11px;line-height:18px;color:#a42525;text-align:right;margin:-16px 0 20px}
 .estimate-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .estimate-field{display:flex;flex-direction:column;gap:8px;min-width:0}
-.estimate-field label,.estimate-field-label{font-size:13px;line-height:20px;font-weight:500;color:var(--primary)}
+.estimate-field label,.estimate-field-label{font-size:15px;line-height:22px;font-weight:600;color:var(--primary)}
 .estimate-field label>span:not(.estimate-optional),.estimate-field-label>span:last-child{color:#a42525}
-.estimate-field .estimate-optional{color:var(--secondary);font-size:11px;font-weight:400;float:right}
+.estimate-field .estimate-optional{color:var(--secondary);font-size:12px;font-weight:400;float:right}
 .estimate-field-label>span:first-child{color:var(--secondary);font-size:12px;font-weight:400}
-.estimate-field input,.estimate-field select,.estimate-field textarea{font-family:var(--font-family);font-size:15px;line-height:24px;width:100%;min-width:0;padding:12px 16px;border:1px solid transparent;border-radius:0;background:var(--low);color:var(--primary)}
+.estimate-field input,.estimate-field select,.estimate-field textarea{font-family:var(--font-family);font-size:16px;line-height:24px;width:100%;min-width:0;padding:12px 16px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--primary)}
 .estimate-field input,.estimate-field select{height:48px}
 .estimate-field textarea{resize:vertical;min-height:140px;max-height:450px}
-.estimate-field input::placeholder,.estimate-field textarea::placeholder{color:#7b817d;font-size:14px}
+.estimate-field input::placeholder,.estimate-field textarea::placeholder{color:#7b817d;font-size:15px}
 .estimate-field input:focus,.estimate-field select:focus,.estimate-field textarea:focus{border-color:var(--primary);outline-offset:2px}
-.estimate-field small{font-size:11px;line-height:18px;color:var(--secondary)}
+.estimate-field small{font-size:13px;line-height:20px;color:var(--secondary)}
 .estimate-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .estimate-types label{position:relative;min-width:0;cursor:pointer}
 .estimate-types input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -37,20 +37,20 @@
 .estimate-services label{display:flex;align-items:flex-start;gap:12px;background:var(--low);padding:18px 16px;cursor:pointer;border:1px solid transparent}
 .estimate-services label:has(input:checked){border-color:var(--line)}
 .estimate-services input,.estimate-consent input{width:16px;height:16px;accent-color:var(--primary);margin:3px 0 0;flex-shrink:0}
-.estimate-services strong{display:block;font-size:14px;font-weight:500;line-height:22px;color:var(--primary)}
-.estimate-services small{display:block;font-size:12px;line-height:20px;color:var(--secondary);margin-top:4px}
+.estimate-services strong{display:block;font-size:15px;font-weight:600;line-height:22px;color:var(--primary)}
+.estimate-services small{display:block;font-size:13px;line-height:20px;color:var(--secondary);margin-top:4px}
 .estimate-message{margin-top:32px}
 .estimate-consent{padding:24px;background:var(--low);margin-bottom:32px}
 .estimate-consent>label{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
 .estimate-consent strong{display:block;font-size:14px;font-weight:500;line-height:22px;color:var(--primary)}
-.estimate-consent small{display:block;font-size:12px;line-height:20px;color:var(--secondary);margin-top:6px}
+.estimate-consent small{display:block;font-size:13px;line-height:20px;color:var(--secondary);margin-top:6px}
 .estimate-consent details{margin:12px 0 0 28px;font-size:12px;color:var(--secondary)}
 .estimate-consent summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .estimate-consent details p{margin-top:12px;line-height:22px}
 .estimate-submit{display:flex;justify-content:center;align-items:center;gap:24px;width:100%;padding:20px 24px;background:var(--action);color:white;font-size:18px;font-weight:600}
 .estimate-submit:hover{background:var(--primary)}
 .estimate-submit:disabled{opacity:.6;cursor:wait}
-.estimate-submit-note{font-size:11px;line-height:20px;color:var(--secondary);margin-top:12px;text-align:center}
+.estimate-submit-note{font-size:13px;line-height:20px;color:var(--secondary);margin-top:12px;text-align:center}
 .estimate-field-error{color:#a42525;font-size:12px;line-height:20px}
 .estimate-field-error:empty{display:none}
 .estimate-field [aria-invalid="true"]{border-color:#a42525}
@@ -112,3 +112,25 @@
 }
 
 .estimate-restroom{margin-top:20px}
+
+/* 데스크톱에서는 폼 옆에 신뢰 요소를 두고, 오른쪽 여백을 없앱니다. */
+.estimate-form-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+.estimate-reply-promise{margin:0 0 28px;padding:16px 20px;background:#f4f8f4;border-left:3px solid var(--accent);font-size:14px;line-height:24px;color:var(--ink)}
+.estimate-reply-promise strong{display:block;font-size:15px;color:var(--primary);font-weight:600;margin-bottom:2px}
+.estimate-trust{margin-top:32px;padding:28px;background:var(--low);display:flex;flex-direction:column;gap:16px}
+.estimate-trust h2{font-size:20px;line-height:28px;font-weight:600;color:var(--primary)}
+.estimate-trust-lead{font-size:14px;line-height:24px;color:var(--ink)}
+.estimate-trust-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.estimate-trust-stats>div{padding:16px;background:var(--background)}
+.estimate-trust-stats dt{font-size:12px;line-height:18px;color:var(--secondary)}
+.estimate-trust-stats dd{margin:4px 0 0;font-size:22px;line-height:28px;font-weight:600;color:var(--primary)}
+.estimate-trust-proof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.estimate-trust-proof figure{margin:0}
+.estimate-trust-proof img{width:100%;height:110px;object-fit:cover;display:block}
+.estimate-trust-proof figcaption{font-size:12px;line-height:18px;color:var(--secondary);margin-top:6px}
+.estimate-trust-note,.estimate-trust-phone{font-size:13px;line-height:20px;color:var(--secondary)}
+.estimate-trust-note a,.estimate-trust-phone a{color:var(--action);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media (min-width:1080px){
+  .estimate-form-layout{grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:40px}
+  .estimate-trust{position:sticky;top:96px;margin-top:0}
+}

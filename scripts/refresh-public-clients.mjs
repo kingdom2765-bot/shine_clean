@@ -3,12 +3,22 @@ import { pathToFileURL } from 'node:url';
 import { sortPublicClients } from '../public-client-model.js';
 
 const collectionUrl = 'https://firestore.googleapis.com/v1/projects/trading-dashboard-480711/databases/(default)/documents/public_client_records';
+// 같은 병원이 '○○의원'/'○○ 의원'처럼 두 번 등록된 경우 한 번만 노출합니다.
+const displayKey = client => `${client.publicName.replace(/\s+/g, '').replace(/(?:의원|병원)$/, '')}|${(client.address || '').replace(/\s+/g, '')}`;
 export function decodePublicDocuments(documents) {
-  return documents.map(doc => {
+  const decoded = documents.map(doc => {
     const fields = doc.fields || {};
     if (Object.keys(fields).sort().join(',') !== 'address,category,clientGroup,publicName') throw new Error('공개 거래처에 허용되지 않은 필드가 있습니다.');
     return Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value.stringValue]));
   });
+  const byKey = new Map();
+  for (const client of decoded) {
+    const key = displayKey(client);
+    const kept = byKey.get(key);
+    // 표기가 더 완전한 이름을 남깁니다.
+    if (!kept || client.publicName.replace(/\s+/g, '').length > kept.publicName.replace(/\s+/g, '').length) byKey.set(key, client);
+  }
+  return [...byKey.values()];
 }
 export async function refreshPublicClients() {
   let pageToken; const documents = [];

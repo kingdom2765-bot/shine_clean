@@ -7,6 +7,8 @@ test('all built pages use the new brand and preserve the legal business name', a
   const paths = (await readdir(new URL('../', import.meta.url))).filter(name => /^(index|p\d+-.*)\.html$/.test(name));
   for (const path of paths) {
     const doc = new JSDOM(await readFile(new URL(`../${path}`, import.meta.url), 'utf8')).window.document;
+    // Legacy pagination URLs redirect to the listing and carry no site chrome.
+    if (doc.querySelector('meta[http-equiv="refresh"]')) { assert.match(doc.querySelector('meta[name=robots]').content, /noindex/); continue; }
     assert.match(doc.title, /원내케어/, path);
     for (const node of doc.querySelectorAll('meta[content], [alt], [aria-label]')) {
       for (const attribute of ['content', 'alt', 'aria-label']) {
@@ -32,7 +34,7 @@ test('all built pages use the new brand and preserve the legal business name', a
     assert.doesNotMatch(doc.body.textContent.replaceAll('샤인크린환경', ''), /샤인크린|SHINE CLEAN/i, path);
     const schema = doc.querySelector('[type="application/ld+json"]');
     if (schema) {
-      assert.equal(doc.querySelector('meta[property="og:site_name"]')?.content, '원내케어', path);
+      assert.match(doc.querySelector('meta[property="og:site_name"]')?.content || '', /^원내케어(?:\(샤인크린환경\))?$/, path);
       const org = JSON.parse(schema.textContent)['@graph'].find(item => [item['@type']].flat().includes('Organization'));
       assert.equal(org.name, '원내케어');
       assert.equal(org.alternateName, 'WONNAE CARE');

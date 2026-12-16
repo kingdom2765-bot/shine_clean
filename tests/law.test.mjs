@@ -23,7 +23,7 @@ test('every law article displays only its law-check date below the heading', () 
 });
 
 test('law articles expose real content, matching breadcrumb schema and official source links', () => {
-  const post = posts[0];
+  const post = posts.find(item => item.id === 'law-001');
   const doc = new JSDOM(lawDetail(post,config)).window.document;
   assert.equal(doc.querySelectorAll('h1').length,1);
   assert.equal(doc.querySelector('h1').textContent,post.title);

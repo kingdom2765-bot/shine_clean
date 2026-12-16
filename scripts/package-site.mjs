@@ -12,7 +12,7 @@ if (!process.argv.includes('--preview') && analyticsConfig.enabled) await verify
 const pages = await build();
 const output = new URL('_site/', root); await mkdir(output, { recursive: true });
 const assets = ['law.css', 'info.css', 'info.js', 'motion.css', 'motion.js', 'styles.css', 'design-tokens.css', 'work.css', 'estimate.css', 'admin.css', 'app.js', 'work.js', 'estimate.js', 'admin.js', 'admin-model.js', 'client-records.js', 'client-model.js', 'public-client-model.js', 'firebase-client.js'];
-const files = [...pages, ...assets, 'favicon.ico', 'analytics.js', 'analytics-model.js', 'analytics-config.js', 'analytics-admin.js', 'analytics.css', 'robots.txt', ...(base ? ['sitemap.xml'] : [])];
+const files = [...pages, ...assets, 'favicon.ico', 'analytics.js', 'analytics-model.js', 'analytics-config.js', 'analytics-admin.js', 'analytics.css', 'robots.txt', 'llms.txt', ...(base ? ['sitemap.xml'] : [])];
 for (const name of files) {
   await mkdir(new URL('./', new URL(name, output)), { recursive: true });
   await copyFile(new URL(name, root), new URL(name, output));

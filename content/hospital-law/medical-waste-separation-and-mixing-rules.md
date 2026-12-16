@@ -5,7 +5,7 @@ category: medical-waste
 basis: 법적 의무
 slug: medical-waste-separation-and-mixing-rules
 title: 일반폐기물과 의료폐기물이 섞이면 어떻게 되나요? 분리 기준 정리
-seo_title: 일반폐기물·의료폐기물 혼합 규정과 품목별 분리배출 기준 | 원내케어
+seo_title: 일반폐기물·의료폐기물 혼합 규정과 품목별 분리배출 기준 | 병원청소업체 원내케어
 meta_description: 일반폐기물이 의료폐기물과 섞이거나 접촉하면 같은 의료폐기물로 간주됩니다. 수액팩, 앰플, 기저귀, 포장재의 분리배출 기준과 2026년 지침 제4판의 변경점을 확인하세요.
 summary: 의료폐기물 혼합·접촉 시 법적 취급 규정과 미접촉 수액팩·포장재·기저귀 등 품목별 분리배출 기준을 확인합니다.
 author: 원내케어

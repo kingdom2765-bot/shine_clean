@@ -1625,3 +1625,11 @@ a.seoul-district-card:focus-visible { outline:2px solid var(--brand-color); outl
   .phone-number { display:none; }
   .phone-mobile-label { display:inline; }
 }
+
+/* WebP 후보를 먼저 보여주고 <img>는 원본 포맷 대체본으로 남깁니다. */
+.hero-slides picture,.content-hero-image picture,.content-hero picture,.content-section picture{display:contents}
+picture.block{display:block}
+
+.hero-cta-note{margin-top:2px;font-size:13px;line-height:22px;color:var(--secondary)}
+.hero-cta-note a{color:var(--action);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:767px){.hero-cta-note{display:none}}

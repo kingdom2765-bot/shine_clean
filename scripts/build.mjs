@@ -5,6 +5,8 @@ import { sortPublicClients, clientPageSize } from '../public-client-model.js';
 import { clientPagePath, publicPages, searchMetadata, relatedLinks, crawlerPolicy, siteBase } from './seo.mjs';
 import { infoOutputs, relatedInfo, cleanInfoOutputs } from './info-build.mjs';
 import { lawOutputs, cleanLawOutputs } from './law-build.mjs';
+import { faqSchema } from './faq-schema.mjs';
+import { writeLlmsTxt } from './llms-txt.mjs';
 
 const root = new URL('../', import.meta.url);
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
@@ -15,7 +17,7 @@ async function renderWork(source, clients, page = 1) {
   const caseHtml = cases.map(item => `<article class="work-case"><a class="work-case-link" href="${escapeHtml(item.path)}"><div class="work-case-image"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt)}" width="900" height="1600" loading="lazy"><span class="work-image-arrow" aria-hidden="true">↗</span></div><div class="work-case-copy"><div class="work-case-meta"><span>${escapeHtml(item.region)}</span><span>${escapeHtml(item.specialty)}</span></div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><span class="work-case-more">작업사례 보기 <span aria-hidden="true">→</span></span></div></a></article>`).join('\n');
   const pageCount = Math.max(1, Math.ceil(clients.length / clientPageSize));
   if (page > 1) source = source
-    .replace(/<title>.*?<\/title>/s, `<title>병원청소 실적 목록 ${page}페이지 | 원내케어</title>`)
+    .replace(/<title>.*?<\/title>/s, `<title>병원청소 실적 ${page}페이지 | 거래처 목록 - 청소업체 원내케어</title>`)
     .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="원내케어와 함께한 병원·사무실 업체 목록 ${page}/${pageCount}페이지입니다. 등록 업체의 지역과 종목을 확인하세요. 등록된 실제 업체명을 표시합니다."`);
   const pagination = pageCount > 1 ? Array.from({ length: pageCount }, (_, index) => `<a href="./${clientPagePath(index + 1)}#client-directory" aria-label="${index + 1}페이지"${index + 1 === page ? ' aria-current="page"' : ''}>${index + 1}</a>`).join('') : '';
   return source.replaceAll('{{clientCount}}', String(clients.length)).replace('{{publicClientData}}', JSON.stringify(clients).replace(/</g, '\\u003c')).replace('{{clientPage}}', String(page)).replace('{{clientPagination}}', pagination).replace('{{clientSummary}}', `전체 ${clients.length}개 등록 거래처 · 병원 우선 표시 · ${page} / ${pageCount} 페이지`).replace('{{clients}}', clientHtml).replace('{{cases}}', caseHtml);
@@ -23,7 +25,9 @@ async function renderWork(source, clients, page = 1) {
 
 // 공통 영역은 빌드 시 조합하므로 JavaScript 없이도 표시됩니다.
 export async function build(options = {}) {
-  const styleVersion = createHash('sha256').update(await readFile(new URL('styles.css', root))).digest('hex').slice(0,12);
+  const versionedStyles = Object.fromEntries(await Promise.all(['styles.css', 'estimate.css', 'info.css', 'law.css', 'work.css', 'motion.css', 'admin.css', 'analytics.css']
+    .map(async name => [name, createHash('sha256').update(await readFile(new URL(name, root))).digest('hex').slice(0, 12)])));
+  const styleVersion = versionedStyles['styles.css'];
   await copyFile(new URL('functions/lib/analytics-model.js', root), new URL('analytics-model.js', root));
   const config = { ...JSON.parse(await readFile(new URL('site.config.json', root), 'utf8')), ...options.config };
   if (process.env.SITE_URL && !options.config) config.siteUrl = process.env.SITE_URL;
@@ -78,10 +82,12 @@ export async function build(options = {}) {
     }
     if (!publicPages.includes(sourceName)) html = html.replace('</head>', '<link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml"></head>');
     if (sourceName === 'guide/index.html') html = searchMetadata(html, name, config);
+    const faq = faqSchema(html);
+    if (faq) html = html.replace('</head>', `${faq}</head>`);
     if (/\{\{[^}]+\}\}/.test(html)) throw new Error(`${name}: 미완성 템플릿이 있습니다.`);
     if (googleTag) html = html.replace('<head>', `<head>${googleTag}`);
     // Refresh cached styling when the shared stylesheet changes.
-    html = html.replace(/href="(?:\.\/)?styles\.css"/g, `href="./styles.css?v=${styleVersion}"`);
+    for (const [name, version] of Object.entries(versionedStyles)) html = html.replace(new RegExp(`href="(?:\\./)?${name.replace('.', '\\.')}"`, 'g'), `href="./${name}?v=${version}"`);
     // Shared components use checkout-relative URLs, including on nested pages.
     const prefix = '../'.repeat(name.split('/').length - 1) || './';
     html = html.replace(/\b(href|src)="([^"#][^"]*)"/g, (match, attribute, value) => {
@@ -92,9 +98,15 @@ export async function build(options = {}) {
     await mkdir(new URL('./', new URL(name, root)), { recursive: true });
     await writeFile(new URL(name, root), html);
   }
-  // Remove only our own obsolete flat pagination files when the directory shrinks.
-  for (const name of await readdir(root)) if (/^p3-our-work-page-[0-9]+\.html$/.test(name) && !generated.includes(name)) await unlink(new URL(name, root));
+  // When the client list shrinks, keep the old pagination URLs pointing at the listing
+  // instead of dropping pages that search engines already know.
+  for (const name of await readdir(root)) {
+    if (!/^p3-our-work-page-[0-9]+\.html$/.test(name) || generated.includes(name)) continue;
+    const target = `${new URL('p3-our-work.html', config.siteUrl || 'https://www.wonnaecare.co.kr/').href}#client-directory`;
+    await writeFile(new URL(name, root), `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex, follow"><title>병원청소 실적 목록 | 원내케어</title><link rel="canonical" href="${new URL('p3-our-work.html', config.siteUrl || 'https://www.wonnaecare.co.kr/').href}"><meta http-equiv="refresh" content="0; url=./p3-our-work.html#client-directory"></head><body><p>거래처 목록이 통합되었습니다. <a href="./p3-our-work.html#client-directory">병원청소 실적 목록으로 이동</a></p><script>location.replace(${JSON.stringify(target)});</script></body></html>`);
+  }
   const paths = [...publicPages, ...generated, 'guide/', ...info.sitemap, ...law.sitemap];
+  await writeLlmsTxt(root, config);
   const { robots, sitemap } = crawlerPolicy(config, paths, law.lastModified);
   await writeFile(new URL('robots.txt', root), robots);
   if (sitemap) await writeFile(new URL('sitemap.xml', root), sitemap);

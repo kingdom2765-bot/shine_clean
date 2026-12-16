@@ -6,14 +6,21 @@ export function siteBase(value) {
   return url.href.endsWith('/') ? url.href : `${url.href}/`;
 }
 
-export const publicPages = ['index.html', 'p1-hospital-regular-cleaning.html', 'p2-why-specialist.html', 'p3-our-work.html', 'p4-change-guide.html', 'p5-estimate.html', 'area/gangnam.html', 'area/seocho.html', 'clinic/dermatology.html', 'clinic/plastic-surgery.html', 'guide/cost.html', 'guide/faq.html', 'service/hospital-regular-cleaning.html', 'service/area-detail-cleaning.html', 'service/hospital-deep-cleaning.html', 'clinic/dentistry.html', 'clinic/obstetrics-gynecology.html', 'clinic/korean-medicine.html', 'area/songpa.html', 'area/gangdong.html', 'work/jongno-obliv-clinic.html', 'work/gangnam-jcell-clinic.html', 'work/gangnam-daeum-clinic.html'];
-const labels = ['홈', '서비스 제공 범위', '인력·품질관리', '거래처·작업 기록', '업체교체 안내', '무료견적 상담', '강남구 병원청소', '서초구 병원청소', '피부과 청소', '성형외과 청소', '병원청소 비용', '자주 묻는 질문', '병원 정기청소', '공간별 세부 집중청소', '병원 대청소', '치과 청소', '산부인과 청소', '한의원 청소', '송파구 병원청소', '강동구 병원청소', '오블리브 의원 청소 사례', '제이셀 성형외과의원 청소 사례', '다음산부인과 청소 사례'];
+export const publicPages = ['index.html', 'p1-hospital-regular-cleaning.html', 'p2-why-specialist.html', 'p3-our-work.html', 'p4-change-guide.html', 'p5-estimate.html', 'area/gangnam.html', 'area/seocho.html', 'clinic/dermatology.html', 'clinic/plastic-surgery.html', 'guide/cost.html', 'guide/faq.html', 'service/hospital-regular-cleaning.html', 'service/area-detail-cleaning.html', 'service/hospital-deep-cleaning.html', 'clinic/dentistry.html', 'clinic/obstetrics-gynecology.html', 'clinic/korean-medicine.html', 'area/songpa.html', 'area/gangdong.html', 'work/jongno-obliv-clinic.html', 'work/gangnam-jcell-clinic.html', 'work/gangnam-daeum-clinic.html', 'work/gangnam-daeum-equipment-cleaning.html', 'work/gangnam-moon-microwave-cleaning.html', 'work/gangnam-daeum-furniture-glue-removal.html', 'work/gangnam-daeum-steel-shelf-cleaning.html', 'work/gangnam-jcell-chair-caster-cleaning.html', 'work/gangnam-viece-sofa-carpet-cleaning.html', 'work/seocho-snu-floor-cleaning.html'];
+const labels = ['홈', '서비스 제공 범위', '인력·품질관리', '거래처·작업 기록', '업체교체 안내', '무료견적 상담', '강남구 병원청소', '서초구 병원청소', '피부과 청소', '성형외과 청소', '병원청소 비용', '자주 묻는 질문', '병원 정기청소', '공간별 세부 집중청소', '병원 대청소', '치과 청소', '산부인과 청소', '한의원 청소', '송파구 병원청소', '강동구 병원청소', '오블리브 의원 청소 사례', '제이셀 성형외과의원 청소 사례', '다음산부인과 청소 사례', '다음산부인과 의료기기 하단 청소 사례', '문클리닉 전자레인지 내부 청소 사례', '다음산부인과 가구 풀 제거 사례', '다음산부인과 철제 선반 먼지 제거 사례', '제이셀 성형외과의원 의자 바퀴 청소 사례', '비에체피부과 소파·카펫 청소 사례', '에스앤유 여성의원 바닥 청소 사례'];
 export const pageUrl = (base, path) => base ? new URL(path === 'index.html' ? './' : path, base).href : null;
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 export function relatedLinks(path) {
   if (!publicPages.includes(path)) return '';
   const links = {
     'work/gangnam-daeum-clinic.html': [16, 6, 12, 3, 5],
+    'work/gangnam-daeum-equipment-cleaning.html': [16, 6, 13, 3, 5],
+    'work/gangnam-moon-microwave-cleaning.html': [8, 6, 13, 3, 5],
+    'work/gangnam-daeum-furniture-glue-removal.html': [16, 6, 13, 3, 5],
+    'work/gangnam-daeum-steel-shelf-cleaning.html': [16, 6, 13, 3, 5],
+    'work/gangnam-jcell-chair-caster-cleaning.html': [9, 6, 13, 3, 5],
+    'work/gangnam-viece-sofa-carpet-cleaning.html': [8, 6, 13, 3, 5],
+    'work/seocho-snu-floor-cleaning.html': [16, 7, 13, 3, 5],
     'work/gangnam-jcell-clinic.html': [9, 6, 13, 3, 5],
     'work/jongno-obliv-clinic.html': [8, 13, 12, 3, 5],
     'index.html': [2, 3, 4, 10, 11],
@@ -44,14 +51,36 @@ export function relatedLinks(path) {
   return `<aside class="related-pages" aria-label="관련 서비스 안내"><h2>${heading}</h2><p>${description}</p><nav aria-label="관련 정보">${indexes.filter(index => publicPages[index] !== path).map(index => `<a href="./${publicPages[index]}">${relatedLabels[index] || labels[index]} <span aria-hidden="true">↗</span></a>`).join('')}<a href="./info/">병원청소 관리정보 <span aria-hidden="true">↗</span></a></nav></aside>`;
 }
 
+// 확인된 정보만 구조화 데이터에 넣습니다. 근거가 없는 값(영업시간·가격대 등)은 비웁니다.
+export const organizationProfile = (config, base, id = base ? `${base}#organization` : '#organization') => {
+  const areaServed = config.serviceAreas.map(name => ({ '@type': 'AdministrativeArea', name }));
+  return {
+    '@type': config.businessAddress ? ['Organization', 'LocalBusiness'] : 'Organization',
+    '@id': id,
+    name: config.businessName,
+    ...(config.telephone ? { telephone: config.telephone } : {}),
+    areaServed,
+    ...(config.businessNumber ? { taxID: config.businessNumber } : {}),
+    ...(config.businessAddress ? { address: { '@type': 'PostalAddress', streetAddress: config.businessAddress, addressLocality: '서울특별시 강남구', addressRegion: '서울특별시', addressCountry: 'KR' } } : {}),
+    ...(config.geo ? { geo: { '@type': 'GeoCoordinates', latitude: config.geo.latitude, longitude: config.geo.longitude } } : {}),
+    ...(config.sameAs?.length ? { sameAs: config.sameAs } : {}),
+    ...(base ? { url: base } : {}),
+    ...(config.legalName ? { legalName: config.legalName } : {}),
+    ...(config.brandEnglishName ? { alternateName: config.brandEnglishName } : {}),
+    ...(base ? { logo: new URL('assets/brand/wonnae-care.svg', base).href } : {}),
+  };
+};
+
 export function searchMetadata(html, path, config) {
   const base = siteBase(config.siteUrl);
   const url = pageUrl(base, path);
   const title = html.match(/<title>(.*?)<\/title>/s)?.[1] || config.businessName;
   const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1] || '';
   const organizationId = base ? `${base}#organization` : '#organization';
-  const areaServed = config.serviceAreas.map(name => ({ '@type': 'AdministrativeArea', name }));
-  const graph = [{ '@type': config.businessAddress ? ['Organization', 'LocalBusiness'] : 'Organization', '@id': organizationId, name: config.businessName, telephone: config.telephone, areaServed, ...(config.businessNumber ? { taxID: config.businessNumber } : {}), ...(config.businessAddress ? { address: { '@type': 'PostalAddress', streetAddress: config.businessAddress, addressCountry: 'KR' } } : {}), ...(base ? { url: base } : {}) },
+  const displayName = config.legalName ? `${config.businessName}(${config.legalName})` : config.businessName;
+  const organization = organizationProfile(config, base, organizationId);
+  const areaServed = organization.areaServed;
+  const graph = [organization,
     { '@type': 'WebPage', name: title, description, inLanguage: 'ko-KR', ...(url ? { '@id': url, url } : {}), about: { '@id': organizationId } }];
   const serviceNames = {
     'index.html': '병원청소',
@@ -70,10 +99,7 @@ export function searchMetadata(html, path, config) {
     'area/seocho.html': '서초구 병원청소',
   };
   if (serviceNames[path]) graph.push({ '@type': 'Service', name: serviceNames[path], serviceType: serviceNames[path], provider: { '@id': organizationId }, areaServed, ...(url ? { url } : {}) });
-  if (config.legalName) graph[0].legalName = config.legalName;
-  if (config.brandEnglishName) graph[0].alternateName = config.brandEnglishName;
-  if (base) graph[0].logo = new URL('assets/brand/wonnae-care.svg', base).href;
-  if (path === 'index.html' && base) graph.push({ '@type': 'WebSite', '@id': `${base}#website`, name: config.businessName, ...(config.brandEnglishName ? { alternateName: config.brandEnglishName } : {}), url: base });
+  if (path === 'index.html' && base) graph.push({ '@type': 'WebSite', '@id': `${base}#website`, name: displayName, ...(config.legalName ? { alternateName: [config.businessName, config.legalName] } : config.brandEnglishName ? { alternateName: config.brandEnglishName } : {}), url: base });
   const category = { work: '병원청소 작업사례', area: '지역별 청소', clinic: '진료과별 청소', guide: '청소 정보', service: '병원청소' }[path.split('/')[0]];
   if (category && base) graph.push({ '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: '홈', item: base },
@@ -83,10 +109,13 @@ export function searchMetadata(html, path, config) {
   ] });
   const naverMeta = config.naverSiteVerification ? `<meta name="naver-site-verification" content="${escapeHtml(config.naverSiteVerification)}">` : '';
   const googleMeta = config.googleSiteVerification ? `<meta name="google-site-verification" content="${escapeHtml(config.googleSiteVerification)}">` : '';
-  const image = new URL('assets/clinic-lobby-wonnae.png', base || 'https://www.wonnaecare.co.kr/').href;
-  const imageMeta = html.includes('property="og:image"') ? '' : `<meta property="og:image" content="${escapeHtml(image)}">`;
+  const ogImage = new URL('assets/og/wonnae-care-og.jpg', base || 'https://www.wonnaecare.co.kr/').href;
+  const ownImage = html.match(/property="og:image" content="([^"]*)"/)?.[1];
+  const image = ownImage || ogImage;
+  const imageMeta = ownImage ? '' : `<meta property="og:image" content="${escapeHtml(image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="원내케어 병원청소 안내">`;
+  const twitterMeta = `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(title)}"><meta name="twitter:description" content="${escapeHtml(description)}"><meta name="twitter:image" content="${escapeHtml(image)}">`;
   const schema = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
-  return html.replace('</head>', `<link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml">${naverMeta}${googleMeta}${imageMeta}${url ? `<link rel="canonical" href="${escapeHtml(url)}"><meta property="og:url" content="${escapeHtml(url)}">` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="${escapeHtml(config.businessName)}"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><script type="application/ld+json">${schema}</script></head>`);
+  return html.replace('</head>', `<link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml">${naverMeta}${googleMeta}${imageMeta}${url ? `<link rel="canonical" href="${escapeHtml(url)}"><meta property="og:url" content="${escapeHtml(url)}">` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="${escapeHtml(displayName)}"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}">${twitterMeta}<script type="application/ld+json">${schema}</script></head>`);
 }
 
 export function crawlerPolicy(config, paths, lastModified = {}) {

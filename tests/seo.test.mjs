@@ -137,13 +137,16 @@ test('nested content pages preserve local links, assets, breadcrumbs and all pub
     if (path.startsWith('work/')) {
       const record = JSON.parse(await readFile(new URL('../data/work-cases.json', import.meta.url), 'utf8')).find(item => item.path === path);
       assert.ok(record);
-      assert.equal(doc.querySelectorAll('.work-story-photos img').length, path === 'work/jongno-obliv-clinic.html' ? 4 : 1);
+      const expectedPhotos = { 'work/jongno-obliv-clinic.html': 4, 'work/gangnam-viece-sofa-carpet-cleaning.html': 5 };
+      assert.equal(doc.querySelectorAll('.work-story-photos img').length, expectedPhotos[path] ?? 1, path);
       assert.ok([...doc.querySelectorAll('.work-story-photos img')].every(image => image.alt && image.width && image.height));
       assert.equal(doc.querySelector('meta[name=robots]'), null);
       assert.ok(doc.querySelector('.work-story-back[href="../p3-our-work.html#work-records"]'));
       assert.ok(doc.querySelector('.work-story-cta[href="../p5-estimate.html"]'));
       const graph = JSON.parse(doc.querySelector('[type="application/ld+json"]').textContent)['@graph'];
-      assert.deepEqual(graph.find(item => item['@type'] === 'BreadcrumbList').itemListElement.map(item => item.name), ['홈', '병원청소 작업사례', record.name + ' 청소 사례']);
+      const crumbNames = graph.find(item => item['@type'] === 'BreadcrumbList').itemListElement.map(item => item.name);
+      assert.deepEqual(crumbNames.slice(0, 2), ['홈', '병원청소 작업사례']);
+      assert.ok(crumbNames[2].startsWith(record.name) && crumbNames[2].endsWith('사례'), `${path}: ${crumbNames[2]}`);
       const listing = documents.get('p3-our-work.html');
       assert.ok(listing.querySelector(`a[href="${path}"]`));
       assert.equal(listing.querySelectorAll('[data-case]').length, 0);

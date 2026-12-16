@@ -1,7 +1,9 @@
+# 이전 GitHub 기본 주소(kingdom2765-bot.github.io/shine_clean)용 보관 자료입니다.
+# 현재 서비스는 www.wonnaecare.co.kr 이며, 실제 배포본의 robots.txt는 scripts/build.mjs가 생성합니다.
 User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: *
 Allow: /
 
-Sitemap: https://kingdom2765-bot.github.io/shine_clean/sitemap.xml
+Sitemap: https://www.wonnaecare.co.kr/sitemap.xml

@@ -17,5 +17,12 @@
   "brandEnglishName": "WONNAE CARE",
   "legalName": "샤인크린환경",
   "naverSiteVerification": "95f95c7002c38b73d4a595c9a00d051e7e1a8a19",
-  "googleSiteVerification": "HU0szc2zk2sPf95NrEffNC5HbdHwfHCsnlr0SqIkD8w"
+  "googleSiteVerification": "HU0szc2zk2sPf95NrEffNC5HbdHwfHCsnlr0SqIkD8w",
+  "sameAs": [
+    "https://blog.naver.com/kingdom2765"
+  ],
+  "geo": {
+    "latitude": 37.506222,
+    "longitude": 127.05306
+  }
 }

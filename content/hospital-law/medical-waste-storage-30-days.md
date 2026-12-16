@@ -5,7 +5,7 @@ category: medical-waste
 basis: 법적 의무
 slug: storage-30-days-without-inpatient-room
 title: 입원실 없는 의원의 의료폐기물 30일 보관, 조건은 무엇인가요?
-seo_title: 입원실 없는 의원 의료폐기물 30일 보관 조건 | 원내케어
+seo_title: 입원실 없는 의원 의료폐기물 30일 보관 조건 | 병원청소업체 원내케어
 meta_description: 입원실 없는 의원·치과의원·한의원의 일반의료폐기물은 4℃ 이하 냉장보관 등 네 조건을 모두 갖추면 30일 보관 기준이 적용됩니다. 조건별 보관기간과 냉장시설 기준을 법령 원문으로 확인하세요.
 summary: 기관 종류·입원실 유무·폐기물 종류·냉장 온도, 네 조건과 보관기간·혼합 보관의 예외를 확인합니다.
 author: 원내케어

@@ -5,7 +5,7 @@ category: infection-control
 basis: 법적 의무
 slug: clinic-hospital-infection-control-duties
 title: 의원과 병원, 감염관리 의무는 어디서 갈리나요?
-seo_title: 의원·병원 감염관리 의무 차이 | 100병상 기준·전담 인력 | 원내케어
+seo_title: 의원·병원 감염관리 의무 차이 | 100병상 기준·전담 인력 | 병원청소업체 원내케어
 meta_description: 감염관리위원회·감염관리실 설치는 100병상 이상 병원급이 대상입니다. 전담 근무의 별도 기준, 의원에도 적용되는 교육·위생 의무, 공식 권고와 정책 계획을 구분해 확인하세요.
 summary: 100병상 설치 기준과 전담 근무 기준을 나누고, 의원에도 적용되는 교육·위생 의무와 공식 권고를 확인합니다.
 author: 원내케어
