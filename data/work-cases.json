@@ -28,5 +28,75 @@
     "image": "assets/work/gangnam-daeum/chair-floor-protectors.jpg",
     "alt": "다음산부인과 의자 다리에 설치한 바닥 긁힘 방지 보호캡",
     "description": "의자에 긁히는 바닥 코팅을 보호하기 위해 보호캡을 직접 구매해 설치한 이야기를 소개해 드릴게요."
+  },
+  {
+    "path": "work/gangnam-daeum-equipment-cleaning.html",
+    "title": "강남구 산부인과 청소 사례 | 다음산부인과 의료기기 하단부 먼지 제거",
+    "region": "서울 강남구",
+    "specialty": "산부인과",
+    "name": "다음산부인과",
+    "image": "assets/work/gangnam-daeum/equipment-base-dust-removal.jpg",
+    "alt": "다음산부인과 의료기기 하단부와 주변 공간",
+    "description": "평소 눈에 잘 들어오지 않는 의료기기 하단부의 먼지를 제거한 청소 사례를 소개해 드릴게요."
+  },
+  {
+    "path": "work/gangnam-moon-microwave-cleaning.html",
+    "title": "강남구 피부과 청소 사례 | 문클리닉 전자레인지 내부 청소",
+    "region": "서울 강남구",
+    "specialty": "피부과",
+    "name": "문클리닉",
+    "image": "assets/work/gangnam-moon/microwave-interior.jpg",
+    "alt": "문클리닉 전자레인지 내부와 유리 회전판",
+    "description": "매일 사용하는 작은 생활가전도 함께 살펴봐요. 문클리닉의 전자레인지 내부 청소 이야기를 소개해 드릴게요."
+  },
+  {
+    "path": "work/gangnam-daeum-furniture-glue-removal.html",
+    "title": "강남구 산부인과 청소 사례 | 다음산부인과 가구 풀 제거",
+    "region": "서울 강남구",
+    "specialty": "산부인과",
+    "name": "다음산부인과",
+    "image": "assets/work/gangnam-daeum/furniture-glue-removal.jpg",
+    "alt": "다음산부인과 가구 표면에 남아 있는 풀 자국",
+    "description": "평소 닦아도 남아 있던 가구의 풀 자국, 다음산부인과의 가구 풀 제거 사례를 소개해 드릴게요."
+  },
+  {
+    "path": "work/gangnam-daeum-steel-shelf-cleaning.html",
+    "title": "강남구 산부인과 청소 사례 | 다음산부인과 철판선반 먼지 제거",
+    "region": "서울 강남구",
+    "specialty": "산부인과",
+    "name": "다음산부인과",
+    "image": "assets/work/gangnam-daeum/steel-shelf-dust-removal.jpg",
+    "alt": "다음산부인과의 여러 단으로 된 철판선반 표면",
+    "description": "놓치기 쉬운 선반 안쪽과 아래쪽도 함께 살펴봐요. 다음산부인과의 철판선반 먼지 제거 사례를 소개해 드릴게요."
+  },
+  {
+    "path": "work/gangnam-jcell-chair-caster-cleaning.html",
+    "title": "강남구 성형외과 청소 사례 | 제이셀 성형외과 의자바퀴 오물 제거",
+    "region": "서울 강남구",
+    "specialty": "성형외과",
+    "name": "제이셀 성형외과",
+    "image": "assets/work/gangnam-jcell/chair-caster-cleaning.jpg",
+    "alt": "제이셀 성형외과 의자의 바퀴와 하단부",
+    "description": "바닥과 맞닿는 의자바퀴도 함께 살펴봐요. 제이셀 성형외과의 의자바퀴 오물 제거 사례를 소개해 드릴게요."
+  },
+  {
+    "path": "work/gangnam-viece-sofa-carpet-cleaning.html",
+    "title": "강남구 피부과 청소 사례 | 비에체피부과 소파·카펫 청소",
+    "region": "서울 강남구",
+    "specialty": "피부과",
+    "name": "비에체피부과",
+    "image": "assets/work/gangnam-viece/sofa-frame.jpg",
+    "alt": "비에체피부과 소파의 등받이와 좌석 부분",
+    "description": "편하게 앉는 소파부터 집기 주변 카펫까지, 비에체피부과의 소파·카펫 청소 사례를 소개해 드릴게요."
+  },
+  {
+    "path": "work/seocho-snu-floor-cleaning.html",
+    "title": "서초구 산부인과 청소 사례 | 에스앤유 여성의원 바닥 세정",
+    "region": "서울 서초구",
+    "specialty": "산부인과",
+    "name": "에스앤유 여성의원",
+    "image": "assets/work/seocho-snu/floor-cleaning.jpg",
+    "alt": "에스앤유 여성의원 출입문과 벽면 주변의 실내 바닥",
+    "description": "매일 발걸음이 이어지는 바닥도 꾸준히 살펴봐요. 에스앤유 여성의원의 바닥 세정 사례를 소개해 드릴게요."
   }
 ]
