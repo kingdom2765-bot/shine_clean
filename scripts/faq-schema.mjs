@@ -5,7 +5,13 @@ const decode = value => String(value)
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
   .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 
-export const textOf = content => decode(content.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+export const textOf = content => decode(content
+  .replace(/<\/(?:p|li|h[1-6]|div|summary|blockquote|tr|td|th)>/gi, ' ')
+  .replace(/<br\s*\/?>/gi, ' ')
+  .replace(/<[^>]*>/g, ''))
+  .replace(/[↗→←]/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
 
 const cleanQuestion = value => value.replace(/^(?:Q\d*[.)]?\s*|Q\.\s*)/, '').trim();
 
