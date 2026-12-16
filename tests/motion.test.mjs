@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom';
 
 const source = await readFile(new URL('../motion.js', import.meta.url), 'utf8');
 function harness({ reduced = false, observe = true } = {}) {
-  const dom = new JSDOM('<main><section class="motion-hero"><h1 data-hero-part>청소 안내</h1></section><span data-count>98.4% 갱신율</span><ol class="process-steps"><li>상담</li></ol><h2>거래처 안내</h2><div class="work-client-grid"><article>거래처</article></div></main>', { runScripts: 'outside-only' });
+  const dom = new JSDOM('<main><section class="motion-hero"><h1 data-hero-part>청소 안내</h1></section><span data-count>107개소</span><ol class="process-steps"><li>상담</li></ol><h2>거래처 안내</h2><div class="work-client-grid"><article>거래처</article></div></main>', { runScripts: 'outside-only' });
   const win = dom.window;
   const listeners = [];
   const preference = { matches: reduced, addEventListener: (_, fn) => listeners.push(fn) };
@@ -31,7 +31,7 @@ function harness({ reduced = false, observe = true } = {}) {
 
 test('reduced motion keeps final figures and mobile-friendly original content immediately available', () => {
   const app = harness({ reduced: true });
-  assert.equal(app.doc.querySelector('[data-count]').textContent, '98.4% 갱신율');
+  assert.equal(app.doc.querySelector('[data-count]').textContent, '107개소');
   assert.equal(app.doc.querySelector('.motion-enabled'), null);
   assert.ok(app.doc.querySelector('.process-complete'));
   assert.equal(app.pending.size, 0);
@@ -41,11 +41,11 @@ test('reduced motion keeps final figures and mobile-friendly original content im
 test('changing motion preference during counting restores final values and cancels observers and frames', () => {
   const app = harness();
   app.enter(); app.frame(0); app.frame(300);
-  assert.equal(app.doc.querySelector('.motion-sr-only').textContent, '98.4% 갱신율');
+  assert.equal(app.doc.querySelector('.motion-sr-only').textContent, '107개소');
   const visual = app.doc.querySelector('[data-count] [aria-hidden]');
-  assert.notEqual(visual.textContent, '98.4% 갱신율');
+  assert.notEqual(visual.textContent, '107개소');
   app.reduce(); app.frame(400);
-  assert.equal(visual.textContent, '98.4% 갱신율');
+  assert.equal(visual.textContent, '107개소');
   assert.equal(app.pending.size, 0);
   assert.ok(app.disconnected());
   app.dom.window.close();
@@ -53,7 +53,7 @@ test('changing motion preference during counting restores final values and cance
 
 test('without observer support final text remains readable', () => {
   const app = harness({ observe: false });
-  assert.equal(app.doc.querySelector('[data-count]').textContent, '98.4% 갱신율');
+  assert.equal(app.doc.querySelector('[data-count]').textContent, '107개소');
   assert.ok(app.doc.querySelector('.process-complete'));
   app.dom.window.close();
 });
