@@ -1,0 +1,48 @@
+name: 빌드·배포
+
+# main에 반영된 소스를 테스트한 뒤, GitHub Pages가 바라보는 codex/site-release 브랜치로
+# 빌드 산출물만 밀어 넣습니다. 손으로 하던 package → 배포 브랜치 push를 대신합니다.
+#
+# GitHub App(Pickle) 권한에는 workflow 파일 쓰기(workflows)가 없어 자동으로 추가하지 못했습니다.
+# 저장소 관리자 권한으로 아래 파일을 `.github/workflows/build-and-publish.yml` 로 옮겨 커밋하면
+# 이후 main push 때 자동 테스트·배포가 동작합니다.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-deploy
+  cancel-in-progress: false
+
+jobs:
+  test-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+      - name: Publish build to codex/site-release
+        env:
+          GITHUB_SHA_VALUE: ${{ github.sha }}
+          GITHUB_REPOSITORY_VALUE: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ORIGIN="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY_VALUE}.git"
+          cd _site
+          git init -q -b publish
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publish site build from ${GITHUB_SHA_VALUE:0:7}"
+          git push --force "$ORIGIN" publish:codex/site-release

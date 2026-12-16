@@ -17,6 +17,14 @@
 
 `robots.txt`는 OAI-SearchBot과 일반 검색봇의 공개 페이지 접근을 허용하며 `https://www.wonnaecare.co.kr/sitemap.xml`을 안내합니다. 배포물의 robots.txt는 정식 도메인 최상위 `/robots.txt`에 제공합니다. `deployment/host-root/robots.txt`와 `scripts/deploy-host-robots.ps1`은 이전 GitHub 기본 주소용 보관 자료이며 현재 도메인 배포에 사용하지 않습니다. CDN·호스팅 방화벽의 봇 허용 상태는 실제 배포 환경에서 별도 확인해야 합니다.
 
+## 자동 배포(준비됨, 관리자 1회 설정 필요)
+
+`deployment/workflows/build-and-publish.yml`에 `main` push 시 `npm ci → npm test → npm run package` 후
+`codex/site-release`로 산출물만 밀어 넣는 워크플로가 준비되어 있습니다. GitHub App 권한에 워크플로 파일
+쓰기(`workflows`)가 없어 `.github/workflows/`로 바로 올리지 못했으므로, 저장소 관리자 권한으로 이 파일을
+`.github/workflows/build-and-publish.yml`로 옮겨 한 번만 커밋하면 이후 배포가 자동화됩니다.
+그 전까지는 `npm run package` 후 `_site/`를 `codex/site-release`에 반영하는 수동 절차를 사용합니다.
+
 ## 거래처 페이지와 동기화
 
 카드는 한 페이지에 12개씩 표시합니다. 첫 페이지는 `p3-our-work.html`, 다음 페이지는 `p3-our-work-page-2.html` 형식입니다. 페이지 번호는 실제 `<a href>` 링크이며, JavaScript 없이도 해당 페이지에 필요한 카드와 이동 링크가 포함됩니다. 페이지마다 자신의 canonical을 사용합니다. 분류·지역·종목 필터를 제공하며, 상단에는 전체 등록 거래처 수만 표시합니다. 필터는 URL 쿼리에 보존되며 페이지 이동 후에도 적용됩니다. 초기 HTML의 공개 전용 JSON을 이용하므로 Firestore 연결이 실패해도 최근 스냅샷으로 필터링할 수 있습니다. 필터 없이 접근하면 기존처럼 전체 거래처를 병원 우선으로 표시합니다.
