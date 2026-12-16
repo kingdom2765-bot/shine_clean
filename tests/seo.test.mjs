@@ -35,7 +35,9 @@ test('built pages contain accurate copy, approved metrics and crawlable twelve-c
     const html = await readFile(new URL(`../${path}`, import.meta.url), 'utf8');
     const doc = new JSDOM(html).window.document;
     assert.equal(doc.querySelectorAll('h1').length, 1);
-    assert.doesNotMatch(doc.documentElement.outerHTML, /\bISO\b|살균|sanitation|sterile|disinfect/i);
+    // 링크 주소(예: /hospital-law/disinfection/)는 제외하고 화면에 보이는 문구만 검사합니다.
+    const visibleCopy = doc.documentElement.outerHTML.replace(/\s(?:href|src|srcset|action)="[^"]*"/g, '');
+    assert.doesNotMatch(visibleCopy, /\bISO\b|살균|sanitation|sterile|disinfect/i);
     assert.ok(doc.querySelector('.related-pages a[href]'));
     assert.equal(doc.querySelector('header a[href$="p3-our-work.html#clients"]').textContent, '병원청소 실적');
     for (const nav of doc.querySelectorAll('header .desktop-nav, header .mobile-nav')) {

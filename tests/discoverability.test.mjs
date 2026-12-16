@@ -25,7 +25,10 @@ test('Q&A sections carry FAQPage data that matches the visible questions and ans
     'guide/cost.html': 4,
     'service/hospital-regular-cleaning.html': 4,
     'clinic/dentistry.html': 4,
-    'area/gangnam.html': 3,
+    'area/gangnam.html': 6,
+    'area/seocho.html': 6,
+    'area/songpa.html': 6,
+    'area/gangdong.html': 6,
   };
   for (const [path, count] of Object.entries(expectCounts)) {
     const doc = new JSDOM(await readFile(new URL(path, root), 'utf8')).window.document;

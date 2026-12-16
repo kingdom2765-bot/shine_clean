@@ -1640,3 +1640,16 @@ picture.block{display:block}
 .home-work-photos figcaption{font-size:12px;line-height:18px;color:var(--secondary);margin-top:8px}
 .home-work-photos .home-work-photos-note{grid-column:1/-1;font-size:13px;line-height:20px;color:var(--secondary);margin-top:4px}
 @media (max-width:767px){.home-work-photos{display:none}}
+
+/* 지역 페이지: 지역 개요·생활권 실무 노트 */
+.area-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px;margin:26px 0 0;padding:24px 26px;background:var(--low);border:1px solid var(--card-border);border-radius:14px}
+.area-facts>div{display:grid;gap:4px;align-content:start}
+.area-facts dt{color:var(--secondary);font-size:13px;line-height:20px}
+.area-facts dd{margin:0;font-size:15px;line-height:1.7;word-break:keep-all}
+.area-fact-note{margin-top:14px;font-size:13px;line-height:20px;color:var(--secondary)}
+.area-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:26px}
+.area-notes>article{padding:22px 24px;background:var(--surface);border:1px solid var(--card-border);border-left:3px solid var(--brand-color);border-radius:12px}
+.area-notes h3{margin:0 0 8px;font-size:17px;line-height:1.5}
+.area-notes p{margin:0;font-size:14.5px;line-height:1.8;color:var(--ink);word-break:keep-all}
+@media (max-width:900px){.area-facts,.area-notes{grid-template-columns:1fr}}
+@media (max-width:767px){.area-facts{padding:20px}.area-notes>article{padding:18px 20px}}

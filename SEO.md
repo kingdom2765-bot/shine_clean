@@ -7,6 +7,16 @@
 - 등록 거래처 수와 현재 운영 현장 수를 구분합니다. 메인과 전문업체 페이지의 숫자는 공개 거래처 스냅샷에서 함께 집계합니다.
 - 실제 사진은 후속 보완 대상입니다. 공간별 작업 기록의 예시 표시는 유지했습니다. 사업자 정보는 사용자 제공 내용으로 반영했습니다. 검색 등록은 후속 작업입니다.
 
+## 검색·AI 크롤러와 RSS 피드
+
+`robots.txt`와 `rss.xml`은 빌드할 때 자동으로 다시 만들어집니다(`scripts/seo.mjs`, `scripts/rss.mjs`). 손으로 고치지 말고 원본 값을 수정한 뒤 다시 빌드합니다.
+
+- **robots.txt**: Googlebot, Yeti·Daum(네이버·다음), Bingbot, Applebot, OAI-SearchBot·ChatGPT-User(OpenAI), PerplexityBot, Claude-SearchBot·ClaudeBot, Google-Extended, Applebot-Extended를 각각 `Allow: /`로 명시합니다. 관리자 화면(`/p6-admin.html`, `/p7-clients.html`, `/p8-analytics.html`)만 모든 크롤러에 대해 막습니다. 하단에 `sitemap.xml`과 `rss.xml` 위치를 함께 적습니다.
+- **rss.xml**: RSS 2.0 피드로 정보글(`/info/`), 법령 안내(`/hospital-law/`), 주요 지역·서비스 페이지를 담습니다. 최근 항목 50건까지이며, 글 항목에는 본문(`content:encoded`)이 함께 들어갑니다. 발행일이 없는 안내 페이지는 최종 검토일을 사용합니다.
+- 모든 공개 페이지 `<head>`에 `<link rel="alternate" type="application/rss+xml">`을 넣어 피드 주소를 알립니다.
+
+네이버 서치어드바이저에서는 **요청 → RSS 제출**에 `https://www.wonnaecare.co.kr/rss.xml`을 넣고, **사이트맵 제출**에는 `sitemap.xml`을 넣습니다. RSS는 항목 수가 많으면 검증이 실패하는 사례가 있어 50건으로 제한했습니다. 새 글은 `/info/`에 발행하면 다음 빌드부터 피드에 자동으로 들어갑니다.
+
 ## 대표 도메인 설정
 
 `site.config.json`의 `siteUrl`은 정식 주소 `https://www.wonnaecare.co.kr/`입니다. 모든 공개 페이지의 canonical·og:url·구조화 데이터와 사이트맵은 이 주소를 기준으로 생성됩니다. 도메인을 변경하면 이 값 또는 빌드 환경의 `SITE_URL`을 변경하고 다시 빌드·배포합니다.

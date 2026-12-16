@@ -74,7 +74,7 @@ export async function lawOutputs(root,config,preview=false) {
     const latest = Object.values(lastModified).sort().at(-1);
     for (const path of publicListings) lastModified[path] = latest;
   }
-  return {outputs,sitemap:[...publicListings,...published.map(post=>lawHref(post).slice(1))],lastModified};
+  return {outputs,sitemap:[...publicListings,...published.map(post=>lawHref(post).slice(1))],lastModified,posts:published};
 }
 
 // Only paths recorded by this generator may be removed when an article is unpublished.

@@ -47,6 +47,7 @@ export function llmsTxt(config) {
 - 전화: ${formatPhone(config.telephone)}
 - 서비스 지역: ${areas}
 - 견적 문의: ${url('p5-estimate.html')}
+- RSS 피드: ${url('rss.xml')}
 
 ## 주요 페이지
 

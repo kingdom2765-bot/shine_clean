@@ -13,7 +13,7 @@
     "info:approve": "node scripts/info-cli.mjs approve",
     "info:publish": "node scripts/info-cli.mjs publish",
     "info:audit": "node scripts/info-audit.mjs",
-    "check": "node --check motion.js && node --check app.js && node --check work.js && node --check estimate.js && node --check firebase-client.js && node --check admin.js && node --check admin-model.js && node --check public-client-model.js && node --check client-model.js && node --check client-records.js && node --check scripts/serve.mjs && node --check scripts/build.mjs && node --check scripts/seo.mjs && node --check scripts/refresh-public-clients.mjs && node --check scripts/package-site.mjs",
+    "check": "node --check motion.js && node --check app.js && node --check work.js && node --check estimate.js && node --check firebase-client.js && node --check admin.js && node --check admin-model.js && node --check public-client-model.js && node --check client-model.js && node --check client-records.js && node --check scripts/serve.mjs && node --check scripts/build.mjs && node --check scripts/seo.mjs && node --check scripts/rss.mjs && node --check scripts/refresh-public-clients.mjs && node --check scripts/package-site.mjs",
     "test": "node --experimental-vm-modules --test tests/*.test.mjs",
     "check:analytics": "node --check analytics.js && node --check analytics-admin.js && node --check analytics-config.js && node --check scripts/verify-analytics.mjs && node --check scripts/preview-analytics.mjs && npm --prefix functions run check",
     "verify:analytics": "node scripts/verify-analytics.mjs",

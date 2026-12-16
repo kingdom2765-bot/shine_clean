@@ -46,7 +46,6 @@ test('four regions are linked from home, desktop/mobile menus and each regional 
   assert.equal(d.querySelectorAll('nav.section-links a').length,4);
   assert.equal(d.querySelectorAll('nav.section-links a[aria-current="page"]').length,1);
   assert.equal(d.querySelectorAll('.area-hero .content-actions').length,0);
-  if(!/songpa|gangdong/.test(path))continue;
-  assert.equal(d.querySelectorAll('.content-faq').length,3);
+  assert.ok(d.querySelectorAll('.content-faq').length>=6,`${path}: 지역 맞춤 FAQ 6개 이상`);
  }
 });

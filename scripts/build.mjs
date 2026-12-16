@@ -7,6 +7,7 @@ import { infoOutputs, relatedInfo, cleanInfoOutputs } from './info-build.mjs';
 import { lawOutputs, cleanLawOutputs } from './law-build.mjs';
 import { faqSchema } from './faq-schema.mjs';
 import { writeLlmsTxt } from './llms-txt.mjs';
+import { rssFeed } from './rss.mjs';
 
 const root = new URL('../', import.meta.url);
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
@@ -121,6 +122,10 @@ export async function build(options = {}) {
   await writeFile(new URL('robots.txt', root), robots);
   if (sitemap) await writeFile(new URL('sitemap.xml', root), sitemap);
   else await unlink(new URL('sitemap.xml', root)).catch(error => { if (error.code !== 'ENOENT') throw error; });
+  // RSS 2.0 피드: 정보글·법령 안내와 주요 지역·서비스 페이지를 함께 담습니다.
+  const rss = await rssFeed(root, config, info.posts, law.posts);
+  if (rss) await writeFile(new URL('rss.xml', root), rss);
+  else await unlink(new URL('rss.xml', root)).catch(error => { if (error.code !== 'ENOENT') throw error; });
   return outputs;
 }
 

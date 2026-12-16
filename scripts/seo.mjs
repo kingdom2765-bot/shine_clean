@@ -107,6 +107,7 @@ export function searchMetadata(html, path, config) {
     ...(category === '병원청소' ? [{ '@type': 'ListItem', position: 2, name: category, item: pageUrl(base, 'p1-hospital-regular-cleaning.html') }] : []),
     { '@type': 'ListItem', position: ['병원청소', '병원청소 작업사례'].includes(category) ? 3 : 2, name: path === 'guide/index.html' ? '청소 정보' : labels[publicPages.indexOf(path)], item: url },
   ] });
+  const rssMeta = base ? `<link rel="alternate" type="application/rss+xml" title="원내케어 병원청소 소식" href="${escapeHtml(new URL('rss.xml', base).href)}">` : '';
   const naverMeta = config.naverSiteVerification ? `<meta name="naver-site-verification" content="${escapeHtml(config.naverSiteVerification)}">` : '';
   const googleMeta = config.googleSiteVerification ? `<meta name="google-site-verification" content="${escapeHtml(config.googleSiteVerification)}">` : '';
   const ogImage = new URL('assets/og/wonnae-care-og.jpg', base || 'https://www.wonnaecare.co.kr/').href;
@@ -115,12 +116,17 @@ export function searchMetadata(html, path, config) {
   const imageMeta = ownImage ? '' : `<meta property="og:image" content="${escapeHtml(image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="원내케어 병원청소 안내">`;
   const twitterMeta = `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(title)}"><meta name="twitter:description" content="${escapeHtml(description)}"><meta name="twitter:image" content="${escapeHtml(image)}">`;
   const schema = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
-  return html.replace('</head>', `<link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml">${naverMeta}${googleMeta}${imageMeta}${url ? `<link rel="canonical" href="${escapeHtml(url)}"><meta property="og:url" content="${escapeHtml(url)}">` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="${escapeHtml(displayName)}"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}">${twitterMeta}<script type="application/ld+json">${schema}</script></head>`);
+  return html.replace('</head>', `<link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml">${rssMeta}${naverMeta}${googleMeta}${imageMeta}${url ? `<link rel="canonical" href="${escapeHtml(url)}"><meta property="og:url" content="${escapeHtml(url)}">` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="${escapeHtml(displayName)}"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}">${twitterMeta}<script type="application/ld+json">${schema}</script></head>`);
 }
+
+// 검색엔진과 AI 답변엔진 크롤러는 모두 허용하고, 운영·관리자 화면만 막습니다.
+export const crawlerAgents = ['Googlebot', 'Yeti', 'Daum', 'Bingbot', 'Applebot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Claude-SearchBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended'];
+export const disallowedPaths = ['/p6-admin.html', '/p7-clients.html', '/p8-analytics.html'];
 
 export function crawlerPolicy(config, paths, lastModified = {}) {
   const base = siteBase(config.siteUrl);
-  const robots = `User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: *\nAllow: /\n${base ? `\nSitemap: ${new URL('sitemap.xml', base).href}\n` : ''}`;
+  const rules = ['Allow: /', ...disallowedPaths.map(path => `Disallow: ${path}`)].join('\n');
+  const robots = `# 원내케어(wonnaecare.co.kr) — 검색엔진·AI 답변엔진 크롤러 허용\n# 견적·거래처·방문분석 관리자 화면은 수집하지 않도록 막습니다.\n\n${crawlerAgents.map(agent => `User-agent: ${agent}\n${rules}`).join('\n\n')}\n\nUser-agent: *\n${rules}\n${base ? `\nSitemap: ${new URL('sitemap.xml', base).href}\nSitemap: ${new URL('rss.xml', base).href}\n` : ''}`;
   const sitemap = base ? `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>${escapeHtml(pageUrl(base, path))}</loc>${lastModified[path] ? `<lastmod>${escapeHtml(lastModified[path])}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n` : null;
   return { robots, sitemap };
 }
