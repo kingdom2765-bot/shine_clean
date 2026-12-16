@@ -138,12 +138,6 @@
     "clientGroup": "병원"
   },
   {
-    "publicName": "서울그린정형외과",
-    "category": "정형외과",
-    "address": "서울시 강동구",
-    "clientGroup": "병원"
-  },
-  {
     "publicName": "서울그린정형외과의원",
     "category": "정형외과",
     "address": "서울시 강동구",
@@ -207,12 +201,6 @@
     "publicName": "연세다엘마취통증의학내과의원",
     "category": "마취통증의학과",
     "address": "서울시 강남구",
-    "clientGroup": "병원"
-  },
-  {
-    "publicName": "오블리브 의원",
-    "category": "피부과",
-    "address": "서울시 종로구",
     "clientGroup": "병원"
   },
   {
