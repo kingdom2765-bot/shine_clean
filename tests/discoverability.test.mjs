@@ -98,3 +98,19 @@ test('duplicate clinic spellings are listed once while other branches stay separ
   const keys = clients.map(client => `${client.publicName.replace(/\s+/g, '').replace(/(?:의원|병원)$/, '')}|${client.address.replace(/\s+/g, '')}`);
   assert.equal(new Set(keys).size, keys.length);
 });
+
+test('responsive image candidates resolve from every page depth', async () => {
+  const { access } = await import('node:fs/promises');
+  const paths = [...publicPages, 'index.html'];
+  for (const path of paths) {
+    const html = await readFile(new URL(path, root), 'utf8');
+    const doc = new JSDOM(html, { url: `https://example.com/shine/${path}` }).window.document;
+    for (const source of doc.querySelectorAll('source[srcset]')) {
+      for (const candidate of source.getAttribute('srcset').split(',')) {
+        const url = new URL(candidate.trim().split(/\s+/)[0], doc.URL);
+        const local = url.pathname.slice('/shine/'.length);
+        await access(new URL(local, root));
+      }
+    }
+  }
+});

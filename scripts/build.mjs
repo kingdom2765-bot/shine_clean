@@ -95,6 +95,16 @@ export async function build(options = {}) {
       if (!name.includes('/')) return match;
       return `${attribute}="${prefix}${value.replace(/^\.\//, '').replace(/^\//, '')}"`;
     });
+    // Responsive image candidates must resolve from nested pages too.
+    html = html.replace(/\bsrcset="([^"]*)"/g, (match, value) => {
+      if (!name.includes('/')) return match;
+      const candidates = value.split(',').map(candidate => candidate.trim()).filter(Boolean).map(candidate => {
+        const [url, ...descriptor] = candidate.split(/\s+/);
+        if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(url)) return candidate;
+        return [`${prefix}${url.replace(/^\.\//, '').replace(/^\//, '')}`, ...descriptor].join(' ');
+      });
+      return `srcset="${candidates.join(', ')}"`;
+    });
     await mkdir(new URL('./', new URL(name, root)), { recursive: true });
     await writeFile(new URL(name, root), html);
   }
