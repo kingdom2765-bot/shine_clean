@@ -83,7 +83,7 @@ test('organization schema keeps only confirmed local business facts', async () =
   const doc = new JSDOM(await readFile(new URL('index.html', root), 'utf8')).window.document;
   const graph = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
   const org = graph.find(item => [item['@type']].flat().includes('Organization'));
-  assert.deepEqual(org.sameAs, ['https://blog.naver.com/kingdom2765']);
+  assert.deepEqual(org.sameAs, ['https://blog.naver.com/kingdom2765', 'https://m.place.naver.com/place/1675074247/home', 'https://www.google.com/maps/place/?cid=11439619056612516424']);
   assert.equal(org.geo.latitude, 37.506222);
   assert.equal(org.geo.longitude, 127.05306);
   assert.equal(org.address.addressLocality, '서울특별시 강남구');
