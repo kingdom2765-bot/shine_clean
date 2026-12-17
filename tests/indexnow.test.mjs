@@ -24,7 +24,8 @@ test('IndexNow key is a public verification value and its file ships with the bu
 test('IndexNow submission targets the live host with the key file location', async () => {
   const urls = indexNowUrls(config, { sitemap: '<urlset><url><loc>https://www.wonnaecare.co.kr/index.html</loc></url></urlset>' });
   for (const path of ['index.html', 'area/gangnam.html', 'area/seocho.html', 'area/songpa.html', 'area/gangdong.html', 'p5-estimate.html', 'guide/faq.html', 'hospital-law/index.html', 'info/index.html', 'sitemap.xml']) {
-    assert.ok(urls.includes(new URL(path, config.siteUrl).href), path);
+    const expected = path === 'index.html' ? config.siteUrl : new URL(path, config.siteUrl).href;
+    assert.ok(urls.includes(expected), path);
   }
   assert.equal(urls.length, new Set(urls).size, 'URLs are not duplicated');
   assert.equal(keyPages.length, urls.length);

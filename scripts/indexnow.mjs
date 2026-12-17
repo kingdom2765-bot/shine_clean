@@ -38,7 +38,7 @@ export function sitemapUrls(xml) {
 // 키 페이지 목록과 사이트맵 주소를 중복 없이 합칩니다.
 export function indexNowUrls(config, { sitemap, all = false, extra = [] } = {}) {
   const base = new URL(config.siteUrl);
-  const absolute = path => (/^https?:\/\//.test(path) ? path : new URL(path, base).href);
+  const absolute = path => (/^https?:\/\//.test(path) ? path : new URL(path === 'index.html' ? './' : path, base).href);
   const listed = all && sitemap ? sitemapUrls(sitemap) : keyPages.map(absolute);
   return [...new Set([...listed, ...extra.map(absolute)])];
 }
