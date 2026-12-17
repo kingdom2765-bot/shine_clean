@@ -17,6 +17,16 @@
 
 네이버 서치어드바이저에서는 **요청 → RSS 제출**에 `https://www.wonnaecare.co.kr/rss.xml`을 넣고, **사이트맵 제출**에는 `sitemap.xml`을 넣습니다. RSS는 항목 수가 많으면 검증이 실패하는 사례가 있어 50건으로 제한했습니다. 새 글은 `/info/`에 발행하면 다음 빌드부터 피드에 자동으로 들어갑니다.
 
+## IndexNow (Bing·Copilot 즉시 색인 알림)
+
+`site.config.json`의 `indexNowKey`는 비밀값이 아닌 공개 검증 키입니다. 빌드하면 사이트 루트에 `{key}.txt`(키 문자열만 담은 파일)가 함께 만들어지고, `npm run package`가 이 파일을 `_site`에 넣어 GitHub Pages로 배포합니다. 키를 바꾸면 이전 32자리 키 파일은 빌드와 패키지 단계에서 자동으로 지웁니다.
+
+- `npm run indexnow -- --dry-run`: 전송할 주소만 확인합니다(홈, 지역 4곳, 무료견적, FAQ, 법령·지침, 정보 목록, 사이트맵).
+- `npm run indexnow`: `https://api.indexnow.org/indexnow`로 `host`·`key`·`keyLocation`·`urlList`를 POST합니다. 정상 응답은 200 또는 202입니다.
+- `npm run indexnow -- --all`: 사이트맵의 전체 주소를 한 번에 알립니다(수정 페이지가 많을 때).
+
+배포 직후 키 파일이 `https://www.wonnaecare.co.kr/{key}.txt`에서 200과 키 본문으로 응답하는지 먼저 확인한 뒤 전송합니다. Bing 웹마스터 도구의 IndexNow 항목에서도 같은 키가 확인됩니다.
+
 ## 대표 도메인 설정
 
 `site.config.json`의 `siteUrl`은 정식 주소 `https://www.wonnaecare.co.kr/`입니다. 모든 공개 페이지의 canonical·og:url·구조화 데이터와 사이트맵은 이 주소를 기준으로 생성됩니다. 도메인을 변경하면 이 값 또는 빌드 환경의 `SITE_URL`을 변경하고 다시 빌드·배포합니다.

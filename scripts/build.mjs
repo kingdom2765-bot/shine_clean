@@ -8,6 +8,7 @@ import { lawOutputs, cleanLawOutputs } from './law-build.mjs';
 import { faqSchema } from './faq-schema.mjs';
 import { writeLlmsTxt } from './llms-txt.mjs';
 import { rssFeed } from './rss.mjs';
+import { indexNowKey, indexNowKeyFile } from './indexnow.mjs';
 
 const root = new URL('../', import.meta.url);
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
@@ -19,7 +20,7 @@ async function renderWork(source, clients, page = 1) {
   const pageCount = Math.max(1, Math.ceil(clients.length / clientPageSize));
   if (page > 1) source = source
     .replace(/<title>.*?<\/title>/s, `<title>병원청소 실적 ${page}페이지 | 거래처 목록 - 청소업체 원내케어</title>`)
-    .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="원내케어와 함께한 병원·사무실 업체 목록 ${page}/${pageCount}페이지입니다. 등록 업체의 지역과 종목을 확인하세요. 등록된 실제 업체명을 표시합니다."`);
+    .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="원내케어와 함께한 병원·사무실 거래처 목록 ${page}/${pageCount}페이지입니다. 등록 업체의 지역과 종목, 소재지를 확인하고 병원청소 상담 전에 실제 작업 현장과 관리 범위를 살펴보세요. 등록된 실제 업체명을 표시합니다."`);
   const pagination = pageCount > 1 ? Array.from({ length: pageCount }, (_, index) => `<a href="./${clientPagePath(index + 1)}#client-directory" aria-label="${index + 1}페이지"${index + 1 === page ? ' aria-current="page"' : ''}>${index + 1}</a>`).join('') : '';
   return source.replaceAll('{{clientCount}}', String(clients.length)).replace('{{publicClientData}}', JSON.stringify(clients).replace(/</g, '\\u003c')).replace('{{clientPage}}', String(page)).replace('{{clientPagination}}', pagination).replace('{{clientSummary}}', `전체 ${clients.length}개 등록 거래처 · 병원 우선 표시 · ${page} / ${pageCount} 페이지`).replace('{{clients}}', clientHtml).replace('{{cases}}', caseHtml);
 }
@@ -126,7 +127,14 @@ export async function build(options = {}) {
   const rss = await rssFeed(root, config, info.posts, law.posts);
   if (rss) await writeFile(new URL('rss.xml', root), rss);
   else await unlink(new URL('rss.xml', root)).catch(error => { if (error.code !== 'ENOENT') throw error; });
-  return outputs;
+  // IndexNow 검증 키 파일: 사이트 루트에 키 문자열만 담아 배포합니다(비밀값 아님).
+  const indexNowFile = indexNowKeyFile(config);
+  if (indexNowFile) {
+    await writeFile(new URL(indexNowFile, root), `${indexNowKey(config)}\n`);
+    // 키를 새로 발급했을 때 이전 32자리 키 파일은 남기지 않습니다.
+    for (const name of await readdir(root)) if (/^[0-9a-f]{32}\.txt$/.test(name) && name !== indexNowFile) await unlink(new URL(name, root));
+  }
+  return [...outputs, ...(indexNowFile ? [indexNowFile] : [])];
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) console.log(`Built: ${(await build()).join(', ')}`);
