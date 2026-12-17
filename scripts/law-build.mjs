@@ -48,7 +48,9 @@ const lawPageHref = page => page === 1 ? '/hospital-law/' : `/hospital-law/page/
 function lawListing(posts, page, config) {
   const count = Math.max(1, Math.ceil(posts.length / lawPageSize));
   const pagination = count > 1 ? `<nav class="info-pagination" aria-label="법령 안내 페이지">${page > 1 ? `<a href="${lawPageHref(page-1)}" rel="prev" aria-label="이전 페이지">이전</a>` : ''}${Array.from({length:count},(_,i)=>`<a href="${lawPageHref(i+1)}" aria-label="${i+1}페이지"${page===i+1?' aria-current="page"':''}>${i+1}</a>`).join('')}${page < count ? `<a href="${lawPageHref(page+1)}" rel="next" aria-label="다음 페이지">다음</a>` : ''}</nav>` : '';
-  return shell({title:`병원 환경관리 법령·지침${page>1?` ${page}페이지`:''} | 병원청소업체 원내케어`,description:'병원과 의원의 환경관리 법령·지침을 질문별로 안내합니다. 적용 조건, 예외, 법적 의무와 실무 참고사항을 공식 원문과 함께 확인하세요.',path:lawPageHref(page),config,preview:posts.some(post=>post.status!=='published'),crumbs:page===1?breadcrumbs():[...breadcrumbs(),{name:`${page}페이지`,href:lawPageHref(page)}],body:`<div class="law-listing"><header class="info-heading"><p class="info-eyebrow">WONNAE CARE · ENVIRONMENTAL MANAGEMENT</p><h1>${lawLabel}</h1></header><section class="info-list" aria-label="환경관리 질문별 안내">${posts.slice((page-1)*lawPageSize,page*lawPageSize).map(card).join('')}</section>${pagination}</div>`});
+  return shell({title:`병원 환경관리 법령·지침${page>1?` ${page}페이지`:''} | 병원청소업체 원내케어`,description: page === 1
+    ? '병원과 의원의 환경관리 법령·지침을 질문별로 안내합니다. 의료폐기물·세탁물·실내공기질·정기소독의 적용 조건과 예외, 법적 의무와 실무 참고사항을 공식 원문과 함께 확인하세요.'
+    : `병원 환경관리 법령·지침 ${page}페이지입니다. 의료폐기물·세탁물·실내공기질·정기소독 등 질문별 적용 조건과 법적 의무, 실무 참고사항을 공식 원문과 함께 확인하세요.`,path:lawPageHref(page),config,preview:posts.some(post=>post.status!=='published'),crumbs:page===1?breadcrumbs():[...breadcrumbs(),{name:`${page}페이지`,href:lawPageHref(page)}],body:`<div class="law-listing"><header class="info-heading"><p class="info-eyebrow">WONNAE CARE · ENVIRONMENTAL MANAGEMENT</p><h1>${lawLabel}</h1></header><section class="info-list" aria-label="환경관리 질문별 안내">${posts.slice((page-1)*lawPageSize,page*lawPageSize).map(card).join('')}</section>${pagination}</div>`});
 }
 
 export function lawDetail(post,config,preview=false) {
