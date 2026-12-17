@@ -728,6 +728,12 @@ section[id],h2[id],h3[id]{
 .home-quick { width:100%; padding-block:56px; }
 .home-quick h2 { font-size:28px; font-weight:600; line-height:1.45; letter-spacing:-.7px; word-break:keep-all; }
 .home-quick-intro { margin-top:16px; color:var(--secondary); line-height:1.8; }
+.home-faq { width:100%; padding-block:56px; }
+.home-faq h2 { font-size:28px; font-weight:600; line-height:1.45; letter-spacing:-.7px; word-break:keep-all; }
+.home-faq-intro { margin-top:16px; color:var(--secondary); line-height:1.8; }
+.home-faq .content-faq { max-width:960px; }
+.home-faq-more { margin-top:24px; }
+.home-faq-more a { color:var(--brand-color); font-weight:600; text-decoration:underline; text-underline-offset:4px; }
 .home-quick-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:28px; }
 .home-quick-grid a { display:flex; flex-direction:column; justify-content:space-between; gap:16px; min-height:132px; padding:24px; border:1px solid var(--card-border); border-radius:14px; background:var(--surface); }
 .home-quick-question { font-size:18px; font-weight:600; line-height:1.5; word-break:keep-all; }

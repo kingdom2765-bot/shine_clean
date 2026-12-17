@@ -78,7 +78,9 @@ related_links:
   - /guide/faq.html
 ```
 
-`title`은 H1, `seo_title`은 HTML title, `meta_description`은 description 태그에 각각 사용합니다. 코드·검색어·관리정보 라벨은 방문자 화면에 출력하지 않습니다. `summary`는 목록용 요약이며 글별로 편집할 수 있습니다. `region`·`specialty`는 향후 일반 글에 한해 `null`을 사용할 수 있고 해당 특징 코드도 비워 둡니다.
+`title`은 H1, `seo_title`은 HTML title, `meta_description`은 description 태그에 각각 사용합니다. 코드·검색어·관리정보 라벨은 방문자 화면에 출력하지 않습니다. `summary`는 목록용 요약이며 글별로 편집할 수 있습니다. `region`·`specialty`는 지역·진료과와 무관한 일반 안내 글에서 `null`을 쓰고 해당 특징 코드(`region_feature`·`specialty_feature`)도 비웁니다. 2026-12-17에 `wn-171`(평수·주기별 작업 범위 기준표), `wn-172`(진료과별 체크포인트 비교표)를 이 방식으로 발행했습니다.
+
+본문에 `## 자주 묻는 질문`을 두고 각 질문을 `### 질문 문장` + 답변 문단으로 쓰면, 화면에 보이는 문장 그대로 FAQPage 구조화 데이터가 생성됩니다(`scripts/faq-schema.mjs`의 `articleFaqSchema`). 질문이 2개 이상일 때만 생성됩니다.
 
 지역: G 강남 / SC 서초 / SP 송파 / GD 강동. 진료과: SK 피부과 / PS 성형외과 / DT 치과 / OB 산부인과 / KM 한의원. 각 특징 번호는 1~5입니다. S1~S10 스토리라인은 검색의도 8종과 별도로 관리합니다.
 

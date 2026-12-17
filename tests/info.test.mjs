@@ -46,7 +46,10 @@ test('validation rejects missing links, bad anchors, unreviewed publication and 
   await assert.rejects(validatePosts([{...posts[0],related_links:['/area/missing.html']}],root),/없는 내부 링크/);
   await assert.rejects(validatePosts([{...posts[0],related_links:['/area/gangnam.html#missing']}],root),/없는 앵커/);
   await assert.rejects(validatePosts([{...posts[0],status:'published',reviewed_at:null,review_warnings:['검수 필요'],published_at:null}],root),/검수/);
-  await assert.rejects(validatePosts([{...posts[0],region:posts[0].region==='seocho'?'gangnam':'seocho'}],root),/코드 불일치/);
+  const regional=posts.find(post=>post.region && post.specialty);
+  await assert.rejects(validatePosts([{...regional,region:regional.region==='seocho'?'gangnam':'seocho'}],root),/코드 불일치/);
+  // 일반 안내 글은 지역·진료과 코드 없이도 검증을 통과합니다.
+  assert.deepEqual(await validatePosts([{...posts[0],region:null,specialty:null,region_feature:null,specialty_feature:null}],root),[]);
 });
 test('published detail emits article schema and real dates without noindex',()=>{
   const post={...posts[0],status:'published',published_at:'2026-11-12',reviewed_at:'2026-11-12',review_warnings:[]};
@@ -62,13 +65,31 @@ test('published articles provide contextual service links and accurate trade-rec
     const links=[...doc.querySelectorAll('a[href]')];
     assert.ok(links.length>=2 && links.length<=3,post.id+': focused body links');
     assert.equal(new Set(links.map(link=>link.getAttribute('href'))).size,links.length,post.id+': no duplicate body destinations');
-    assert.ok(links.some(link=>link.getAttribute('href')===`/area/${post.region}.html`),post.id+': matching region');
+    // 지역 글이 아닌 일반 안내 글은 지역 페이지 대신 안내·서비스 페이지로 연결합니다.
+    if(post.region) assert.ok(links.some(link=>link.getAttribute('href')===`/area/${post.region}.html`),post.id+': matching region');
+    else assert.ok(links.some(link=>/^\/(?:guide|service|p1-)\.?/.test(link.getAttribute('href'))),post.id+': guide or service link');
     assert.ok(links.every(link=>link.textContent.trim()),post.id+': descriptive text');
   }
   // This also resolves every article URL and section anchor against page sources.
   await validatePosts(published,root);
   const tradeLinks=published.filter(post=>post.body_markdown.includes('/p3-our-work.html#clients'));
   assert.deepEqual(tradeLinks.map(post=>post.id).sort(),['wn-071','wn-094']);
+});
+
+test('general guides without a region carry their own FAQPage data and readable ranges', () => {
+  const general = posts.filter(post => post.status === 'published' && !post.region && !post.specialty);
+  assert.ok(general.length >= 2);
+  for (const post of general) {
+    const html = detail(post, posts, config, false);
+    const doc = new JSDOM(html).window.document;
+    const schemas = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(node => JSON.parse(node.textContent));
+    assert.ok(schemas.some(item => item['@graph'].some(entry => entry['@type'] === 'Article')), post.id + ': article schema');
+    const faq = schemas.find(item => item['@type'] === 'FAQPage');
+    assert.ok(faq && faq.mainEntity.length >= 2, post.id + ': FAQPage');
+    assert.ok(faq.mainEntity.every(item => doc.body.textContent.includes(item.name)), post.id + ': visible question');
+    assert.doesNotMatch(doc.body.innerHTML, /<del>/, post.id + ': ranges keep their tilde instead of strikethrough');
+    assert.ok(doc.querySelector('table'), post.id + ': table');
+  }
 });
 
 test('hub recommendations match region or topic, cover different needs and exclude drafts',()=>{

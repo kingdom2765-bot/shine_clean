@@ -61,8 +61,7 @@ export function faqEntries(html) {
     .filter(entry => (seen.has(entry.question) ? false : seen.add(entry.question)));
 }
 
-export function faqSchema(html) {
-  const entries = faqEntries(html);
+function buildSchema(entries) {
   if (entries.length < 2) return '';
   const schema = {
     '@context': 'https://schema.org',
@@ -74,4 +73,31 @@ export function faqSchema(html) {
     })),
   };
   return `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`;
+}
+
+export function faqSchema(html) {
+  return buildSchema(faqEntries(html));
+}
+
+// 관리정보 글은 '## 자주 묻는 질문' 아래 '### 질문' + 답변 문단으로 Q&A를 씁니다.
+// 렌더링된 본문에서 읽으므로 화면에 보이는 질문·답변 문장과 항상 같습니다.
+export function articleFaqEntries(bodyHtml) {
+  const heading = [...String(bodyHtml).matchAll(/<h2>([\s\S]*?)<\/h2>/g)]
+    .find(match => /자주\s*묻는\s*질문/.test(textOf(match[1])));
+  if (!heading) return [];
+  const rest = String(bodyHtml).slice(heading.index + heading[0].length);
+  const nextHeading = rest.search(/<h2>/);
+  const section = nextHeading === -1 ? rest : rest.slice(0, nextHeading);
+  const entries = [];
+  for (const block of section.split(/<h3>/).slice(1)) {
+    const [rawQuestion, ...answer] = block.split(/<\/h3>/);
+    const question = cleanQuestion(textOf(rawQuestion));
+    const text = textOf(answer.join(' '));
+    if (question && text) entries.push({ question, answer: text });
+  }
+  return entries;
+}
+
+export function articleFaqSchema(bodyHtml) {
+  return buildSchema(articleFaqEntries(bodyHtml));
 }

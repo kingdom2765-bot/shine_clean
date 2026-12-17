@@ -35,6 +35,8 @@
 
 구조화 데이터는 확인된 이름·전화번호의 Organization, 페이지 정보의 WebPage, 서비스 안내의 Service만 사용합니다. 사용자가 제공한 사업자등록번호·사업장 주소를 Organization에 함께 반영합니다. 대표자는 공통 하단에 표시합니다. 미제공 인증·별점은 추가하지 않습니다.
 
+Q&A가 있는 페이지는 화면에 보이는 질문·답변과 같은 문장으로 FAQPage를 생성합니다(`scripts/faq-schema.mjs`). 대상은 `details.content-faq` 블록을 쓰는 주요 페이지와 홈의 FAQ 섹션, 그리고 관리정보 글 본문의 `## 자주 묻는 질문` 섹션입니다. 질문이 2개 미만이면 생성하지 않습니다.
+
 `robots.txt`는 OAI-SearchBot과 일반 검색봇의 공개 페이지 접근을 허용하며 `https://www.wonnaecare.co.kr/sitemap.xml`을 안내합니다. 배포물의 robots.txt는 정식 도메인 최상위 `/robots.txt`에 제공합니다. `deployment/host-root/robots.txt`와 `scripts/deploy-host-robots.ps1`은 이전 GitHub 기본 주소용 보관 자료이며 현재 도메인 배포에 사용하지 않습니다. CDN·호스팅 방화벽의 봇 허용 상태는 실제 배포 환경에서 별도 확인해야 합니다.
 
 ## 자동 배포(준비됨, 관리자 1회 설정 필요)

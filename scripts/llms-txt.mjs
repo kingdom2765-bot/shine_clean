@@ -20,6 +20,8 @@ const pages = [
   ['p3-our-work.html', '공개 등록 거래처와 실제 작업사례'],
   ['p4-change-guide.html', '청소업체 교체·비교 기준'],
   ['guide/cost.html', '병원청소 비용 산정 기준'],
+  ['info/hospital-cleaning-area-frequency-standard/', '병원·의원 정기청소 평수·주기별 작업 범위와 견적 산정 기준표'],
+  ['info/clinic-type-cleaning-checkpoints/', '진료과별(피부과·성형외과·치과·산부인과·한의원) 정기청소 체크포인트 비교표'],
   ['guide/faq.html', '병원청소 자주 묻는 질문 14문항'],
   ['p5-estimate.html', '무료 견적 요청 (온라인 접수 또는 전화 상담)'],
 ];
@@ -36,7 +38,7 @@ export function llmsTxt(config) {
   const areas = (config.serviceAreas || []).join(', ');
   return `# ${config.businessName} (${config.legalName || ''}) — 병원청소 전문
 
-> ${config.businessName}는 ${config.legalName || ''}이 운영하는 병원청소 전문 브랜드입니다. 서울·경기 지역 병원·의원의 정기청소, 공간별 집중청소, 대청소와 청소업체 교체 상담을 합니다. 진료 일정과 공간 구조를 확인해 작업 범위와 방문 주기를 정하고, 전담 인력 배치와 현장 점검으로 관리합니다.
+> ${config.businessName}는 ${config.legalName || ''}이 운영하는 병원청소 전문 브랜드입니다. 서울 강남구·서초구·송파구·강동구를 포함한 서울·경기 지역 병원·의원의 정기청소, 공간별 집중청소, 대청소와 청소업체 교체 상담을 하며, 피부과·성형외과·치과·산부인과·한의원의 진료 일정과 공간 구조를 확인해 작업 범위와 방문 주기를 정하고, 전담 인력 배치와 현장 점검으로 관리합니다.
 
 ## 기본 정보
 

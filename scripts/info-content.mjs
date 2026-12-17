@@ -35,7 +35,10 @@ const markdown = new Marked({ gfm: true, renderer: {
   link({ href, tokens }) { const safe = safeHref(href); const label = this.parser.parseInline(tokens); return safe ? `<a href="${escapeHtml(safe)}">${label}</a>` : label; },
   image({ text }) { return escapeHtml(text); },
 } });
-export function renderMarkdown(body) { return markdown.parse(body); }
+// '주 2~3회', '1~2일 전' 같은 범위 표기의 홑물결표를 취소선으로 해석하지 않도록 보호합니다.
+// 취소선(~~)은 그대로 두고, 본문 텍스트에 남은 물결표만 이스케이프합니다.
+const escapeRangeTildes = body => String(body).split('~~').map(part => part.replace(/~/g, '\\~')).join('~~');
+export function renderMarkdown(body) { return markdown.parse(escapeRangeTildes(body)); }
 export function encodePost(post) {
   const { body_markdown, ...metadata } = post;
   return `---\n${stringify(metadata, { lineWidth: 0 })}---\n\n${body_markdown.trim()}\n`;

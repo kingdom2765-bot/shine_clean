@@ -19,10 +19,10 @@ test('Q&A sections carry FAQPage data that matches the visible questions and ans
   await build();
   const expectCounts = {
     'guide/faq.html': 14,
-    'p1-hospital-regular-cleaning.html': 6,
+    'p1-hospital-regular-cleaning.html': 8,
     'p4-change-guide.html': 5,
     'p5-estimate.html': 4,
-    'guide/cost.html': 4,
+    'guide/cost.html': 6,
     'service/hospital-regular-cleaning.html': 4,
     'clinic/dentistry.html': 4,
     'area/gangnam.html': 6,
