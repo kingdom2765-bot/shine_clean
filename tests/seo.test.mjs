@@ -59,7 +59,8 @@ test('built pages contain accurate copy, approved metrics and crawlable twelve-c
     const service = graph.find(item => item['@type'] === 'Service');
     if (service) {
       assert.equal(service.provider['@id'], business['@id']);
-      assert.deepEqual(service.areaServed, business.areaServed);
+      const district = { 'area/seocho.html': '서초구', 'area/gangnam.html': '강남구', 'area/songpa.html': '송파구', 'area/gangdong.html': '강동구' }[path];
+      assert.deepEqual(service.areaServed, district ? [{ '@type': 'AdministrativeArea', name: `서울특별시 ${district}` }] : business.areaServed);
     }
   }
   assert.equal(titles.size, publicPages.length); assert.equal(descriptions.size, publicPages.length);

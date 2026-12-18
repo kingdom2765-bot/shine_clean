@@ -37,7 +37,7 @@ test('all built pages use the new brand and preserve the legal business name', a
       assert.match(doc.querySelector('meta[property="og:site_name"]')?.content || '', /^원내케어(?:\(샤인크린환경\))?$/, path);
       const org = JSON.parse(schema.textContent)['@graph'].find(item => [item['@type']].flat().includes('Organization'));
       assert.equal(org.name, '원내케어');
-      assert.equal(org.alternateName, 'WONNAE CARE');
+      assert.equal(org.alternateName, '원내케어(샤인크린환경)');
       assert.equal(org.legalName, '샤인크린환경');
       assert.match(org.logo, /\/assets\/brand\/wonnae-care\.svg$/);
     }

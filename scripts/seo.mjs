@@ -30,12 +30,12 @@ export function relatedLinks(path) {
     'p4-change-guide.html': [12, 14, 10, 11, 2, 5],
     'p5-estimate.html': [1, 10, 4],
     'area/gangnam.html': [7, 8, 9, 12, 13, 3, 5],
-    'area/seocho.html': [6, 8, 10, 12, 14, 3, 5],
+    'area/seocho.html': [15, 6, 10, 12, 14, 3, 5],
     'area/songpa.html': [6, 7, 19, 12, 13, 10, 5],
     'area/gangdong.html': [6, 7, 18, 12, 14, 10, 5],
     'clinic/dermatology.html': [9, 6, 7, 12, 13, 10, 5],
     'clinic/plastic-surgery.html': [8, 6, 7, 12, 14, 4, 5],
-    'clinic/dentistry.html': [16, 17, 12, 13, 10, 4, 5],
+    'clinic/dentistry.html': [7, 16, 17, 12, 13, 10, 4, 5],
     'clinic/obstetrics-gynecology.html': [15, 17, 12, 10, 2, 4, 5],
     'clinic/korean-medicine.html': [15, 16, 12, 13, 10, 4, 5],
     'guide/cost.html': [12, 13, 14, 4, 11, 5],
@@ -66,7 +66,7 @@ export const organizationProfile = (config, base, id = base ? `${base}#organizat
     ...(config.sameAs?.length ? { sameAs: config.sameAs } : {}),
     ...(base ? { url: base } : {}),
     ...(config.legalName ? { legalName: config.legalName } : {}),
-    ...(config.brandEnglishName ? { alternateName: config.brandEnglishName } : {}),
+    ...(config.legalName ? { alternateName: `${config.businessName}(${config.legalName})` } : config.brandEnglishName ? { alternateName: config.brandEnglishName } : {}),
     ...(base ? { logo: new URL('assets/brand/wonnae-care.svg', base).href } : {}),
   };
 };
@@ -98,7 +98,8 @@ export function searchMetadata(html, path, config) {
     'area/gangnam.html': '강남구 병원청소',
     'area/seocho.html': '서초구 병원청소',
   };
-  if (serviceNames[path]) graph.push({ '@type': 'Service', name: serviceNames[path], serviceType: serviceNames[path], provider: { '@id': organizationId }, areaServed, ...(url ? { url } : {}) });
+  const regionalArea = { 'area/seocho.html': '서울특별시 서초구', 'area/gangnam.html': '서울특별시 강남구', 'area/songpa.html': '서울특별시 송파구', 'area/gangdong.html': '서울특별시 강동구' }[path];
+  if (serviceNames[path]) graph.push({ '@type': 'Service', name: serviceNames[path], serviceType: serviceNames[path], provider: { '@id': organizationId }, areaServed: regionalArea ? [{ '@type': 'AdministrativeArea', name: regionalArea }] : areaServed, ...(url ? { url } : {}) });
   if (path === 'index.html' && base) graph.push({ '@type': 'WebSite', '@id': `${base}#website`, name: displayName, ...(config.legalName ? { alternateName: [config.businessName, config.legalName] } : config.brandEnglishName ? { alternateName: config.brandEnglishName } : {}), url: base });
   const category = { work: '병원청소 작업사례', area: '지역별 청소', clinic: '진료과별 청소', guide: '청소 정보', service: '병원청소' }[path.split('/')[0]];
   if (category && base) graph.push({ '@type': 'BreadcrumbList', itemListElement: [

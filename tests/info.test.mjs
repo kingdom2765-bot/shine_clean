@@ -66,7 +66,7 @@ test('published articles provide contextual service links and accurate trade-rec
     assert.ok(links.length>=2 && links.length<=3,post.id+': focused body links');
     assert.equal(new Set(links.map(link=>link.getAttribute('href'))).size,links.length,post.id+': no duplicate body destinations');
     // 지역 글이 아닌 일반 안내 글은 지역 페이지 대신 안내·서비스 페이지로 연결합니다.
-    if(post.region) assert.ok(links.some(link=>link.getAttribute('href')===`/area/${post.region}.html`),post.id+': matching region');
+    if(post.region) assert.ok(links.some(link=>link.getAttribute('href').split('#')[0]===`/area/${post.region}.html`),post.id+': matching region');
     else assert.ok(links.some(link=>/^\/(?:guide|service|p1-)\.?/.test(link.getAttribute('href'))),post.id+': guide or service link');
     assert.ok(links.every(link=>link.textContent.trim()),post.id+': descriptive text');
   }

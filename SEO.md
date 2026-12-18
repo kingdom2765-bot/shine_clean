@@ -1,5 +1,15 @@
 # 검색 최적화 운영
 
+## 2026-12-18 서초구 지역 안내·브랜드 정합성
+
+- 서초·반포·방배·양재·잠원을 제목/설명/H1/소셜 제목에 일관되게 표시하고, 40~60자 결론형 문단과 삼성동 거점의 서초구 직영팀 방문 운영을 안내합니다. 사용자 확인에 따라 이동시간 수치는 사용하지 않습니다. 사업자등록 주소는 강남구 테헤란로 423 그대로입니다.
+- 서초·교대 오피스/메디컬빌딩, 반포·잠원 단지상가, 방배·양재 근린·신축 빌딩의 작업 전 확인/출입·반출/계약 기준과 5개 진료과의 관리 포인트를 표로 제공합니다.
+- 사용자가 확인한 직영 팀장 즉시 대체 투입, 친환경 키엘 제품 사용 및 구역별 도구 분리를 홈·전문업체·강남·서초 페이지에 반영합니다. 보험 가입/추가 인증/효과 보증/새 견적 단가는 추가하지 않습니다.
+- 공통 Organization/LocalBusiness는 `name: 원내케어`, `legalName: 샤인크린환경`, `alternateName: 원내케어(샤인크린환경)`과 동일한 `@id`를 사용합니다. 정보글의 publisher도 같은 업체 ID를 참조합니다. 주소를 바꾸는 대신 지역 Service의 areaServed를 해당 자치구로 명시합니다.
+- 지역 페이지에는 이미 등록된 실제 작업 사진과 개별 사례를 연결합니다. 새 스톡 이미지·가짜 전후 비교는 추가하지 않습니다. 작업사례 목록의 이미지 카드 구조는 그대로 유지합니다.
+- 서초 정보글 13편의 기존 일반 링크를 건물별 기준/진료과 기준/직영 운영 등 해당 문맥의 앵커로 보강하고, 치과 페이지와 서초 페이지의 상호 안내·견적·작업사례 동선을 유지합니다.
+- 이 작업은 콘텐츠·템플릿·메타데이터 생성부와 검증에 한정합니다. Functions 및 메일 알림 운영 설정, 분당 신규 페이지, 301 리다이렉트는 변경하지 않습니다. Google AI 인용 여부와 추천 순위는 라이브 검색에서 별도 확인합니다.
+
 ## 이번 반영 사항
 
 - 주요 공개 페이지의 고유한 제목·설명문·H1과 관련 서비스 링크를 정리했습니다.
@@ -39,13 +49,11 @@ Q&A가 있는 페이지는 화면에 보이는 질문·답변과 같은 문장�
 
 `robots.txt`는 OAI-SearchBot과 일반 검색봇의 공개 페이지 접근을 허용하며 `https://www.wonnaecare.co.kr/sitemap.xml`을 안내합니다. 배포물의 robots.txt는 정식 도메인 최상위 `/robots.txt`에 제공합니다. `deployment/host-root/robots.txt`와 `scripts/deploy-host-robots.ps1`은 이전 GitHub 기본 주소용 보관 자료이며 현재 도메인 배포에 사용하지 않습니다. CDN·호스팅 방화벽의 봇 허용 상태는 실제 배포 환경에서 별도 확인해야 합니다.
 
-## 자동 배포(준비됨, 관리자 1회 설정 필요)
+## 자동 배포
 
-`deployment/workflows/build-and-publish.yml`에 `main` push 시 `npm ci → npm test → npm run package` 후
-`codex/site-release`로 산출물만 밀어 넣는 워크플로가 준비되어 있습니다. GitHub App 권한에 워크플로 파일
-쓰기(`workflows`)가 없어 `.github/workflows/`로 바로 올리지 못했으므로, 저장소 관리자 권한으로 이 파일을
-`.github/workflows/build-and-publish.yml`로 옮겨 한 번만 커밋하면 이후 배포가 자동화됩니다.
-그 전까지는 `npm run package` 후 `_site/`를 `codex/site-release`에 반영하는 수동 절차를 사용합니다.
+`.github/workflows/build-and-publish.yml`에 `main` push 시 `npm ci → npm test → npm run package` 후
+`codex/site-release`로 정적 산출물만 반영하는 워크플로가 있습니다. 이 워크플로는 Firebase Functions를 배포하지 않습니다.
+커밋 반영 뒤 GitHub Actions와 GitHub Pages 배포 상태를 확인하고, 운영 HTTP 응답의 제목/본문/스키마가 바뀌었는지 검증해야 완료로 판단합니다.
 
 ## 거래처 페이지와 동기화
 
