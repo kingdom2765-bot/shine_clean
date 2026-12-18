@@ -58,7 +58,8 @@ test('confirmed operational standards and genuine case photos are available with
     await access(new URL(asset, root));
     assert.match(section.textContent, /실제 현장/);
   }
-  assert.ok((await documentFor('p3-our-work.html')).querySelectorAll('.work-case-grid .work-case').length >= 7);
+  assert.equal((await documentFor('p3-our-work.html')).querySelectorAll('.work-case-grid .work-case').length, 6);
+  assert.ok((await documentFor('p3-our-work.html')).querySelector('#case-pagination a[href*="p3-work-cases-page-2"]'));
 });
 
 test('brand identity is shared across public pages and contextual Seocho links resolve to real sections', async () => {

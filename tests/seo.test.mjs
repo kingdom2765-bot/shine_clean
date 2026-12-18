@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
-import { build } from '../scripts/build.mjs';
+import { build, casePagePath } from '../scripts/build.mjs';
 import { siteBase, searchMetadata, crawlerPolicy, publicPages, clientPagePath } from '../scripts/seo.mjs';
 import { decodePublicDocuments } from '../scripts/refresh-public-clients.mjs';
 
@@ -94,7 +94,7 @@ test('built pages contain accurate copy, approved metrics and crawlable twelve-c
   const sitemap = new JSDOM(await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8'), { contentType: 'application/xml' }).window.document;
   const contentRoot = fileURLToPath(new URL('../',import.meta.url));
   const law = await lawOutputs(contentRoot,config);
-  assert.equal(sitemap.querySelectorAll('loc').length, publicPages.length + Math.ceil(clients.length / 12) - 1 + (await infoOutputs(contentRoot,config)).sitemap.length + 1 + law.sitemap.length);
+  assert.equal(sitemap.querySelectorAll('loc').length, publicPages.length + Math.ceil(JSON.parse(await readFile(new URL('../data/work-cases.json', import.meta.url), 'utf8')).length / 6) - 1 + Math.ceil(clients.length / 12) - 1 + (await infoOutputs(contentRoot,config)).sitemap.length + 1 + law.sitemap.length);
   for (const path of ['guide/',...law.sitemap]) assert.ok([...sitemap.querySelectorAll('loc')].some(loc=>loc.textContent===new URL(path,config.siteUrl).href));
   assert.ok([...sitemap.querySelectorAll('loc')].some(loc => loc.textContent === new URL('info/', config.siteUrl).href));
   assert.ok([...sitemap.querySelectorAll('loc')].every(loc => loc.textContent.startsWith(config.siteUrl)));
@@ -140,7 +140,7 @@ test('nested content pages preserve local links, assets, breadcrumbs and all pub
     if (path.startsWith('work/')) {
       const record = JSON.parse(await readFile(new URL('../data/work-cases.json', import.meta.url), 'utf8')).find(item => item.path === path);
       assert.ok(record);
-      const expectedPhotos = { 'work/jongno-obliv-clinic.html': 4, 'work/gangnam-viece-sofa-carpet-cleaning.html': 5 };
+      const expectedPhotos = { 'work/jongno-obliv-clinic.html': 4, 'work/gangnam-viece-sofa-carpet-cleaning.html': 5, 'work/mason-sofa-carpet-cleaning.html': 3, 'work/myeongdong-gongcha-restroom-cleaning.html': 5, 'work/onlif-nursing-uniform-organization.html': 2, 'work/thebookcompany-elevator-cleaning.html': 2, 'work/ian-womens-clinic-floor-wax-coating.html': 2 };
       assert.equal(doc.querySelectorAll('.work-story-photos img').length, expectedPhotos[path] ?? 1, path);
       assert.ok([...doc.querySelectorAll('.work-story-photos img')].every(image => image.alt && image.width && image.height));
       assert.equal(doc.querySelector('meta[name=robots]'), null);
@@ -148,10 +148,12 @@ test('nested content pages preserve local links, assets, breadcrumbs and all pub
       assert.ok(doc.querySelector('.work-story-cta[href="../p5-estimate.html"]'));
       const graph = JSON.parse(doc.querySelector('[type="application/ld+json"]').textContent)['@graph'];
       const crumbNames = graph.find(item => item['@type'] === 'BreadcrumbList').itemListElement.map(item => item.name);
-      assert.deepEqual(crumbNames.slice(0, 2), ['홈', '병원청소 작업사례']);
+      assert.deepEqual(crumbNames.slice(0, 2), ['홈', ['work/myeongdong-gongcha-restroom-cleaning.html', 'work/payhere-office-cleaning.html', 'work/thebookcompany-meeting-table-cleaning.html', 'work/thebookcompany-large-insect-screen-cleaning.html', 'work/thebookcompany-elevator-cleaning.html'].includes(path) ? '청소 작업사례' : '병원청소 작업사례']);
       assert.ok(crumbNames[2].startsWith(record.name) && crumbNames[2].endsWith('사례'), `${path}: ${crumbNames[2]}`);
       const listing = documents.get('p3-our-work.html');
-      assert.ok(listing.querySelector(`a[href="${path}"]`));
+      const cases = JSON.parse(await readFile(new URL('../data/work-cases.json', import.meta.url), 'utf8')).reverse();
+      const caseListing = new JSDOM(await readFile(new URL('../' + casePagePath(Math.floor(cases.findIndex(item => item.path === path) / 6) + 1), import.meta.url), 'utf8')).window.document;
+      assert.ok(caseListing.querySelector(`a[href="${path}"]`));
       assert.equal(listing.querySelectorAll('[data-case]').length, 0);
       continue;
     }
@@ -235,4 +237,18 @@ test('hospital cleaning has four independent destinations while the overview ret
   }
   const home = new JSDOM(await readFile(new URL('../index.html', import.meta.url), 'utf8'), { url: 'https://example.com/shine/' }).window.document;
   assert.deepEqual([...home.querySelectorAll('.home-services a')].map(link => link.href), routes.slice(1).map(([, route]) => `https://example.com/shine/${route}`));
+});
+
+ test('case pagination shows six newest records per page and keeps every case crawlable', async () => {
+  const records = JSON.parse(await readFile(new URL('../data/work-cases.json', import.meta.url), 'utf8')).reverse();
+  const found = [];
+  for (let page = 1; page <= Math.ceil(records.length / 6); page++) {
+    const doc = new JSDOM(await readFile(new URL('../' + casePagePath(page), import.meta.url), 'utf8')).window.document;
+    const links = [...doc.querySelectorAll('.work-case-link')];
+    assert.equal(links.length, records.slice((page - 1) * 6, page * 6).length);
+    found.push(...links.map(link => link.getAttribute('href')));
+    assert.equal(doc.querySelector('#case-pagination [aria-current=page]').getAttribute('href'), './' + casePagePath(page) + '#work-records');
+    assert.ok(doc.querySelector('[rel=canonical]').href.endsWith('/' + casePagePath(page)));
+  }
+  assert.deepEqual(found, records.map(record => record.path));
 });

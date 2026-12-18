@@ -13,16 +13,22 @@ import { indexNowKey, indexNowKeyFile } from './indexnow.mjs';
 const root = new URL('../', import.meta.url);
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 
-async function renderWork(source, clients, page = 1) {
+const casePageSize = 6;
+export const casePagePath = page => page === 1 ? "p3-our-work.html" : `p3-work-cases-page-${page}.html`;
+
+async function renderWork(source, clients, page = 1, casePage = 1) {
   const cases = JSON.parse(await readFile(new URL('data/work-cases.json', root), 'utf8'));
   const clientHtml = clients.slice((page - 1) * clientPageSize, page * clientPageSize).map(client => `<article class="work-client"><div class="work-client-heading"><h3>${escapeHtml(client.publicName)}</h3><span class="work-client-group" data-group="${escapeHtml(client.clientGroup)}">${escapeHtml(client.clientGroup)}</span></div><p class="work-client-category">${escapeHtml(client.category || '종목 미등록')}</p><p class="work-client-address"><span>소재지</span>${escapeHtml(client.address || '주소 미등록')}</p></article>`).join('\n');
-  const caseHtml = cases.map(item => `<article class="work-case"><a class="work-case-link" href="${escapeHtml(item.path)}"><div class="work-case-image"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt)}" width="900" height="1600" loading="lazy"><span class="work-image-arrow" aria-hidden="true">↗</span></div><div class="work-case-copy"><div class="work-case-meta"><span>${escapeHtml(item.region)}</span><span>${escapeHtml(item.specialty)}</span></div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><span class="work-case-more">작업사례 보기 <span aria-hidden="true">→</span></span></div></a></article>`).join('\n');
+  const caseCount = Math.max(1, Math.ceil(cases.length / casePageSize));
+  const caseHtml = [...cases].reverse().slice((casePage - 1) * casePageSize, casePage * casePageSize).map(item => `<article class="work-case"><a class="work-case-link" href="${escapeHtml(item.path)}"><div class="work-case-image"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt)}" width="900" height="1600" loading="lazy"><span class="work-image-arrow" aria-hidden="true">↗</span></div><div class="work-case-copy"><div class="work-case-meta"><span>${escapeHtml(item.region)}</span><span>${escapeHtml(item.specialty)}</span></div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><span class="work-case-more">작업사례 보기 <span aria-hidden="true">→</span></span></div></a></article>`).join('\n');
   const pageCount = Math.max(1, Math.ceil(clients.length / clientPageSize));
   if (page > 1) source = source
     .replace(/<title>.*?<\/title>/s, `<title>병원청소 실적 ${page}페이지 | 거래처 목록 - 청소업체 원내케어</title>`)
     .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="원내케어와 함께한 병원·사무실 거래처 목록 ${page}/${pageCount}페이지입니다. 등록 업체의 지역과 종목, 소재지를 확인하고 병원청소 상담 전에 실제 작업 현장과 관리 범위를 살펴보세요. 등록된 실제 업체명을 표시합니다."`);
+  if (casePage > 1) source = source.replace(/<title>.*?<\/title>/s, `<title>청소 작업사례 ${casePage}페이지 | 병원·사무실 현장 기록 – 원내케어</title>`).replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="원내케어 청소 작업사례 ${casePage}/${caseCount}페이지입니다. 병원과 사무실에서 진행한 실제 청소 현장을 사진과 함께 확인하세요."`);
+  const casePagination = Array.from({ length: caseCount }, (_, i) => `<a href="./${casePagePath(i + 1)}#work-records" aria-label="작업사례 ${i + 1}페이지"${i + 1 === casePage ? ' aria-current="page"' : ''}>${i + 1}</a>`).join('');
   const pagination = pageCount > 1 ? Array.from({ length: pageCount }, (_, index) => `<a href="./${clientPagePath(index + 1)}#client-directory" aria-label="${index + 1}페이지"${index + 1 === page ? ' aria-current="page"' : ''}>${index + 1}</a>`).join('') : '';
-  return source.replaceAll('{{clientCount}}', String(clients.length)).replace('{{publicClientData}}', JSON.stringify(clients).replace(/</g, '\\u003c')).replace('{{clientPage}}', String(page)).replace('{{clientPagination}}', pagination).replace('{{clientSummary}}', `전체 ${clients.length}개 등록 거래처 · 병원 우선 표시 · ${page} / ${pageCount} 페이지`).replace('{{clients}}', clientHtml).replace('{{cases}}', caseHtml);
+  return source.replaceAll('{{clientCount}}', String(clients.length)).replace('{{publicClientData}}', JSON.stringify(clients).replace(/</g, '\\u003c')).replace('{{clientPage}}', String(page)).replace('{{clientPagination}}', pagination).replace('{{clientSummary}}', `전체 ${clients.length}개 등록 거래처 · 병원 우선 표시 · ${page} / ${pageCount} 페이지`).replace('{{clients}}', clientHtml).replace('{{cases}}', caseHtml).replace('{{casePagination}}', casePagination).replace('{{caseSummary}}', `전체 ${cases.length}개 사례 · 최신 등록순 · ${casePage} / ${caseCount} 페이지`);
 }
 
 // 공통 영역은 빌드 시 조합하므로 JavaScript 없이도 표시됩니다.
@@ -41,16 +47,18 @@ export async function build(options = {}) {
   const parts = Object.fromEntries(await Promise.all(['header', 'footer', 'dialog'].map(async name => [name, await readFile(new URL(`components/${name}.html`, root), 'utf8')])));
   const pages = (await readdir(new URL('pages/', root), { recursive: true })).filter(name => name.endsWith('.html')).map(name => name.replaceAll('\\', '/'));
   const pageCount = Math.max(1, Math.ceil(clients.length / clientPageSize));
+  const caseRecords = JSON.parse(await readFile(new URL('data/work-cases.json', root), 'utf8'));
+  const generatedCases = Array.from({ length: Math.max(0, Math.ceil(caseRecords.length / casePageSize) - 1) }, (_, i) => casePagePath(i + 2));
   const generated = Array.from({ length: pageCount - 1 }, (_, index) => clientPagePath(index + 2));
   const info = await infoOutputs(fileURLToPath(root), config, options.previewInfo === true);
   const law = await lawOutputs(fileURLToPath(root), config, options.previewInfo === true);
   const contentOutputs = [...info.outputs, ...law.outputs];
-  const outputs = [...pages, ...generated, ...contentOutputs.map(output=>output.path)];
+  const outputs = [...pages, ...generated, ...generatedCases, ...contentOutputs.map(output=>output.path)];
   if (new Set(outputs).size !== outputs.length) throw new Error('생성 게시글 URL이 기존 페이지와 충돌합니다.');
   await cleanInfoOutputs(fileURLToPath(root), info.outputs);
   await cleanLawOutputs(fileURLToPath(root), law.outputs);
   for (const name of outputs) {
-    const sourceName = generated.includes(name) ? 'p3-our-work.html' : name;
+    const sourceName = (generated.includes(name) || generatedCases.includes(name)) ? 'p3-our-work.html' : name;
     let source = contentOutputs.find(output=>output.path===name)?.html ?? await readFile(new URL(`pages/${sourceName}`, root), 'utf8');
     if (sourceName === 'index.html') {
       const hospitals = clients.filter(client => client.clientGroup === '병원');
@@ -61,7 +69,7 @@ export async function build(options = {}) {
         return `<div class="hospital-ticker-row"><div class="hospital-ticker-track"><ul>${names}</ul><ul aria-hidden="true">${names}</ul></div></div>`;
       }).join(''));
     }
-    if (sourceName === 'p3-our-work.html') source = await renderWork(source, clients, name === sourceName ? 1 : Number(name.match(/page-(\d+)/)[1]));
+    if (sourceName === 'p3-our-work.html') source = await renderWork(source, clients, generated.includes(name) ? Number(name.match(/page-(\d+)/)[1]) : 1, generatedCases.includes(name) ? Number(name.match(/page-(\d+)/)[1]) : 1);
     source = source.replace(/\{\{(registeredClientCount|hospitalClientCount|officeClientCount)\}\}/g, (_, key) => String(counts[key]));
     for (const part of ['header', 'footer', 'dialog']) {
       if (source.split(`{{${part}}}`).length !== 2) throw new Error(`${name}: ${part} 공통 영역이 정확히 하나 필요합니다.`);
@@ -117,7 +125,7 @@ export async function build(options = {}) {
     const target = `${new URL('p3-our-work.html', config.siteUrl || 'https://www.wonnaecare.co.kr/').href}#client-directory`;
     await writeFile(new URL(name, root), `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex, follow"><title>병원청소 실적 목록 | 원내케어</title><link rel="canonical" href="${new URL('p3-our-work.html', config.siteUrl || 'https://www.wonnaecare.co.kr/').href}"><meta http-equiv="refresh" content="0; url=./p3-our-work.html#client-directory"></head><body><p>거래처 목록이 통합되었습니다. <a href="./p3-our-work.html#client-directory">병원청소 실적 목록으로 이동</a></p><script>location.replace(${JSON.stringify(target)});</script></body></html>`);
   }
-  const paths = [...publicPages, ...generated, 'guide/', ...info.sitemap, ...law.sitemap];
+  const paths = [...publicPages, ...generated, ...generatedCases, 'guide/', ...info.sitemap, ...law.sitemap];
   await writeLlmsTxt(root, config);
   const { robots, sitemap } = crawlerPolicy(config, paths, law.lastModified);
   await writeFile(new URL('robots.txt', root), robots);
