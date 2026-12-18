@@ -129,6 +129,47 @@ service cloud.firestore {
         && text(request.resource.data.address, 500)
         && request.resource.data.clientGroup in ['병원', '사무실'];
     }
+    match /field_records/{recordId} {
+      function validRecord() {
+        return request.resource.data.keys().hasAll(['id', 'clientId', 'clientName', 'publicName', 'note', 'createdAt', 'updatedAt', 'revision', 'saveToken', 'deleted', 'reviewRefs', 'jobId'])
+          && request.resource.data.keys().hasOnly(['id', 'clientId', 'clientName', 'publicName', 'note', 'createdAt', 'updatedAt', 'revision', 'saveToken', 'deleted', 'reviewRefs', 'jobId'])
+          && request.resource.data.id == recordId && recordId.matches('^[a-f0-9-]{36}$')
+          && text(request.resource.data.clientId, 200) && requiredText(request.resource.data.clientName, 200)
+          && requiredText(request.resource.data.publicName, 200)
+          && text(request.resource.data.note, 2000) && request.resource.data.note.matches('(?s).*[^\\s].*')
+          && request.resource.data.updatedAt == request.time && request.resource.data.deleted is bool
+          && request.resource.data.saveToken.matches('^[a-f0-9-]{36}$');
+      }
+      allow read: if isAdmin();
+      allow create: if isAdmin() && validRecord()
+        && request.resource.data.createdAt == request.time && request.resource.data.revision == 1
+        && request.resource.data.deleted == false && request.resource.data.reviewRefs == [] && request.resource.data.jobId == '';
+      allow update: if isAdmin() && validRecord() && resource.data.jobId == ''
+        && request.resource.data.revision == resource.data.revision + 1
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clientId', 'clientName', 'publicName', 'note', 'updatedAt', 'revision', 'saveToken', 'deleted']);
+      // Review status is changed only by the authenticated Codex server-side tool.
+      match /photos/{photoId} {
+        function unlockedParent() {
+          return getAfter(/databases/$(database)/documents/field_records/$(recordId)).data.jobId == ''
+            && getAfter(/databases/$(database)/documents/field_records/$(recordId)).data.deleted == false;
+        }
+        allow read: if isAdmin();
+        allow create: if isAdmin() && unlockedParent()
+          && photoId.matches('^[a-f0-9-]{36}$')
+          && request.resource.data.keys().hasAll(['id', 'recordId', 'storagePath', 'type', 'size', 'sha256', 'active', 'state', 'jobId', 'reviewRefs', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['id', 'recordId', 'storagePath', 'type', 'size', 'sha256', 'active', 'state', 'jobId', 'reviewRefs', 'createdAt'])
+          && request.resource.data.id == photoId && request.resource.data.recordId == recordId
+          && request.resource.data.storagePath == 'field-records/' + recordId + '/' + photoId
+          && request.resource.data.type in ['image/jpeg', 'image/png', 'image/webp']
+          && request.resource.data.size is int && request.resource.data.size > 0 && request.resource.data.size <= 10485760
+          && request.resource.data.sha256.matches('^[a-f0-9]{64}$')
+          && request.resource.data.active == true && request.resource.data.state == 'pending'
+          && request.resource.data.jobId == '' && request.resource.data.reviewRefs == [] && request.resource.data.createdAt == request.time;
+        allow update: if isAdmin() && unlockedParent() && resource.data.jobId == ''
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
+          && request.resource.data.active is bool;
+      }
+    }
     // Existing collections and any unlisted paths remain inaccessible to web clients.
     match /{document=**} {
       allow read, write: if false;

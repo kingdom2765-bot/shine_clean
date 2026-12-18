@@ -33,7 +33,7 @@ async function renderWork(source, clients, page = 1, casePage = 1) {
 
 // 공통 영역은 빌드 시 조합하므로 JavaScript 없이도 표시됩니다.
 export async function build(options = {}) {
-  const versionedStyles = Object.fromEntries(await Promise.all(['styles.css', 'estimate.css', 'info.css', 'law.css', 'work.css', 'motion.css', 'admin.css', 'analytics.css']
+  const versionedStyles = Object.fromEntries(await Promise.all(['styles.css', 'estimate.css', 'info.css', 'law.css', 'work.css', 'motion.css', 'admin.css', 'analytics.css', 'field.css']
     .map(async name => [name, createHash('sha256').update(await readFile(new URL(name, root))).digest('hex').slice(0, 12)])));
   const styleVersion = versionedStyles['styles.css'];
   await copyFile(new URL('functions/lib/analytics-model.js', root), new URL('analytics-model.js', root));

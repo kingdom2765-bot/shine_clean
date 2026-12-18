@@ -11,7 +11,7 @@ if (!base && !process.argv.includes('--preview')) throw new Error('배포 전 si
 if (!process.argv.includes('--preview') && analyticsConfig.enabled) await verifyAnalytics(analyticsConfig, base);
 const pages = await build();
 const output = new URL('_site/', root); await mkdir(output, { recursive: true });
-const assets = ['law.css', 'info.css', 'info.js', 'motion.css', 'motion.js', 'styles.css', 'design-tokens.css', 'work.css', 'estimate.css', 'admin.css', 'app.js', 'work.js', 'estimate.js', 'admin.js', 'admin-model.js', 'client-records.js', 'client-model.js', 'public-client-model.js', 'firebase-client.js'];
+const assets = ['law.css', 'info.css', 'info.js', 'motion.css', 'motion.js', 'styles.css', 'design-tokens.css', 'work.css', 'estimate.css', 'admin.css', 'app.js', 'work.js', 'estimate.js', 'admin.js', 'admin-model.js', 'client-records.js', 'client-model.js', 'public-client-model.js', 'firebase-client.js', 'field.css', 'field-model.js', 'field-store.js', 'field-records.js'];
 // Legacy pagination URLs kept as redirect stubs also ship with the deployment.
 const legacyPagination = (await readdir(root)).filter(name => /^p3-our-work-page-[0-9]+\.html$/.test(name) && !pages.includes(name));
 const files = [...pages, ...legacyPagination, ...assets, 'favicon.ico', 'analytics.js', 'analytics-model.js', 'analytics-config.js', 'analytics-admin.js', 'analytics.css', 'robots.txt', 'llms.txt', ...(base ? ['sitemap.xml', 'rss.xml'] : [])];

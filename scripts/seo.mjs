@@ -132,7 +132,7 @@ export function searchMetadata(html, path, config) {
 
 // 검색엔진과 AI 답변엔진 크롤러는 모두 허용하고, 운영·관리자 화면만 막습니다.
 export const crawlerAgents = ['Googlebot', 'Yeti', 'Daum', 'Bingbot', 'Applebot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Claude-SearchBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended'];
-export const disallowedPaths = ['/p6-admin.html', '/p7-clients.html', '/p8-analytics.html'];
+export const disallowedPaths = ['/p6-admin.html', '/p7-clients.html', '/p8-analytics.html', '/p9-field.html'];
 
 export function crawlerPolicy(config, paths, lastModified = {}) {
   const base = siteBase(config.siteUrl);

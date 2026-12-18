@@ -11,7 +11,8 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 async function until(predicate) { for (let i = 0; i < 50; i++) { if (predicate()) return; await tick(); } throw new Error('Expected UI state was not reached'); }
 async function harness(clients = false) {
   const analytics = clients === 'analytics';
-  const html = await readFile(new URL(analytics ? '../pages/p8-analytics.html' : clients ? '../pages/p7-clients.html' : '../pages/p6-admin.html', import.meta.url), 'utf8');
+  const field = clients === 'field';
+  const html = await readFile(new URL(field ? '../pages/p9-field.html' : analytics ? '../pages/p8-analytics.html' : clients ? '../pages/p7-clients.html' : '../pages/p6-admin.html', import.meta.url), 'utf8');
   const dom = new JSDOM(html, { url: 'http://localhost/p6-admin.html' });
   const document = dom.window.document;
   for (const dialog of document.querySelectorAll('dialog')) {
@@ -52,6 +53,8 @@ async function harness(clients = false) {
   const connection = await mockModule({ loadFirestore: async () => ({ sdk, db: {}, app: {} }) });
   const authentication = await mockModule(authSdk);
   const analyticsLogins = [];
+  const fieldLogins = [];
+  const fieldModule = await mockModule({ createFieldManager: async () => ({ clear() {}, login: async value => { fieldLogins.push(value.uid); } }) });
   const analyticsModule = await mockModule({ createAnalyticsManager: () => ({ clear() {}, login: async value => { analyticsLogins.push(value.uid); } }) });
   const model = new vm.SourceTextModule(await readFile(new URL('../admin-model.js', import.meta.url), 'utf8'), { context });
   const clientModel = new vm.SourceTextModule(await readFile(new URL('../client-model.js', import.meta.url), 'utf8'), { context });
@@ -60,14 +63,29 @@ async function harness(clients = false) {
   await clientModule.link(specifier => specifier === './public-client-model.js' ? publicModel : clientModel); await clientModule.evaluate();
   sdk.documentId = () => '__name__';
   const application = new vm.SourceTextModule(await readFile(new URL('../admin.js', import.meta.url), 'utf8'), {
-    context, importModuleDynamically: async specifier => specifier === './analytics-admin.js' ? analyticsModule : specifier === './client-records.js' ? clientModule : authentication,
+    context, importModuleDynamically: async specifier => specifier === './field-records.js' ? fieldModule : specifier === './analytics-admin.js' ? analyticsModule : specifier === './client-records.js' ? clientModule : authentication,
   });
   await application.link(specifier => specifier === './firebase-client.js' ? connection : model);
   await application.evaluate();
-  return { dom, document, store, verifiedUser, analyticsLogins, login: async user => { auth.currentUser = user; await authListener(user); },
+  return { dom, document, store, verifiedUser, analyticsLogins, fieldLogins, login: async user => { auth.currentUser = user; await authListener(user); },
     click: id => document.querySelector(id).click(),
     submit: id => document.querySelector(id).dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true })) };
 }
+
+test('field records reuse the existing account and never load private records before verified owner login', async () => {
+  const app = await harness('field');
+  assert.equal(app.document.querySelector('#admin-dashboard').hidden, true);
+  await app.login({ ...app.verifiedUser, uid: 'different-owner' });
+  assert.equal(app.fieldLogins.length, 0);
+  await app.login({ ...app.verifiedUser, emailVerified: false });
+  assert.equal(app.fieldLogins.length, 0);
+  await app.login(app.verifiedUser);
+  assert.deepEqual(app.fieldLogins, [uid]);
+  assert.equal(app.document.querySelector('#admin-dashboard').hidden, false);
+  await app.login(null);
+  assert.equal(app.document.querySelector('#admin-dashboard').hidden, true);
+  app.dom.window.close();
+});
 
 test('verified administrator can view, save, detect conflicts and confirm deletion', async () => {
   const app = await harness(); const $ = selector => app.document.querySelector(selector);

@@ -1,5 +1,6 @@
 {
   "functions": [{ "source": "functions", "codebase": "shine-analytics", "ignore": ["node_modules", ".env*", "*.log"], "predeploy": ["npm --prefix functions run check"] }],
+  "storage": { "rules": "storage.rules" },
   "firestore": {
     "database": "(default)",
     "rules": "firestore.rules",

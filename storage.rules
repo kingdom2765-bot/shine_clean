@@ -1,0 +1,21 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.uid == 'cOLPnjEzpgXYKdowCJcsKIf4xP73'
+        && request.auth.token.email == 'kingdom2765@naver.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.admin == true;
+    }
+    match /field-records/{recordId}/{photoId} {
+      allow read: if isOwner();
+      // Immutable photo objects make a retry safe and preserve published source history.
+      allow create: if isOwner() && recordId.matches('^[a-f0-9-]{36}$') && photoId.matches('^[a-f0-9-]{36}$')
+        && request.resource.size > 0 && request.resource.size <= 10485760
+        && request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp']
+        && request.resource.metadata.sha256.matches('^[a-f0-9]{64}$');
+    }
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}

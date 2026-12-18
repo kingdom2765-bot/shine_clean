@@ -8,6 +8,7 @@ let authSdk, auth, sdk, db, user, records = [], cursor, selected, hasMore = fals
 let clientManager;
 const isClients = document.body.dataset.page === 'p7-clients';
 const isAnalytics = document.body.dataset.page === 'p8-analytics';
+const isField = document.body.dataset.page === 'p9-field';
 const detail = $('#admin-detail');
 const deletion = $('#admin-delete-dialog');
 const notice = (message, error = false) => { $('#admin-notice').textContent = message; $('#admin-notice').classList.toggle('error', error); };
@@ -138,6 +139,10 @@ try {
   if (isAnalytics) {
     const { createAnalyticsManager } = await import('./analytics-admin.js');
     clientManager = createAnalyticsManager();
+  }
+  if (isField) {
+    const { createFieldManager } = await import('./field-records.js');
+    clientManager = await createFieldManager(connection);
   }
   authSdk.onAuthStateChanged(auth, handleUser);
 } catch (error) { notice('로그인 서비스를 불러오지 못했습니다. 인터넷 연결을 확인한 후 새로고침해 주세요.', true); }
