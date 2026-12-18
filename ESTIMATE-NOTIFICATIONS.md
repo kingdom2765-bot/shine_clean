@@ -62,17 +62,19 @@ ESTIMATE_MAIL_TO=kingdom2765@gmail.com
 
 ## 검증과 배포
 
-이 기능 코드 반영만으로 SMTP 등록이나 Functions 배포가 이루어지지 않습니다. 홈페이지 정적 호스팅 재배포는 필요하지 않습니다.
+이 기능 코드 반영만으로 SMTP 등록이나 Functions 배포가 이루어지지 않습니다. 홈페이지 정적 호스팅 재배포는 필요하지 않습니다. 아래는 검증 명령과 Firebase CLI의 함수 선택 형식이며, 현재 운영은 아래 별도 기록처럼 gcloud로 배포했습니다.
 
 ```powershell
 npm ci
 npm --prefix functions ci
 npm --prefix functions run check
 npm test
-firebase deploy --only functions:notifyEstimateCreated --project trading-dashboard-480711
+firebase deploy --only functions:shine-analytics:notifyEstimateCreated --project trading-dashboard-480711
 ```
 
 신규 함수만 배포하며 기존 analytics 함수/예약 작업/Firestore 규칙은 배포 대상으로 넣지 않습니다. Firebase CLI가 다른 기존 함수 삭제를 제안하면 진행하지 말고 codebase 및 기존 배포 구성을 확인합니다. gcloud 경로를 사용할 때는 `cloudEvent('notifyEstimateCreated', notifyEstimateCreated)` 등록을 유지하고 CloudEvent 진입점/생성 이벤트/리전/Secret 연결/재시도 설정을 동등하게 구성해야 합니다.
+
+Firebase CLI 16.0.1에서는 선택 배포에도 전체 소스의 Secret을 검사하여 미운영 `analyticsCallWebhook`의 `ANALYTICS_CALL_WEBHOOK_KEY`를 요구했습니다. 이 때문에 관련 없는 Secret을 만들거나 기존 함수를 변경하지 않고 gcloud의 단일 함수 배포를 사용했습니다.
 
 운영 체크:
 
@@ -93,4 +95,36 @@ firebase deploy --only functions:notifyEstimateCreated --project trading-dashboa
 - 중복/동시 실행, 일시 실패 복구, 영구 실패, 시도 한도, 삭제된 견적, 임대 만료, SMTP 접수 후 DB 기록 실패, 본문/KST/마스킹을 모의 환경에서 검증했습니다.
 - Windows 체크아웃의 CRLF를 내용 차이로 처리하던 기존 robots 비교 테스트를 줄바꿈 정규화로 보정했습니다. 운영 robots 정책은 변경하지 않았습니다.
 - `npm audit`에서 기존 Functions 의존성 13건(중간 12, 치명적 1)이 확인됐습니다. 기존 `websocket-driver@0.7.5` 등이 대상이며 새 Nodemailer는 해당 목록에 없습니다. 잠금 파일 비교상 기존 의존성 버전 변경은 없고 Nodemailer만 추가됐습니다. 기존 분석에 영향을 줄 수 있는 의존성 업그레이드는 이 변경에 포함하지 않았으므로 실제 배포 전에 별도 점검이 필요합니다.
-- 실제 SMTP 전송, 운영 배포, Gmail 수신 및 콩이 보고는 아직 실행하지 않았습니다.
+- 구현 시점에는 실제 SMTP 전송/운영 배포/Gmail 수신/콩이 보고를 실행하지 않았습니다. 이후 운영 검증 결과는 다음 기록을 참고합니다.
+
+## 운영 배포 기록 — 2026-12-18
+
+- 배포 소스: `c1f7ebc`, `notifyEstimateCreated` 하나만 신규 배포. 기존 분석 함수 3개의 수정 시각은 배포 전후 동일합니다. 홈페이지/Firestore 규칙/기존 예약 작업은 배포하지 않았습니다.
+- 상태: `ACTIVE`, Node.js 22, 서울 리전, Firestore `estimate_requests/{requestId}`의 `google.cloud.firestore.document.v1.created` 이벤트. 재시도 활성화, 120초, 256MiB, 최대 인스턴스 2, 인스턴스당 동시 요청 1.
+- 전용 실행·이벤트 계정: `wonnae-estimate-notify@trading-dashboard-480711.iam.gserviceaccount.com`. Firestore 사용자 및 Eventarc 수신 권한을 부여하고, SMTP Secret 두 개에 대해서만 Secret 접근 권한을 부여했습니다. `notifyestimatecreated` 서비스에 대한 Cloud Run 호출 권한만 별도로 부여했습니다.
+- 빌드 계정: 기존 `shine-analytics-build@trading-dashboard-480711.iam.gserviceaccount.com` 사용.
+- Secret 참조: `ESTIMATE_SMTP_USER` 버전 3, `ESTIMATE_SMTP_PASS` 버전 1. 값은 코드/문서/로그에 저장하지 않았습니다. 향후 Secret 갱신 시 실제 배포 버전도 갱신해야 합니다.
+- 발신·수신: 모두 `kingdom2765@gmail.com`, Gmail 465/TLS. Secret 원문을 출력하지 않고 SMTP 인증과 읽기 전용 IMAP 접근을 확인했습니다.
+- 첫 테스트 이벤트는 신규 호출 권한 전파 중 인증 거부 후 플랫폼 재시도로 정상 처리됐습니다. 운영 시작 시 Eventarc/Cloud Run 권한 전파를 기다린 뒤 검증해야 하며, 확인을 위해 견적을 반복 생성하지 않습니다.
+- 실제 가상 견적 1건으로 `sent`, 발송 시도 1회, 승인 수신자 1명/거절 0명을 확인했습니다. Gmail **받은편지함**의 해당 접수번호 메일 1통을 읽기 전용으로 확인했고, 제목 접두어·발신/수신·KST·마스킹 연락처·접수번호·관리자 링크를 검증했습니다.
+- 동일 견적 상태를 `consulting`으로 변경한 뒤에도 발송 시도 1회/수신 메일 1통이 유지됐습니다. 검증 후 해당 견적/알림 상태/분석 전환 문서는 삭제하고 부재를 확인했습니다. 테스트 이메일은 사용자가 확인할 수 있도록 남겼습니다.
+- 기존 분석 API의 준비 상태/CORS/관리자 보호 검사도 배포 전후 통과했습니다. 기존 의존성 취약점은 남아 있으므로 별도 업그레이드 과제로 유지합니다. 치명적 항목의 경로는 알림이 사용하지 않는 Realtime Database 의존성(`firebase-admin → @firebase/database-compat → @firebase/database → faye-websocket → websocket-driver`)입니다.
+- 콩이의 Gmail 연결 및 자동 보고는 이번 배포·수신 테스트와 별개이며 아직 검증하지 않았습니다.
+
+현재 구성의 재배포 예시(Secret 버전을 갱신했다면 아래 숫자도 변경):
+
+```powershell
+gcloud functions deploy notifyEstimateCreated --gen2 `
+  --project=trading-dashboard-480711 --region=asia-northeast3 `
+  --runtime=nodejs22 --source=functions --entry-point=notifyEstimateCreated `
+  --service-account=wonnae-estimate-notify@trading-dashboard-480711.iam.gserviceaccount.com `
+  --build-service-account=projects/trading-dashboard-480711/serviceAccounts/shine-analytics-build@trading-dashboard-480711.iam.gserviceaccount.com `
+  --trigger-service-account=wonnae-estimate-notify@trading-dashboard-480711.iam.gserviceaccount.com `
+  --trigger-location=asia-northeast3 `
+  '--trigger-event-filters=type=google.cloud.firestore.document.v1.created,database=(default)' `
+  '--trigger-event-filters-path-pattern=document=estimate_requests/{requestId}' `
+  '--set-secrets=ESTIMATE_SMTP_USER=ESTIMATE_SMTP_USER:3,ESTIMATE_SMTP_PASS=ESTIMATE_SMTP_PASS:1' `
+  '--set-env-vars=ESTIMATE_SMTP_HOST=smtp.gmail.com,ESTIMATE_SMTP_PORT=465,ESTIMATE_MAIL_TO=kingdom2765@gmail.com' `
+  --retry --timeout=120s --memory=256Mi --max-instances=2 --concurrency=1 `
+  --no-allow-unauthenticated
+```
