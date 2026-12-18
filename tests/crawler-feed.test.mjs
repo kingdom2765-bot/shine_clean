@@ -25,7 +25,7 @@ test('robots.txt allows the search and AI answer crawlers explicitly while block
   assert.match(robots, /^Sitemap: https:\/\/www\.wonnaecare\.co\.kr\/rss\.xml$/m);
   assert.doesNotMatch(robots, /^Disallow: \/$/m, '사이트 전체를 막지 않는다');
   // 빌드된 robots.txt도 같은 규칙이어야 합니다.
-  assert.equal((await readFile(new URL('robots.txt', root), 'utf8')).trim(), robots.trim());
+  assert.equal((await readFile(new URL('robots.txt', root), 'utf8')).replace(/\r\n/g, '\n').trim(), robots.trim());
 });
 
 test('built rss.xml is a valid RSS 2.0 feed of published information and key district pages', async () => {
