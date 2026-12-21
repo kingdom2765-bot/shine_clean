@@ -31,7 +31,14 @@ export function listing(posts,page,config,preview) {
 <aside class="info-list-footer"><p>우리 병원에 필요한 작업 범위가 궁금하신가요?</p><a href="/service/hospital-regular-cleaning.html">정기청소 서비스 안내 ↗</a><a class="content-button" href="/p5-estimate.html?from=info" data-info-estimate>무료 견적 요청</a></aside><script id="info-data" type="application/json">${JSON.stringify({posts:data,page,pageSize}).replace(/</g,'\\u003c')}</script>`});
 }
 const serviceLabels = {'/p5-estimate.html':'무료 견적 요청','/p4-change-guide.html':'청소업체 교체 안내','/p2-why-specialist.html':'인력·품질관리','/guide/cost.html':'병원청소 비용','/guide/faq.html':'자주 묻는 질문','/service/hospital-regular-cleaning.html':'병원 정기청소','/service/area-detail-cleaning.html':'공간별 세부 집중청소','/service/hospital-deep-cleaning.html':'병원 대청소'};
-function linkLabel(path) { const key=path.split('#')[0]; return serviceLabels[key] || (key.startsWith('/area/')?regions[key.split('/').pop().replace('.html','')]+' 병원청소':key.startsWith('/clinic/')?specialties[key.split('/').pop().replace('.html','')]+' 청소':'관련 안내'); }
+function linkLabel(path) {
+  const key=path.split('#')[0];
+  const lawLabels = {
+    '/hospital-law/infection-control/environmental-surface-cleaning-disinfection-rules/': '환경표면 청소·소독 기준',
+    '/hospital-law/instruments/medical-instruments-cleaning-disinfection-sterilization-rules/': '의료기구 소독·멸균 기준'
+  };
+  return serviceLabels[key] || lawLabels[key] || (key.startsWith('/area/')?regions[key.split('/').pop().replace('.html','')]+' 병원청소':key.startsWith('/clinic/')?specialties[key.split('/').pop().replace('.html','')]+' 청소':'관련 안내');
+}
 export function detail(post,posts,config,preview) {
   const index = posts.indexOf(post);
   const links = [...new Set([...post.related_links, ...(post.region?[`/area/${post.region}.html`]:[]),...(post.specialty?[`/clinic/${post.specialty}.html`]:[])])];
