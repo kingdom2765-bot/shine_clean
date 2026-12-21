@@ -25,10 +25,10 @@ test('Q&A sections carry FAQPage data that matches the visible questions and ans
     'p5-estimate.html': 4,
     'guide/cost.html': 6,
     'service/hospital-regular-cleaning.html': 4,
-    'clinic/dentistry.html': 4,
-    'area/gangnam.html': 6,
-    'area/seocho.html': 9,
-    'area/songpa.html': 6,
+    'clinic/dentistry.html': 7,
+    'area/gangnam.html': 9,
+    'area/seocho.html': 12,
+    'area/songpa.html': 9,
     'area/gangdong.html': 6,
   };
   for (const [path, count] of Object.entries(expectCounts)) {
