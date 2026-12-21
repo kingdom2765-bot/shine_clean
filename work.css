@@ -109,7 +109,7 @@
 .work-story-heading h1>span{font-weight:400}
 .work-story-overview{display:flex;flex-wrap:wrap;gap:20px 36px;margin:0 0 36px;padding:24px;background:var(--low);border-block:1px solid var(--divider)}
 .work-story-overview dt{font-size:12px;color:var(--secondary);margin-bottom:7px}
-.work-story-overview dd{font-size:14px;margin:0}
+.work-story-overview dd{font-size:14px;margin:0;word-break:keep-all}
 .work-story-prose{max-width:740px;font-size:16px;line-height:1.9;word-break:keep-all;overflow-wrap:anywhere}
 .work-story-prose p{margin:0 0 20px}
 .work-story-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:28px 20px;margin:36px 0}
