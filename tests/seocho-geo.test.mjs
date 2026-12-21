@@ -70,7 +70,12 @@ test('brand identity is shared across public pages and contextual Seocho links r
     assert.equal(org.legalName, '샤인크린환경', path);
     assert.equal(org.alternateName, '원내케어(샤인크린환경)', path);
     assert.equal(org['@id'], base + '#organization', path);
-    assert.equal(doc.querySelector('meta[property="og:site_name"]').content, '원내케어(샤인크린환경)', path);
+    assert.equal(doc.querySelector('meta[property="og:site_name"]').content, '원내케어', path);
+    if (path === 'index.html') {
+      const website = graphOf(doc).find(item => item['@type'] === 'WebSite');
+      assert.equal(website.name, '원내케어');
+      assert.deepEqual(website.alternateName, ['샤인크린환경', '원내케어(샤인크린환경)']);
+    }
     assert.match(doc.querySelector('header').textContent, /운영: 샤인크린환경/);
     assert.match(doc.querySelector('footer').textContent, /운영: 샤인크린환경/);
   }
