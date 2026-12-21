@@ -104,6 +104,7 @@ export async function validatePosts(posts, root) {
   assertUnique(posts);
   const paths = new Set(posts.map(articleHref));
   const publishedPaths = new Set(posts.filter(post=>post.status==='published').map(articleHref));
+  let lawTargets;
   const warnings = [];
   for (const post of posts) {
     const fail = message => { throw new Error(`${post.id}: ${message}`); };
@@ -120,6 +121,23 @@ export async function validatePosts(posts, root) {
     const links = [...post.related_links, ...[...renderMarkdown(post.body_markdown).matchAll(/href="([^"]+)"/g)].map(match => match[1].replace(/&amp;/g,'&')).filter(href => href.startsWith('/'))];
     for (const link of links) {
       const path = internalPath(link).split('#')[0];
+      if (path.startsWith('/hospital-law/') && path !== '/hospital-law/') {
+        if (!lawTargets) {
+          // Validate generated destinations from their source, before build output exists.
+          const { loadLawPosts, lawHref } = await import('./law-build.mjs');
+          lawTargets = new Map((await loadLawPosts(root)).map(item => [lawHref(item), item]));
+        }
+        const target = lawTargets.get(path);
+        if (!target) fail(`없는 법령 글 링크: ${link}`);
+        if (post.status === 'published' && target.status !== 'published') fail(`미발행 법령 글로 연결됩니다: ${link}`);
+        const anchor = link.split('#')[1];
+        if (anchor) {
+          const { lawDetail } = await import('./law-build.mjs');
+          const config = JSON.parse(await readFile(resolve(root, 'site.config.json'), 'utf8'));
+          if (!lawDetail(target, config).includes(`id="${anchor}"`)) fail(`없는 앵커: ${link}`);
+        }
+        continue;
+      }
       if (path.startsWith('/info/') && path !== '/info/' && !paths.has(path)) fail(`없는 게시글 링크: ${link}`);
       if (post.status==='published' && path.startsWith('/info/') && path!=='/info/' && !publishedPaths.has(path)) fail(`미발행 글로 연결됩니다: ${link}`);
       else if (!path.startsWith('/info/')) {
