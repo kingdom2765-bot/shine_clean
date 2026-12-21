@@ -17,7 +17,7 @@ test('five specialties have independent pages and consistent home, shared and cl
   assert.equal(d.querySelectorAll('.section-links a').length,5);
   assert.equal(d.querySelectorAll('.section-links a[aria-current="page"]').length,1);
   if(clinics.indexOf(path.split('/')[1].replace('.html',''))<2)continue;
-  assert.equal(d.querySelectorAll('.content-faq').length,4);
+  assert.equal(d.querySelectorAll('.content-faq').length,7);
   assert.equal(d.querySelectorAll('.content-hero .content-actions').length,0);
   const schema=JSON.parse(d.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
   assert.ok(schema.some(item=>item['@type']==='Service'));
