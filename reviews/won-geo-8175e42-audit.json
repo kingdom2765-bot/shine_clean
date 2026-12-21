@@ -1,0 +1,592 @@
+{
+  "commit": "8175e42ddd60d70397c5ac6a6e7e7ae71ebcb503",
+  "jsonLdBlocks": 59,
+  "missingTargets": [],
+  "bannedPublicTerms": [],
+  "priceTerms": [],
+  "hallucinatedTerms": [],
+  "work": [
+    {
+      "p": "pages/work/gangnam-daeum-clinic.html",
+      "fields": {
+        "지역": "서울시 강남구",
+        "진료과·업종": "산부인과",
+        "시설": "다음산부인과",
+        "작업 범위": "의자 다리 바닥 긁힘 방지 보호캡 설치",
+        "사진 수": "1장"
+      },
+      "photos": 1,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": false,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/gangnam-daeum-equipment-cleaning.html",
+      "fields": {
+        "지역": "서울시 강남구",
+        "진료과·업종": "산부인과",
+        "시설": "다음산부인과",
+        "작업 범위": "의료기기 하단부 먼지 제거",
+        "사진 수": "1장"
+      },
+      "photos": 1,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": false,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/gangnam-daeum-furniture-glue-removal.html",
+      "fields": {
+        "지역": "서울시 강남구",
+        "진료과·업종": "산부인과",
+        "시설": "다음산부인과",
+        "작업 범위": "가구 풀 제거",
+        "사진 수": "1장"
+      },
+      "photos": 1,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": false,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/gangnam-daeum-steel-shelf-cleaning.html",
+      "fields": {
+        "지역": "서울시 강남구",
+        "진료과·업종": "산부인과",
+        "시설": "다음산부인과",
+        "작업 범위": "철판선반 먼지 제거",
+        "사진 수": "1장"
+      },
+      "photos": 1,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": false,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/gangnam-jcell-chair-caster-cleaning.html",
+      "fields": {
+        "지역": "서울시 강남구",
+        "진료과·업종": "성형외과",
+        "시설": "제이셀 성형외과",
+        "작업 범위": "의자바퀴 오물 제거",
+        "사진 수": "1장"
+      },
+      "photos": 1,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": false,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/gangnam-jcell-clinic.html",
+      "fields": {
+        "지역": "서울시 강남구",
+        "진료과·업종": "성형외과",
+        "시설": "제이셀 성형외과의원",
+        "작업 범위": "바닥 세척 장비를 이용한 실내 바닥 청소",
+        "사진 수": "1장"
+      },
+      "photos": 1,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": false,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/gangnam-moon-microwave-cleaning.html",
+      "fields": {
+        "지역": "서울시 강남구",
+        "진료과·업종": "피부과",
+        "시설": "문클리닉",
+        "작업 범위": "전자레인지 내부 청소",
+        "사진 수": "1장"
+      },
+      "photos": 1,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": false,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/gangnam-viece-sofa-carpet-cleaning.html",
+      "fields": {
+        "지역": "서울시 강남구",
+        "진료과·업종": "피부과",
+        "시설": "비에체피부과",
+        "작업 범위": "소파·카펫 청소",
+        "사진 수": "5장"
+      },
+      "photos": 5,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": false,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/ian-womens-clinic-floor-wax-coating.html",
+      "fields": {
+        "업종": "여성의원",
+        "시설": "아이앤여성의원",
+        "작업 공간": "사무실",
+        "작업 범위": "바닥 청소·왁스 코팅",
+        "사진 수": "2장"
+      },
+      "photos": 2,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": true,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/jcell-laundry-organization.html",
+      "fields": {
+        "진료과·업종": "의원",
+        "시설": "제이셀의원",
+        "작업 범위": "세탁물 정리정돈",
+        "사진 수": "1장"
+      },
+      "photos": 1,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": true,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/jongno-obliv-clinic.html",
+      "fields": {
+        "지역": "서울시 종로구",
+        "진료과·업종": "피부과",
+        "시설": "오블리브 의원",
+        "작업 범위": "천장·벽면·출입문 청소",
+        "사진 수": "4장"
+      },
+      "photos": 4,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": false,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/mason-sofa-carpet-cleaning.html",
+      "fields": {
+        "진료과·업종": "의원",
+        "시설": "메이슨의원",
+        "작업 범위": "소파·카페트 청소",
+        "사진 수": "3장"
+      },
+      "photos": 3,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": true,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/myeongdong-gongcha-restroom-cleaning.html",
+      "fields": {
+        "지역": "명동",
+        "진료과·업종": "카페·매장",
+        "시설": "공차 명동점",
+        "작업 범위": "화장실·디퓨저통·화장지통·콘센트 외부 먼지 닦기",
+        "사진 수": "5장"
+      },
+      "photos": 5,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": false,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/obliv-water-feature-cleaning.html",
+      "fields": {
+        "진료과·업종": "의원",
+        "시설": "오블리브의원",
+        "작업 범위": "수조 청소",
+        "사진 수": "1장"
+      },
+      "photos": 1,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": true,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/onlif-nursing-uniform-organization.html",
+      "fields": {
+        "진료과·업종": "의원",
+        "시설": "온리프의원",
+        "작업 범위": "간호복 정리",
+        "사진 수": "2장"
+      },
+      "photos": 2,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": true,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/payhere-office-cleaning.html",
+      "fields": {
+        "진료과·업종": "사무실",
+        "시설": "페이히어",
+        "작업 범위": "사무실 청소",
+        "사진 수": "1장"
+      },
+      "photos": 1,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": true,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/seocho-snu-floor-cleaning.html",
+      "fields": {
+        "지역": "서울시 서초구",
+        "진료과·업종": "산부인과",
+        "시설": "에스앤유 여성의원",
+        "작업 범위": "바닥 세정",
+        "사진 수": "1장"
+      },
+      "photos": 1,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": false,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/thebookcompany-elevator-cleaning.html",
+      "fields": {
+        "업종": "공용 공간",
+        "시설": "더북컴퍼니",
+        "작업 공간": "엘리베이터",
+        "작업 범위": "엘리베이터 지문 제거·바닥 청소",
+        "사진 수": "2장"
+      },
+      "photos": 2,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": true,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/thebookcompany-large-insect-screen-cleaning.html",
+      "fields": {
+        "진료과·업종": "사무실",
+        "시설": "더북컴퍼니",
+        "작업 범위": "대형 방충막 닦기",
+        "사진 수": "1장"
+      },
+      "photos": 1,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": true,
+      "emptyFields": 0
+    },
+    {
+      "p": "pages/work/thebookcompany-meeting-table-cleaning.html",
+      "fields": {
+        "진료과·업종": "사무실",
+        "시설": "더북컴퍼니",
+        "작업 범위": "회의실 테이블 닦기",
+        "사진 수": "1장"
+      },
+      "photos": 1,
+      "photoCountMatches": true,
+      "photosUnchanged": true,
+      "scopeUnchanged": true,
+      "visitTodo": true,
+      "periodTodo": true,
+      "regionTodo": true,
+      "emptyFields": 0
+    }
+  ],
+  "trust": [
+    {
+      "p": "index.html",
+      "blocks": 1,
+      "unresolved": false,
+      "text": "직영 운영재도급·하청 없이 직영 팀장이 책임 운영 · 결원 시 즉시 대체 투입 구역별 도구 분리화장실·일반 진료공간·가구와 바닥 청소도구 구분 친환경 세제 키엘(KIEHL)제품별 사용 기준과 표면 재질 확인 후 사용 정기 현장 점검현장 점검으로 보완사항 확인 등록 거래처 107곳병원 40곳 · 사무실 67곳 (공개 등록 목록 기준) 샤인크린환경 · 대표자 권경숙 · 사업자등록번호 742-77-00222 · 서울특별시 강남구 테헤란로 423, 지상2층 2364호 (삼성동) · 대표번호 010-8781-3412 · 평일·주말 상담 가능"
+    },
+    {
+      "p": "area/gangnam.html",
+      "blocks": 1,
+      "unresolved": false,
+      "text": "직영 운영재도급·하청 없이 직영 팀장이 책임 운영 · 결원 시 즉시 대체 투입 구역별 도구 분리화장실·일반 진료공간·가구와 바닥 청소도구 구분 친환경 세제 키엘(KIEHL)제품별 사용 기준과 표면 재질 확인 후 사용 정기 현장 점검현장 점검으로 보완사항 확인 등록 거래처 107곳병원 40곳 · 사무실 67곳 (공개 등록 목록 기준) 샤인크린환경 · 대표자 권경숙 · 사업자등록번호 742-77-00222 · 서울특별시 강남구 테헤란로 423, 지상2층 2364호 (삼성동) · 대표번호 010-8781-3412 · 평일·주말 상담 가능"
+    },
+    {
+      "p": "area/seocho.html",
+      "blocks": 1,
+      "unresolved": false,
+      "text": "직영 운영재도급·하청 없이 직영 팀장이 책임 운영 · 결원 시 즉시 대체 투입 구역별 도구 분리화장실·일반 진료공간·가구와 바닥 청소도구 구분 친환경 세제 키엘(KIEHL)제품별 사용 기준과 표면 재질 확인 후 사용 정기 현장 점검현장 점검으로 보완사항 확인 등록 거래처 107곳병원 40곳 · 사무실 67곳 (공개 등록 목록 기준) 샤인크린환경 · 대표자 권경숙 · 사업자등록번호 742-77-00222 · 서울특별시 강남구 테헤란로 423, 지상2층 2364호 (삼성동) · 대표번호 010-8781-3412 · 평일·주말 상담 가능"
+    },
+    {
+      "p": "area/songpa.html",
+      "blocks": 1,
+      "unresolved": false,
+      "text": "직영 운영재도급·하청 없이 직영 팀장이 책임 운영 · 결원 시 즉시 대체 투입 구역별 도구 분리화장실·일반 진료공간·가구와 바닥 청소도구 구분 친환경 세제 키엘(KIEHL)제품별 사용 기준과 표면 재질 확인 후 사용 정기 현장 점검현장 점검으로 보완사항 확인 등록 거래처 107곳병원 40곳 · 사무실 67곳 (공개 등록 목록 기준) 샤인크린환경 · 대표자 권경숙 · 사업자등록번호 742-77-00222 · 서울특별시 강남구 테헤란로 423, 지상2층 2364호 (삼성동) · 대표번호 010-8781-3412 · 평일·주말 상담 가능"
+    }
+  ],
+  "keywordMatrix": [
+    {
+      "p": "clinic/dentistry.html",
+      "keyword": "서초 치과 청소 업체",
+      "title": false,
+      "h1": false,
+      "meta": false,
+      "titleOrH1": false
+    },
+    {
+      "p": "clinic/dentistry.html",
+      "keyword": "강남 치과 청소 업체",
+      "title": false,
+      "h1": true,
+      "meta": true,
+      "titleOrH1": true
+    },
+    {
+      "p": "clinic/korean-medicine.html",
+      "keyword": "강남 한의원 청소 업체",
+      "title": true,
+      "h1": true,
+      "meta": true,
+      "titleOrH1": true
+    },
+    {
+      "p": "area/gangnam.html",
+      "keyword": "강남 병원청소 업체",
+      "title": true,
+      "h1": true,
+      "meta": true,
+      "titleOrH1": true
+    },
+    {
+      "p": "area/gangnam.html",
+      "keyword": "강남구 병원청소 업체 추천",
+      "title": true,
+      "h1": false,
+      "meta": false,
+      "titleOrH1": true
+    },
+    {
+      "p": "area/seocho.html",
+      "keyword": "서초 병원청소 업체",
+      "title": true,
+      "h1": true,
+      "meta": true,
+      "titleOrH1": true
+    },
+    {
+      "p": "area/songpa.html",
+      "keyword": "송파 병원청소 업체",
+      "title": true,
+      "h1": true,
+      "meta": true,
+      "titleOrH1": true
+    },
+    {
+      "p": "service/hospital-regular-cleaning.html",
+      "keyword": "강남 병원 정기청소 업체",
+      "title": true,
+      "h1": true,
+      "meta": true,
+      "titleOrH1": true
+    },
+    {
+      "p": "clinic/dermatology.html",
+      "keyword": "강남 피부과 청소 업체",
+      "title": true,
+      "h1": true,
+      "meta": true,
+      "titleOrH1": true
+    },
+    {
+      "p": "area/gangnam.html",
+      "keyword": "강남 병원 야간청소 업체",
+      "title": false,
+      "h1": false,
+      "meta": false,
+      "titleOrH1": false
+    },
+    {
+      "p": "service/hospital-regular-cleaning.html",
+      "keyword": "강남 병원 야간청소 업체",
+      "title": false,
+      "h1": false,
+      "meta": false,
+      "titleOrH1": false
+    }
+  ],
+  "articles": [
+    {
+      "p": "content/info/wn-052.md",
+      "keyword": "서초 치과 청소 업체",
+      "title": true,
+      "h1": false,
+      "meta": true,
+      "lawLinks": [],
+      "stableIdentity": true,
+      "firstSentence": "서초 치과 청소 업체는 현장 직원의 장비 비접촉·도구 분리 교육 기준으로 비교합니다.\r",
+      "faqSchemas": 1
+    },
+    {
+      "p": "content/info/wn-083.md",
+      "keyword": "강남 한의원 청소 업체",
+      "title": true,
+      "h1": false,
+      "meta": true,
+      "lawLinks": [],
+      "stableIdentity": true,
+      "firstSentence": "강남 한의원 청소 업체는 치료 베드 주변과 원장실 보안 경계를 나눠 작업합니다.\r",
+      "faqSchemas": 1
+    },
+    {
+      "p": "content/info/wn-093.md",
+      "keyword": "서초 치과 청소 업체",
+      "title": true,
+      "h1": false,
+      "meta": true,
+      "lawLinks": [],
+      "stableIdentity": true,
+      "firstSentence": "서초 치과 청소 업체는 유니트체어 주변 작업 범위와 건물 출입 조건으로 비교해야 합니다.\r",
+      "faqSchemas": 1
+    },
+    {
+      "p": "content/info/wn-113.md",
+      "keyword": "강남 치과 청소 업체",
+      "title": true,
+      "h1": false,
+      "meta": true,
+      "lawLinks": [],
+      "stableIdentity": true,
+      "firstSentence": "강남 치과 청소 업체는 공용부 관리업체와 달리 진료실 동선·장비 비접촉 기준으로 비교합니다.\r",
+      "faqSchemas": 1
+    },
+    {
+      "p": "content/info/wn-133.md",
+      "keyword": "강남 치과 청소 업체",
+      "title": true,
+      "h1": false,
+      "meta": true,
+      "lawLinks": [],
+      "stableIdentity": true,
+      "firstSentence": "강남 치과 청소 업체는 직영 팀장의 직접 소통과 작업 중 비상 연락 체계로 비교합니다.\r",
+      "faqSchemas": 1
+    },
+    {
+      "p": "content/info/wn-149.md",
+      "keyword": "강남 한의원 청소 업체",
+      "title": true,
+      "h1": false,
+      "meta": true,
+      "lawLinks": [],
+      "stableIdentity": true,
+      "firstSentence": "강남 한의원 청소 업체 계약 시 일반 환경청소와 해충 방역의 역할을 먼저 구분합니다.\r",
+      "faqSchemas": 1
+    },
+    {
+      "p": "content/info/wn-166.md",
+      "keyword": "서초 치과 청소 업체",
+      "title": true,
+      "h1": false,
+      "meta": true,
+      "lawLinks": [],
+      "stableIdentity": true,
+      "firstSentence": "서초 치과 청소 업체 선정 시 점심시간 중간 점검과 마감 후 작업 구분을 확인해야 합니다.\r",
+      "faqSchemas": 1
+    }
+  ],
+  "protected": [
+    {
+      "p": "pages/index.html",
+      "title": true,
+      "h1": true
+    }
+  ],
+  "unchanged": [
+    {
+      "p": "site.config.json",
+      "unchanged": true
+    },
+    {
+      "p": "data/public-clients.json",
+      "unchanged": true
+    },
+    {
+      "p": "data/work-cases.json",
+      "unchanged": true
+    },
+    {
+      "p": "content/info/wn-001.md",
+      "unchanged": true
+    },
+    {
+      "p": "content/info/wn-092.md",
+      "unchanged": true
+    },
+    {
+      "p": "content/info/wn-155.md",
+      "unchanged": true
+    }
+  ],
+  "googleTagRegressions": []
+}

@@ -144,6 +144,12 @@
     "clientGroup": "병원"
   },
   {
+    "publicName": "서울리안치과",
+    "category": "치과",
+    "address": "서울시 마포구",
+    "clientGroup": "병원"
+  },
+  {
     "publicName": "서울아이성형외과의원",
     "category": "성형외과",
     "address": "서울시 서초구",
@@ -189,6 +195,12 @@
     "publicName": "에스앤유여성의원",
     "category": "산부인과",
     "address": "서울시 서초구",
+    "clientGroup": "병원"
+  },
+  {
+    "publicName": "에젤피부과의원",
+    "category": "피부과",
+    "address": "서울시 강남구",
     "clientGroup": "병원"
   },
   {

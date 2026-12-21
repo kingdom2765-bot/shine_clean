@@ -1,0 +1,5 @@
+
+> shine-clean@1.0.0 package:preview
+> node scripts/package-site.mjs --preview
+
+Prepared _site/ (273 pages). Deploy this directory; source, raw data and backups are excluded.

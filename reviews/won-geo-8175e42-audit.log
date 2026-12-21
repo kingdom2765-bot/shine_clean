@@ -1,0 +1,214 @@
+{
+  "commit": "8175e42ddd60d70397c5ac6a6e7e7ae71ebcb503",
+  "jsonLdBlocks": 59,
+  "missingTargets": [],
+  "bannedPublicTerms": [],
+  "priceTerms": [],
+  "hallucinatedTerms": [],
+  "workCount": 20,
+  "photos": 36,
+  "regionTodos": 9,
+  "workFailures": [],
+  "keywordMatrix": [
+    {
+      "p": "clinic/dentistry.html",
+      "keyword": "서초 치과 청소 업체",
+      "title": false,
+      "h1": false,
+      "meta": false,
+      "titleOrH1": false
+    },
+    {
+      "p": "clinic/dentistry.html",
+      "keyword": "강남 치과 청소 업체",
+      "title": false,
+      "h1": true,
+      "meta": true,
+      "titleOrH1": true
+    },
+    {
+      "p": "clinic/korean-medicine.html",
+      "keyword": "강남 한의원 청소 업체",
+      "title": true,
+      "h1": true,
+      "meta": true,
+      "titleOrH1": true
+    },
+    {
+      "p": "area/gangnam.html",
+      "keyword": "강남 병원청소 업체",
+      "title": true,
+      "h1": true,
+      "meta": true,
+      "titleOrH1": true
+    },
+    {
+      "p": "area/gangnam.html",
+      "keyword": "강남구 병원청소 업체 추천",
+      "title": true,
+      "h1": false,
+      "meta": false,
+      "titleOrH1": true
+    },
+    {
+      "p": "area/seocho.html",
+      "keyword": "서초 병원청소 업체",
+      "title": true,
+      "h1": true,
+      "meta": true,
+      "titleOrH1": true
+    },
+    {
+      "p": "area/songpa.html",
+      "keyword": "송파 병원청소 업체",
+      "title": true,
+      "h1": true,
+      "meta": true,
+      "titleOrH1": true
+    },
+    {
+      "p": "service/hospital-regular-cleaning.html",
+      "keyword": "강남 병원 정기청소 업체",
+      "title": true,
+      "h1": true,
+      "meta": true,
+      "titleOrH1": true
+    },
+    {
+      "p": "clinic/dermatology.html",
+      "keyword": "강남 피부과 청소 업체",
+      "title": true,
+      "h1": true,
+      "meta": true,
+      "titleOrH1": true
+    },
+    {
+      "p": "area/gangnam.html",
+      "keyword": "강남 병원 야간청소 업체",
+      "title": false,
+      "h1": false,
+      "meta": false,
+      "titleOrH1": false
+    },
+    {
+      "p": "service/hospital-regular-cleaning.html",
+      "keyword": "강남 병원 야간청소 업체",
+      "title": false,
+      "h1": false,
+      "meta": false,
+      "titleOrH1": false
+    }
+  ],
+  "articles": [
+    {
+      "p": "content/info/wn-052.md",
+      "keyword": "서초 치과 청소 업체",
+      "title": true,
+      "h1": false,
+      "meta": true,
+      "lawLinks": [],
+      "stableIdentity": true,
+      "firstSentence": "서초 치과 청소 업체는 현장 직원의 장비 비접촉·도구 분리 교육 기준으로 비교합니다.\r",
+      "faqSchemas": 1
+    },
+    {
+      "p": "content/info/wn-083.md",
+      "keyword": "강남 한의원 청소 업체",
+      "title": true,
+      "h1": false,
+      "meta": true,
+      "lawLinks": [],
+      "stableIdentity": true,
+      "firstSentence": "강남 한의원 청소 업체는 치료 베드 주변과 원장실 보안 경계를 나눠 작업합니다.\r",
+      "faqSchemas": 1
+    },
+    {
+      "p": "content/info/wn-093.md",
+      "keyword": "서초 치과 청소 업체",
+      "title": true,
+      "h1": false,
+      "meta": true,
+      "lawLinks": [],
+      "stableIdentity": true,
+      "firstSentence": "서초 치과 청소 업체는 유니트체어 주변 작업 범위와 건물 출입 조건으로 비교해야 합니다.\r",
+      "faqSchemas": 1
+    },
+    {
+      "p": "content/info/wn-113.md",
+      "keyword": "강남 치과 청소 업체",
+      "title": true,
+      "h1": false,
+      "meta": true,
+      "lawLinks": [],
+      "stableIdentity": true,
+      "firstSentence": "강남 치과 청소 업체는 공용부 관리업체와 달리 진료실 동선·장비 비접촉 기준으로 비교합니다.\r",
+      "faqSchemas": 1
+    },
+    {
+      "p": "content/info/wn-133.md",
+      "keyword": "강남 치과 청소 업체",
+      "title": true,
+      "h1": false,
+      "meta": true,
+      "lawLinks": [],
+      "stableIdentity": true,
+      "firstSentence": "강남 치과 청소 업체는 직영 팀장의 직접 소통과 작업 중 비상 연락 체계로 비교합니다.\r",
+      "faqSchemas": 1
+    },
+    {
+      "p": "content/info/wn-149.md",
+      "keyword": "강남 한의원 청소 업체",
+      "title": true,
+      "h1": false,
+      "meta": true,
+      "lawLinks": [],
+      "stableIdentity": true,
+      "firstSentence": "강남 한의원 청소 업체 계약 시 일반 환경청소와 해충 방역의 역할을 먼저 구분합니다.\r",
+      "faqSchemas": 1
+    },
+    {
+      "p": "content/info/wn-166.md",
+      "keyword": "서초 치과 청소 업체",
+      "title": true,
+      "h1": false,
+      "meta": true,
+      "lawLinks": [],
+      "stableIdentity": true,
+      "firstSentence": "서초 치과 청소 업체 선정 시 점심시간 중간 점검과 마감 후 작업 구분을 확인해야 합니다.\r",
+      "faqSchemas": 1
+    }
+  ],
+  "unchanged": [
+    {
+      "p": "site.config.json",
+      "unchanged": true
+    },
+    {
+      "p": "data/public-clients.json",
+      "unchanged": true
+    },
+    {
+      "p": "data/work-cases.json",
+      "unchanged": true
+    },
+    {
+      "p": "content/info/wn-001.md",
+      "unchanged": true
+    },
+    {
+      "p": "content/info/wn-092.md",
+      "unchanged": true
+    },
+    {
+      "p": "content/info/wn-155.md",
+      "unchanged": true
+    }
+  ],
+  "protected": [
+    {
+      "p": "pages/index.html",
+      "title": true,
+      "h1": true
+    }
+  ]
+}
