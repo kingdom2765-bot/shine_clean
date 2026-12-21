@@ -66,7 +66,7 @@ test('built pages contain accurate copy, approved metrics and crawlable twelve-c
   assert.equal(titles.size, publicPages.length); assert.equal(descriptions.size, publicPages.length);
   const main = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.doesNotMatch(main, /98\.4%/); assert.match(main, /12<\/span>/); assert.match(main, /4<\/span>/);
-  assert.match(main, /등록 거래처/); assert.match(main, /전체 107곳 중 40곳/); assert.doesNotMatch(main, />60<\/span>/);
+  assert.match(main, /등록 거래처/); assert.match(main, /전체 109곳 중 42곳/); assert.doesNotMatch(main, />60<\/span>/);
   const names = [];
   const directoryTitles = new Set(), directoryDescriptions = new Set();
   for (let page = 1; page <= Math.ceil(clients.length / 12); page++) {

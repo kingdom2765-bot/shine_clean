@@ -74,9 +74,11 @@ service cloud.firestore {
         && request.resource.data.expiresAt <= request.time + duration.value(90, 'd') + duration.value(10, 'm');
       allow read, delete: if isAdmin();
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt', 'updatedBy'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'adminNotes', 'contractAmount', 'contractVat', 'updatedAt', 'updatedBy'])
         && request.resource.data.status in ['new', 'consulting', 'quoted', 'contracted', 'closed']
         && text(request.resource.data.adminNotes, 5000)
+        && (!('contractAmount' in request.resource.data) || request.resource.data.contractAmount == null || (request.resource.data.contractAmount is int && request.resource.data.contractAmount >= 0 && request.resource.data.contractAmount <= 1000000000))
+        && (!('contractVat' in request.resource.data) || request.resource.data.contractVat == null || request.resource.data.contractVat in ['unknown', 'exclusive', 'inclusive'])
         && request.resource.data.updatedAt == request.time
         && request.resource.data.updatedBy == request.auth.uid;
     }

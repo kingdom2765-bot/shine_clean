@@ -1,5 +1,5 @@
 import { loadFirestore } from './firebase-client.js';
-import { statuses, filterEstimates, managementChanges } from './admin-model.js';
+import { statuses, formatContractAmount, summarizeContractedAmount, filterEstimates, managementChanges } from './admin-model.js';
 
 const ownerEmail = 'kingdom2765@naver.com';
 const ownerUid = 'cOLPnjEzpgXYKdowCJcsKIf4xP73';
@@ -19,10 +19,18 @@ function node(tag, text, className) { const element = document.createElement(tag
 function render() {
   const filtered = filterEstimates(records, $('#admin-search').value, $('#admin-filter').value);
   $('#admin-count').textContent = `불러온 ${records.length}건 중 ${filtered.length}건 표시 · 최신 접수순${hasMore ? ' · 이전 견적을 더 불러올 수 있습니다' : ''}`;
-  $('#admin-stats').replaceChildren(...Object.entries(statuses).map(([key, label]) => { const card = node('div', undefined, 'admin-stat'); card.append(node('span', label), node('strong', String(records.filter(item => item.status === key).length))); return card; }));
+  const { total, priced, contracted } = summarizeContractedAmount(records);
+  const amountStat = node('div', undefined, 'admin-stat admin-stat-amount');
+  amountStat.append(node('span', `월 계약금액 합계 (${priced}/${contracted}건)`), node('strong', `${total.toLocaleString('ko-KR')}원`));
+  $('#admin-stats').replaceChildren(...Object.entries(statuses).map(([key, label]) => { const card = node('div', undefined, 'admin-stat'); card.append(node('span', label), node('strong', String(records.filter(item => item.status === key).length))); return card; }), amountStat);
   $('#admin-list').replaceChildren(...filtered.map(record => {
     const button = node('button', undefined, 'admin-row'); button.type = 'button';
     const title = node('div'); title.append(node('h3', record.clinicName || '병원명 없음'), node('p', record.clinicType));
+    if (record.status === 'contracted') {
+      const amountBadge = node('span', formatContractAmount(record.contractAmount, record.contractVat), 'admin-badge admin-amount-badge');
+      if (typeof record.contractAmount !== 'number') amountBadge.dataset.empty = 'true';
+      title.append(amountBadge);
+    }
     const time = node('time', date(record.createdAt));
     const badge = node('span', statuses[record.status] || '상태 확인', 'admin-badge admin-row-badge'); badge.dataset.status = record.status;
     button.append(time, title, node('span', record.phone || '—', 'admin-row-phone'), node('span', record.contactName || '—', 'admin-row-contact'), badge, node('span', '↗', 'admin-row-arrow'));
@@ -56,33 +64,55 @@ function openDetail(record) {
     const context = record.analyticsContext;
     $('#admin-detail-fields').append(...[['최초 유입', context.first?.channel], ['이번 방문 유입', context.source?.channel], ['문의 성과 경로', context.attributed?.channel], ['캠페인', context.attributed?.campaign || '미지정']].flatMap(([label, value]) => [node('dt', label), node('dd', value || '출처 불명')]));
   }
-  $('#admin-status').value = Object.hasOwn(statuses, record.status) ? record.status : 'new'; $('#admin-notes').value = record.adminNotes || ''; $('#admin-detail-feedback').textContent = ''; detail.showModal();
+  $('#admin-status').value = Object.hasOwn(statuses, record.status) ? record.status : 'new'; $('#admin-contract-amount').value = typeof record.contractAmount === 'number' ? String(record.contractAmount) : ''; $('#admin-contract-vat').value = record.contractVat || 'unknown'; $('#admin-notes').value = record.adminNotes || ''; $('#admin-detail-feedback').textContent = ''; detail.showModal();
 }
 function setBusy(value) {
   busy = value;
-  for (const id of ['admin-save', 'admin-delete', 'admin-detail-close', 'admin-delete-confirm', 'admin-delete-cancel', 'admin-status', 'admin-notes', 'admin-logout']) $('#' + id).disabled = value;
+  for (const id of ['admin-save', 'admin-delete', 'admin-detail-close', 'admin-delete-confirm', 'admin-delete-cancel', 'admin-status', 'admin-contract-amount', 'admin-contract-vat', 'admin-notes', 'admin-logout']) { const el = $('#' + id); if (el) el.disabled = value; }
 }
 async function mutate(remove = false) {
   if (busy || !selected || !user) return;
   const feedback = $(remove ? '#admin-delete-feedback' : '#admin-detail-feedback');
   const original = selected; const currentGeneration = generation;
   let changes;
-  try { if (!remove) changes = managementChanges($('#admin-status').value, $('#admin-notes').value); } catch (error) { feedback.textContent = error.message; return; }
-  setBusy(true); feedback.textContent = remove ? '삭제 중입니다…' : '저장 중입니다…';
   try {
-    await sdk.runTransaction(db, async transaction => {
-      const reference = sdk.doc(db, 'estimate_requests', original.id);
-      const latest = await transaction.get(reference);
-      if (!latest.exists()) throw new Error('이 견적은 이미 삭제되었습니다. 새로고침해 주세요.');
-      if (version(latest.data()) !== version(original)) throw new Error('다른 창에서 변경한 견적입니다. 창을 닫고 새로고침한 후 다시 확인해 주세요.');
-      if (remove) transaction.delete(reference);
-      else transaction.update(reference, { ...changes, updatedAt: sdk.serverTimestamp(), updatedBy: user.uid });
-    });
+    if (!remove) {
+      const rawAmount = $('#admin-contract-amount')?.value;
+      const rawVat = $('#admin-contract-vat')?.value;
+      const hadAmount = typeof original.contractAmount === 'number' || (original.contractVat && original.contractVat !== 'unknown');
+      changes = (rawAmount || (rawVat && rawVat !== 'unknown') || hadAmount)
+        ? managementChanges($('#admin-status').value, $('#admin-notes').value, rawAmount ?? '', rawVat ?? 'unknown')
+        : managementChanges($('#admin-status').value, $('#admin-notes').value);
+    }
+  } catch (error) { feedback.textContent = error.message; return; }
+  setBusy(true); feedback.textContent = remove ? '삭제 중입니다…' : '저장 중입니다…';
+  let amountFallback = false;
+  try {
+    const saveChanges = async payload => {
+      await sdk.runTransaction(db, async transaction => {
+        const reference = sdk.doc(db, 'estimate_requests', original.id);
+        const latest = await transaction.get(reference);
+        if (!latest.exists()) throw new Error('이 견적은 이미 삭제되었습니다. 새로고침해 주세요.');
+        if (version(latest.data()) !== version(original)) throw new Error('다른 창에서 변경한 견적입니다. 창을 닫고 새로고침한 후 다시 확인해 주세요.');
+        if (remove) transaction.delete(reference);
+        else transaction.update(reference, { ...payload, updatedAt: sdk.serverTimestamp(), updatedBy: user.uid });
+      });
+    };
+    try {
+      await saveChanges(changes);
+    } catch (error) {
+      if (!remove && error?.code === 'permission-denied' && ('contractAmount' in changes || 'contractVat' in changes)) {
+        await saveChanges({ status: changes.status, adminNotes: changes.adminNotes });
+        amountFallback = true;
+      } else {
+        throw error;
+      }
+    }
     if (currentGeneration !== generation) return;
     if (remove) { deletion.close(); detail.close(); selected = undefined; }
     else { detail.close(); selected = undefined; }
     await load(true);
-    notice(remove ? '견적을 삭제했습니다.' : '처리 상태와 상담 메모를 저장했습니다.');
+    notice(remove ? '견적을 삭제했습니다.' : amountFallback ? '처리 상태와 상담 메모를 저장했습니다. (월 계약금액 저장은 firestore.rules 배포 후 반영됩니다.)' : '처리 상태와 상담 메모를 저장했습니다.');
   } catch (error) { feedback.textContent = error.code ? errorMessage(error) : error.message; }
   finally { setBusy(false); }
 }
