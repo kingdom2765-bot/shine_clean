@@ -18,6 +18,7 @@ test('management changes accept known statuses and enforce notes limit', () => {
   assert.throws(() => managementChanges('new', '가'.repeat(5001)));
   assert.equal(managementChanges('new', '가'.repeat(5000)).adminNotes.length, 5000);
   assert.deepEqual(managementChanges('contracted', '계약 완료', '950000', 'exclusive'), { status: 'contracted', adminNotes: '계약 완료', contractAmount: 950000, contractVat: 'exclusive' });
+  assert.deepEqual(managementChanges('contracted', '금액 삭제', '', 'unknown'), { status: 'contracted', adminNotes: '금액 삭제', contractAmount: null, contractVat: 'unknown' });
   assert.throws(() => managementChanges('contracted', '', '-100', 'unknown'));
   assert.throws(() => managementChanges('contracted', '', '950000', 'invalid'));
 });

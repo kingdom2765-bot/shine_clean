@@ -114,15 +114,16 @@ test('legacy masking stays available; public defaults use actual business names 
 });
 
 test('new client numbers normalize and invalid identifiers are rejected', () => {
+  assert.equal(newClient({ ...sample, businessNumber: '' }).businessNumber, '');
   assert.equal(newClient({ ...sample, businessNumber: '1234567890' }).businessNumber, '123-45-67890');
-  for (const businessNumber of ['', '123', '123/45/67890', 'abc-12-34567', '123--45-67890']) assert.throws(() => newClient({ ...sample, businessNumber }));
+  for (const businessNumber of ['123', '123/45/67890', 'abc-12-34567', '123--45-67890']) assert.throws(() => newClient({ ...sample, businessNumber }));
 });
 
 test('new registration suggests editable names and groups, prevents duplicates, and retains failed drafts', async () => {
   const app = await harness(); const $ = selector => app.document.querySelector(selector);
   app.click('#client-new'); assert.equal($('#client-detail').open, false, 'anonymous users cannot open registration');
   await app.manager.login({ uid: 'admin' });
-  app.click('#client-new'); assert.equal($('#client-detail').open, true); assert.equal($('#client-new-number').required, true);
+  app.click('#client-new'); assert.equal($('#client-detail').open, true); assert.equal($('#client-new-number').required, false);
   const input = (selector, value, type = 'input') => { $(selector).value = value; $(selector).dispatchEvent(new app.dom.window.Event(type, { bubbles: true })); };
   input('#client-name', '뮤즈의원'); assert.equal($('#client-public-name').value, '뮤즈의원');
   input('#client-type', '보건업'); assert.equal($('#client-group').value, '병원');
@@ -137,5 +138,9 @@ test('new registration suggests editable names and groups, prevents duplicates, 
   assert.equal($('#client-detail').open, false); assert.equal($('#client-list').children.length, 2);
   app.click('#client-new'); input('#client-name', '저장하지 않을 거래처'); app.click('#client-cancel'); assert.equal(app.store.size, 2);
   app.click('.client-row'); assert.equal($('#client-new-number-field').hidden, true); assert.equal($('#client-new-number').disabled, true);
+  app.click('#client-cancel');
+  app.click('#client-new'); input('#client-name', '서울리안치과'); input('#client-category', '치과'); app.submit(); await until(() => !$('#client-save').disabled);
+  const optionalEntry = [...app.store.entries()].find(([, record]) => record.cleanName === '서울리안치과');
+  assert.ok(optionalEntry); assert.ok(optionalEntry[0].startsWith('pending-')); assert.equal(optionalEntry[1].businessNumber, '');
   app.dom.window.close();
 });
