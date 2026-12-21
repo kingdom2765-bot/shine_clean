@@ -1,4 +1,4 @@
-import { filterClients, clientChanges, clientGroup, publicClientName, newClient, actualClientName, inferClientGroup } from './client-model.js';
+import { filterClients, clientChanges, clientGroup, publicClientName, newClient, normalizeBusinessNumber, actualClientName, inferClientGroup } from './client-model.js';
 import { toPublicClient } from './public-client-model.js';
 
 export function createClientManager({ sdk, db }) {
@@ -43,7 +43,8 @@ export function createClientManager({ sdk, db }) {
   function open(record) {
     creating = false;
     selected = record;
-    $('#client-new-number-field').hidden = true; $('#client-new-number').disabled = true; $('#client-new-number').required = false;
+    $('#client-new-number-field').hidden = Boolean(record.businessNumber); $('#client-new-number').disabled = Boolean(record.businessNumber); $('#client-new-number').required = false;
+    $('#client-new-number').value = '';
     $('#client-save').textContent = '변경사항 저장';
     $('#client-detail-title').textContent = record.cleanName || record.clientName;
     $('#client-business-number').textContent = record.businessNumber || '—';
@@ -61,27 +62,35 @@ export function createClientManager({ sdk, db }) {
   function openNew() {
     if (!user || busy) return;
     form.reset(); selected = undefined; creating = true; manualPublicName = false; manualGroup = false;
-    $('#client-detail-title').textContent = '신규 거래처 등록'; $('#client-document-id').textContent = '등록번호로 중복 여부를 확인한 뒤 등록합니다.';
+    $('#client-detail-title').textContent = '신규 거래처 등록'; $('#client-document-id').textContent = '등록번호는 선택 입력이며, 입력 시 중복 여부를 확인합니다.';
     $('#client-business-number').textContent = '신규 등록'; $('#client-updated').textContent = ''; $('#client-feedback').textContent = '';
-    $('#client-new-number-field').hidden = false; $('#client-new-number').disabled = false; $('#client-new-number').required = true;
+    $('#client-new-number-field').hidden = false; $('#client-new-number').disabled = false; $('#client-new-number').required = false;
     $('#client-save').textContent = '거래처 등록';
     form.elements.namedItem('clientGroup').value = '사무실'; form.elements.namedItem('isClosed').value = 'false';
     form.elements.namedItem('registeredDate').value = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     baseline = draft(); dialog.showModal(); $('#client-new-number').focus();
   }
-  function setBusy(value) { busy = value; for (const control of [...form.elements, $('#client-close'), $('#client-cancel'), $('#admin-logout')]) control.disabled = value; $('#client-new-number').disabled = value || !creating; }
+  function setBusy(value) { busy = value; for (const control of [...form.elements, $('#client-close'), $('#client-cancel'), $('#admin-logout')]) control.disabled = value; $('#client-new-number').disabled = value || (!creating && Boolean(selected?.businessNumber)); }
   form.addEventListener('submit', async event => {
     event.preventDefault(); if (!user || busy || (!creating && !selected)) return;
     const feedback = $('#client-feedback'); let changes;
     const isNew = creating;
-    try { changes = (isNew ? newClient : clientChanges)(Object.fromEntries([...fields.map(key => [key, form.elements.namedItem(key).value]), ['businessNumber', form.elements.namedItem('businessNumber').value], ['isClosed', form.elements.namedItem('isClosed').value === 'true'], ['clientGroup', form.elements.namedItem('clientGroup').value]])); }
+    try {
+      const payload = Object.fromEntries([...fields.map(key => [key, form.elements.namedItem(key).value]), ['businessNumber', form.elements.namedItem('businessNumber').value], ['isClosed', form.elements.namedItem('isClosed').value === 'true'], ['clientGroup', form.elements.namedItem('clientGroup').value]]);
+      changes = (isNew ? newClient : clientChanges)(payload);
+      if (!isNew && !selected.businessNumber) {
+        const nextNumber = normalizeBusinessNumber(payload.businessNumber);
+        if (nextNumber) changes.businessNumber = nextNumber;
+      }
+    }
     catch (error) { feedback.textContent = error.message; return; }
     const original = selected, current = generation, actor = user.uid;
     const publicId = original?.publicId || crypto.randomUUID();
+    const docId = isNew ? (changes.businessNumber || `pending-${crypto.randomUUID()}`) : original.id;
     setBusy(true); feedback.textContent = '저장 중입니다…';
     try {
       await sdk.runTransaction(db, async transaction => {
-        const ref = sdk.doc(db, 'client_records', isNew ? changes.businessNumber : original.id); const latest = await transaction.get(ref);
+        const ref = sdk.doc(db, 'client_records', docId); const latest = await transaction.get(ref);
         if (isNew) {
           if (latest.exists()) throw new Error('이미 등록된 거래처 등록번호입니다. 기존 거래처를 검색해 수정해 주세요.');
           transaction.set(ref, { ...changes, publicId, createdAt: sdk.serverTimestamp(), createdBy: actor, updatedAt: sdk.serverTimestamp(), updatedBy: actor });

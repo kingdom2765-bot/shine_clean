@@ -56,10 +56,15 @@ export function clientChanges(values) {
   return changes;
 }
 
-export function newClient(values) {
-  const number = String(values.businessNumber || '').trim();
+export function normalizeBusinessNumber(value) {
+  const number = String(value || '').trim();
+  if (!number) return '';
   if (!/^(?:[0-9]{10}|[0-9]{3}-[0-9]{2}-[0-9]{5})$/.test(number)) throw new Error('거래처 등록번호는 숫자 10자리 또는 000-00-00000 형식으로 입력해 주세요.');
   const digits = number.replace(/-/g, '');
-  const businessNumber = `${digits.slice(0, 3)}-${digits.slice(3, 5)}-${digits.slice(5)}`;
+  return `${digits.slice(0, 3)}-${digits.slice(3, 5)}-${digits.slice(5)}`;
+}
+
+export function newClient(values) {
+  const businessNumber = normalizeBusinessNumber(values.businessNumber);
   return { ...clientChanges(values), businessNumber };
 }

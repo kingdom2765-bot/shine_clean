@@ -34,7 +34,7 @@ export function managementChanges(status, notes, contractAmount, contractVat) {
       const parsed = Number(raw);
       if (!Number.isInteger(parsed) || parsed < 0 || parsed > 1000000000) throw new Error('월 계약금액은 0원 이상 10억원 이하의 정수로 입력해 주세요.');
       changes.contractAmount = parsed;
-    } else if (contractVat && contractVat !== 'unknown') {
+    } else {
       changes.contractAmount = null;
     }
   }
