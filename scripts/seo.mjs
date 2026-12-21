@@ -110,7 +110,7 @@ export function searchMetadata(html, path, config) {
   };
   const regionalArea = { 'area/seocho.html': '서울특별시 서초구', 'area/gangnam.html': '서울특별시 강남구', 'area/songpa.html': '서울특별시 송파구', 'area/gangdong.html': '서울특별시 강동구' }[path];
   if (serviceNames[path]) graph.push({ '@type': 'Service', name: serviceNames[path], serviceType: serviceNames[path], provider: { '@id': organizationId }, areaServed: regionalArea ? [{ '@type': 'AdministrativeArea', name: regionalArea }] : areaServed, ...(url ? { url } : {}) });
-  if (path === 'index.html' && base) graph.push({ '@type': 'WebSite', '@id': `${base}#website`, name: displayName, ...(config.legalName ? { alternateName: [config.businessName, config.legalName] } : config.brandEnglishName ? { alternateName: config.brandEnglishName } : {}), url: base });
+  if (path === 'index.html' && base) graph.push({ '@type': 'WebSite', '@id': `${base}#website`, name: config.businessName, ...(config.legalName ? { alternateName: [config.legalName, displayName] } : config.brandEnglishName ? { alternateName: config.brandEnglishName } : {}), url: base });
   const category = { work: ['work/myeongdong-gongcha-restroom-cleaning.html', 'work/payhere-office-cleaning.html', 'work/thebookcompany-meeting-table-cleaning.html', 'work/thebookcompany-large-insect-screen-cleaning.html', 'work/thebookcompany-elevator-cleaning.html'].includes(path) ? '청소 작업사례' : '병원청소 작업사례', area: '지역별 청소', clinic: '진료과별 청소', guide: '청소 정보', service: '병원청소' }[path.split('/')[0]];
   if (category && base) graph.push({ '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: '홈', item: base },
@@ -127,7 +127,7 @@ export function searchMetadata(html, path, config) {
   const imageMeta = ownImage ? '' : `<meta property="og:image" content="${escapeHtml(image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="원내케어 병원청소 안내">`;
   const twitterMeta = `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(title)}"><meta name="twitter:description" content="${escapeHtml(description)}"><meta name="twitter:image" content="${escapeHtml(image)}">`;
   const schema = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
-  return html.replace('</head>', `<link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml">${rssMeta}${naverMeta}${googleMeta}${imageMeta}${url ? `<link rel="canonical" href="${escapeHtml(url)}"><meta property="og:url" content="${escapeHtml(url)}">` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="${escapeHtml(displayName)}"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}">${twitterMeta}<script type="application/ld+json">${schema}</script></head>`);
+  return html.replace('</head>', `<link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml">${rssMeta}${naverMeta}${googleMeta}${imageMeta}${url ? `<link rel="canonical" href="${escapeHtml(url)}"><meta property="og:url" content="${escapeHtml(url)}">` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="${escapeHtml(config.businessName)}"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}">${twitterMeta}<script type="application/ld+json">${schema}</script></head>`);
 }
 
 // 검색엔진과 AI 답변엔진 크롤러는 모두 허용하고, 운영·관리자 화면만 막습니다.
