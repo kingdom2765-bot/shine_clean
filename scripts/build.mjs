@@ -44,7 +44,7 @@ export async function build(options = {}) {
   const googleTag = config.googleAdsTagId ? `<script async src="https://www.googletagmanager.com/gtm.js?id=${config.googleAdsTagId}"></script><script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());</script>` : '';
   const clients = sortPublicClients(JSON.parse(await readFile(new URL('data/public-clients.json', root), 'utf8')));
   const counts = { registeredClientCount: clients.length, hospitalClientCount: clients.filter(client => client.clientGroup === '병원').length, officeClientCount: clients.filter(client => client.clientGroup === '사무실').length };
-  const parts = Object.fromEntries(await Promise.all(['header', 'footer', 'dialog'].map(async name => [name, await readFile(new URL(`components/${name}.html`, root), 'utf8')])));
+  const parts = Object.fromEntries(await Promise.all(['header', 'footer', 'dialog', 'admin-nav'].map(async name => [name, await readFile(new URL(`components/${name}.html`, root), 'utf8')])));
   const pages = (await readdir(new URL('pages/', root), { recursive: true })).filter(name => name.endsWith('.html')).map(name => name.replaceAll('\\', '/'));
   const pageCount = Math.max(1, Math.ceil(clients.length / clientPageSize));
   const caseRecords = JSON.parse(await readFile(new URL('data/work-cases.json', root), 'utf8'));
@@ -75,10 +75,10 @@ export async function build(options = {}) {
       if (source.split(`{{${part}}}`).length !== 2) throw new Error(`${name}: ${part} 공통 영역이 정확히 하나 필요합니다.`);
     }
     const activePage = source.match(/data-page="([^"]+)"/)?.[1];
-    let html = source.replace(/\{\{(header|footer|dialog)\}\}/g, (_, part) => parts[part]);
+    let html = source.replace(/\{\{(header|footer|dialog)\}\}/g, (_, part) => parts[part]).replaceAll('{{adminNav}}', parts['admin-nav']);
     html = html.replace(/\{\{(businessNumber|representativeName|businessAddress)\}\}/g, (_, key) => escapeHtml(config[key] || '준비중'));
     html = html.replace(/<a\b([^>]*data-path="(p1-hospital-regular-cleaning|p2-why-specialist|p3-our-work|p4-change-guide|p5-estimate)"[^>]*)>/g, (_, attributes, route) => `<a${attributes.replace(/href="[^"]*"/, `href="./${route}.html"`)}>`);
-    html = html.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/g, nav => nav.replace(/<a\b([^>]*)>/g, (anchor, attributes) => activePage && attributes.includes(`data-path="${activePage}"`) ? `<a aria-current="page"${attributes}>` : anchor));
+    html = html.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/g, nav => nav.replace(/<a\b([^>]*)>/g, (anchor, attributes) => activePage && (attributes.includes(`data-path="${activePage}"`) || attributes.includes(`data-page-link="${activePage}"`)) ? `<a aria-current="page"${attributes}>` : anchor));
     html = html.replace(/<a\b([^>]*)>/g, (anchor, attributes) => {
       if (attributes.includes('aria-current=') || !attributes.includes(`href="./${name}"`)) return anchor;
       return `<a aria-current="page"${attributes}>`;

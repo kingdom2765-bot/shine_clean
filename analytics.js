@@ -7,6 +7,11 @@ let state, lastPhone = 0, lastEstimateLink = 0, pending = [], sending = false, r
 try { localStorage.removeItem('shine.analytics.v1'); localStorage.removeItem('shine.analytics.consent'); } catch { /* unavailable */ }
 const storage = { get() { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; } }, set(value) { try { sessionStorage.setItem(KEY, JSON.stringify(value)); } catch { /* page-memory fallback */ } } };
 const internal = () => { try { return JSON.parse(localStorage.getItem('shine.analytics.internal')) === true; } catch { return false; } };
+try {
+  const internalParam = new URLSearchParams(location.search).get('internal');
+  if (internalParam === '1') localStorage.setItem('shine.analytics.internal', 'true');
+  else if (internalParam === '0') localStorage.setItem('shine.analytics.internal', 'false');
+} catch { /* unavailable */ }
 const allowed = () => config.enabled && config.endpoint && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1' && !internal();
 const disabledPage = /p[678]-|auth-action/.test(location.pathname) || ['localhost', '127.0.0.1'].includes(location.hostname) || navigator.webdriver;
 function context() {

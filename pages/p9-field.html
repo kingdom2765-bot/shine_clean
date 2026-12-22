@@ -4,8 +4,8 @@
 <body data-page="p9-field" class="bg-background font-body-md text-on-surface">{{header}}
 <main id="main" class="admin-page field-page">
  <div class="admin-heading"><div><span class="eyebrow"><span class="brand-accent">WONNAE CARE</span> · FIELD NOTES</span><h1>현장 기록</h1><p>사진과 짧은 메모로 오늘의 청소를 남겨요.</p></div><button id="admin-logout" class="admin-button secondary" hidden>로그아웃</button></div>
- <nav class="admin-nav" aria-label="관리 메뉴"><a href="p9-field.html" aria-current="page">현장 기록</a><a href="p6-admin.html">견적 요청 관리</a><a href="p7-clients.html">실제 거래처 관리</a><a href="p8-analytics.html">방문·광고 분석</a></nav>
- <p id="admin-notice" class="admin-notice" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</p>
+ {{adminNav}}
+ <p id="admin-notice" class="admin-notice" role="status" aria-live="polite"></p>
  <section id="admin-login" class="admin-login" hidden aria-labelledby="login-title"><span class="eyebrow brand-accent">WONNAE CARE</span><h2 id="login-title">로그인</h2><p>기존에 사용하던 계정으로 로그인해 주세요.</p><form id="admin-login-form"><label for="admin-email">이메일</label><input id="admin-email" type="email" autocomplete="username" value="kingdom2765@naver.com" required><label for="admin-password">비밀번호</label><input id="admin-password" type="password" autocomplete="current-password" required><button class="admin-button" id="admin-signin">로그인</button></form><button type="button" id="admin-reset" class="admin-text-button">처음 이용 / 비밀번호 재설정</button></section>
  <section id="admin-verification" class="admin-login" hidden><h2>이메일 인증이 필요합니다</h2><p>이메일 인증을 마친 뒤 다시 확인해 주세요.</p><button id="admin-send-verification" class="admin-button">인증 메일 보내기</button><button id="admin-check-verification" class="admin-button secondary">인증 완료 후 다시 확인</button></section>
  <section id="admin-dashboard" hidden aria-label="현장 기록 관리">

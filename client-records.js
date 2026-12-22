@@ -36,7 +36,7 @@ export function createClientManager({ sdk, db }) {
       if (current !== generation || !user) return;
       const incoming = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
       records = reset ? incoming : [...records, ...incoming.filter(item => !records.some(old => old.id === item.id))];
-      cursor = snapshot.docs.at(-1); hasMore = snapshot.size === 200; render(); notice('거래처를 선택하면 상세 정보를 수정할 수 있습니다.');
+      cursor = snapshot.docs.at(-1); hasMore = snapshot.size === 200; render(); notice('');
     } catch (error) { if (current === generation) notice(message(error), true); }
     finally { if (current === generation) { loading = false; $('#client-refresh').disabled = false; $('#client-more').disabled = false; } }
   }

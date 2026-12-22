@@ -20,6 +20,19 @@ function render() {
   const filtered = filterEstimates(records, $('#admin-search').value, $('#admin-filter').value);
   $('#admin-count').textContent = `불러온 ${records.length}건 중 ${filtered.length}건 표시 · 최신 접수순${hasMore ? ' · 이전 견적을 더 불러올 수 있습니다' : ''}`;
   const { total, priced, contracted } = summarizeContractedAmount(records);
+  const summaryBar = $('#admin-summary-bar');
+  if (summaryBar) {
+    const newCount = records.filter(item => item.status === 'new').length;
+    const consultingCount = records.filter(item => item.status === 'consulting').length;
+    summaryBar.hidden = false;
+    summaryBar.replaceChildren(
+      node('span', '전체 '), node('strong', `${records.length}건`),
+      node('span', ' · 신규 '), node('strong', `${newCount}건`),
+      node('span', ' · 상담 중 '), node('strong', `${consultingCount}건`),
+      node('span', ' · 계약 완료 '), node('strong', `${contracted}건`),
+      node('span', ` (월 ${total.toLocaleString('ko-KR')}원)`),
+    );
+  }
   const amountStat = node('div', undefined, 'admin-stat admin-stat-amount');
   amountStat.append(node('span', `월 계약금액 합계 (${priced}/${contracted}건)`), node('strong', `${total.toLocaleString('ko-KR')}원`));
   $('#admin-stats').replaceChildren(...Object.entries(statuses).map(([key, label]) => { const card = node('div', undefined, 'admin-stat'); card.append(node('span', label), node('strong', String(records.filter(item => item.status === key).length))); return card; }), amountStat);
@@ -50,7 +63,7 @@ async function load(reset = true) {
     const incoming = snapshot.docs.map(document => ({ ...document.data(), id: document.id }));
     records = reset ? incoming : [...records, ...incoming.filter(item => !records.some(old => old.id === item.id))];
     cursor = snapshot.docs.at(-1) || cursor; hasMore = snapshot.size === 50; render();
-    notice('견적 정보를 불러왔습니다. 상단 건수와 검색은 현재 불러온 견적을 기준으로 표시합니다.');
+    notice('');
   } catch (error) { if (currentGeneration === generation) notice(errorMessage(error), true); }
   finally { loading = false; $('#admin-refresh').disabled = false; $('#admin-more').disabled = false; }
 }
@@ -126,7 +139,7 @@ async function handleUser(nextUser) {
     if (currentGeneration !== generation) return;
     if (nextUser.uid !== ownerUid || nextUser.email?.toLowerCase() !== ownerEmail || token.claims.admin !== true) { await authSdk.signOut(auth); notice('관리 권한이 없는 계정입니다.', true); return; }
     if (!nextUser.emailVerified) { $('#admin-verification').hidden = false; notice('이메일 인증을 완료해 주세요.'); return; }
-    user = nextUser; $('#admin-dashboard').hidden = false; notice('관리 정보를 불러오고 있습니다.'); if (clientManager) await clientManager.login(nextUser); else await load(true);
+    user = nextUser; $('#admin-dashboard').hidden = false; notice(''); if (clientManager) await clientManager.login(nextUser); else await load(true);
   } catch (error) { notice(errorMessage(error), true); }
 }
 $('#admin-login-form').addEventListener('submit', async event => {

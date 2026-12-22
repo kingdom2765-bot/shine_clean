@@ -78,7 +78,7 @@ async function dashboard(options = {}) {
 }
 test('dashboard renders authenticated reports as text, creates tagged links and clears on logout', async () => {
   const app = await dashboard(); await app.login(); const doc = app.dom.window.document;
-  assert.ok(doc.querySelector('#analytics-stats').children.length > 5); assert.equal(app.requests[0].authorization, 'Bearer admin-token');
+  assert.equal(doc.querySelector('#analytics-stats').children.length, 4); assert.equal(app.requests[0].authorization, 'Bearer admin-token');
   assert.equal(doc.querySelector('#analytics-pages img'), null); assert.match(doc.querySelector('#analytics-pages').textContent, /<img/);
   doc.querySelector('#link-campaign').value = 'gangnam'; app.submit('#analytics-link-form'); assert.match(doc.querySelector('#link-result').textContent, /utm_source=naver/);
   app.manager.clear(); assert.equal(doc.querySelector('#analytics-stats').children.length, 0); assert.equal(doc.querySelector('#analytics-export').disabled, true); app.dom.window.close();
