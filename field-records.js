@@ -111,7 +111,9 @@ export function createFieldUI(store) {
       const result = await store.list(resetList ? undefined : cursor);
       if (current !== generation) return false;
       records = resetList ? result.records : [...records, ...result.records.filter(r => !records.some(old => old.id === r.id))];
-      cursor = result.cursor; hasMore = result.hasMore; render(); return true;
+      cursor = result.cursor; hasMore = result.hasMore; render();
+      const adminNotice = $('#admin-notice'); if (adminNotice) adminNotice.textContent = '';
+      return true;
     } catch (e) { if (current === generation) notice(`기록을 불러오지 못했어요. ${e.code === 'permission-denied' ? 'DB 규칙 적용 상태를 확인해 주세요.' : '새로고침으로 다시 시도해 주세요.'}`, true); return false; }
     finally { if (current === generation) { loading = false; $('#field-refresh').disabled = busy; } }
   }
@@ -123,14 +125,35 @@ export function createFieldUI(store) {
     catch (e) { if (current === generation) notice(e.code ? '처리하지 못했어요. 연결과 권한을 확인해 주세요.' : e.message, true); }
     finally { if (current === generation) setBusy(false); }
   }
+  async function compressPhoto(file) {
+    if (typeof createImageBitmap !== 'function' || typeof document.createElement !== 'function' || file.size < 450 * 1024) return file;
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(file);
+      const maxEdge = 1600;
+      const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+      if (scale === 1 && file.size < 1.5 * 1024 * 1024) return file;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext?.('2d');
+      if (!ctx) return file;
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg', lastModified: file.lastModified });
+    } catch { return file; }
+    finally { bitmap?.close?.(); }
+  }
   async function addFiles(files) {
     if (!user || busy) return;
     const current = generation; setBusy(true); notice('사진을 준비하고 있어요…');
     try {
       if (photos.length + files.length > MAX_PHOTOS) throw new Error('기록 하나에 최대 20장까지 넣을 수 있어요.');
       const incoming = [];
-      for (const file of files) {
-        photoFile(file);
+      for (const rawFile of files) {
+        photoFile(rawFile);
+        const file = await compressPhoto(rawFile);
         const buffer = await file.arrayBuffer();
         const sha256 = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buffer))].map(b => b.toString(16).padStart(2, '0')).join('');
         if (photos.some(p => p.sha256 === sha256) || incoming.some(p => p.sha256 === sha256)) throw new Error('같은 사진이 이미 들어 있어요. 중복 사진을 제외하고 다시 선택해 주세요.');

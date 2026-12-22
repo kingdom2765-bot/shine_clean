@@ -146,3 +146,19 @@ test('analytics page starts its report manager only after verified owner authent
   await app.login(null); assert.equal(app.document.querySelector('#admin-dashboard').hidden, true);
   app.dom.window.close();
 });
+
+test('admin pages share fixed navigation order and p8 removes deprecated blocks', async () => {
+  const expected = ['견적 요청 관리', '실제 거래처 관리', '방문·광고 분석', '현장 기록'];
+  for (const file of ['p6-admin.html', 'p7-clients.html', 'p8-analytics.html', 'p9-field.html']) {
+    const html = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
+    const doc = new JSDOM(html).window.document;
+    const nav = doc.querySelector('.admin-nav');
+    assert.equal(nav.getAttribute('aria-label'), '관리자 메뉴', file);
+    assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent.trim()), expected, file);
+    assert.equal(nav.querySelectorAll('a[aria-current="page"]').length, 1, file);
+  }
+  const p8 = await readFile(new URL('../p8-analytics.html', import.meta.url), 'utf8');
+  for (const removed of ['전화 버튼 위치', '광고비·노출·클릭 입력', '실제 전화 상담 기록', '장기 추이']) {
+    assert.equal(p8.includes(removed), false, removed);
+  }
+});
