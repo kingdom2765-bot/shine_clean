@@ -2,13 +2,15 @@ import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, Timestamp, FieldValue } from 'firebase-admin/firestore';
 import { onRequest } from 'firebase-functions/v2/https';
-import { onDocumentWritten } from 'firebase-functions/v2/firestore';
+import { onDocumentWritten, onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { timingSafeEqual, createHmac } from 'node:crypto';
 import { cloudEvent } from '@google-cloud/functions-framework';
 import { normalizedEvent, nextVisit, digest, pseudonym, range, makeReport, validateCost } from './lib/service.js';
 import { DAY, dayKey, safeSource, safePage, summarize, validDay, slug } from './lib/analytics-model.js';
+import nodemailer from 'nodemailer';
+import { createEstimateNotifier, mailSettings, DEFAULT_RECIPIENT } from './lib/estimate-notification.js';
 
 initializeApp();
 const db = getFirestore();
@@ -17,6 +19,26 @@ const webhookKey = defineSecret('ANALYTICS_CALL_WEBHOOK_KEY');
 const originSetting = defineString('ANALYTICS_ORIGINS', { default: 'https://www.wonnaecare.co.kr' });
 const region = 'asia-northeast3';
 const owner = 'cOLPnjEzpgXYKdowCJcsKIf4xP73';
+const smtpUser = defineSecret('ESTIMATE_SMTP_USER');
+const smtpPass = defineSecret('ESTIMATE_SMTP_PASS');
+const smtpHost = defineString('ESTIMATE_SMTP_HOST', { default: 'smtp.gmail.com' });
+const smtpPort = defineString('ESTIMATE_SMTP_PORT', { default: '465' });
+const mailTo = defineString('ESTIMATE_MAIL_TO', { default: DEFAULT_RECIPIENT });
+
+const notifyEstimate = createEstimateNotifier({
+  db, timestamp: ms => Timestamp.fromMillis(ms),
+  sendMail: async message => {
+    const settings = mailSettings({ host: smtpHost.value(), port: smtpPort.value(), user: smtpUser.value(), pass: smtpPass.value(), to: mailTo.value() });
+    const transport = nodemailer.createTransport(settings.transport);
+    try { return await transport.sendMail({ ...message, from: settings.from, to: settings.to, disableFileAccess: true, disableUrlAccess: true }); }
+    finally { transport.close(); }
+  },
+});
+export const notifyEstimateCreated = onDocumentCreated({
+  document: 'estimate_requests/{requestId}', region, secrets: [smtpUser, smtpPass],
+  retry: true, timeoutSeconds: 120, memory: '256MiB', maxInstances: 2, concurrency: 1,
+}, notifyEstimate);
+cloudEvent('notifyEstimateCreated', notifyEstimateCreated);
 const expiry = ms => Timestamp.fromMillis(ms);
 const collection = name => db.collection(`analytics_${name}`);
 const readRows = async (name, from, to, max = 20000) => {

@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import * as crypto from 'node:crypto';
 import * as model from '../functions/lib/analytics-model.js';
 import * as service from '../functions/lib/service.js';
+import * as notification from '../functions/lib/estimate-notification.js';
 
 const owner = 'cOLPnjEzpgXYKdowCJcsKIf4xP73';
 const origin = 'https://www.wonnaecare.co.kr';
@@ -37,15 +38,17 @@ function fakeDb() {
 async function harness() {
   const db = fakeDb(); const context = vm.createContext({ console, Date, Buffer });
   const mock = async values => { const m = new vm.SyntheticModule(Object.keys(values), function () { for (const [key, value] of Object.entries(values)) this.setExport(key, value); }, { context }); await m.link(() => {}); await m.evaluate(); return m; };
-  const modules = new Map(), registered = new Map();
+  const modules = new Map(), registered = new Map(), mail = [], triggers = new Map();
   modules.set('@google-cloud/functions-framework', await mock({ cloudEvent: (name, handler) => registered.set(name, handler) }));
   modules.set('firebase-admin/app', await mock({ initializeApp() {} }));
   modules.set('firebase-admin/auth', await mock({ getAuth: () => ({ verifyIdToken: async token => { if (token !== 'owner' && token !== 'other') throw new Error('bad token'); return { uid: token === 'owner' ? owner : 'other', email: 'kingdom2765@naver.com', email_verified: true, admin: true }; } }) }));
   modules.set('firebase-admin/firestore', await mock({ getFirestore: () => db, Timestamp: { fromMillis: ms => ({ toMillis: () => ms }) }, FieldValue: { increment: increment => ({ increment }) } }));
   modules.set('firebase-functions/v2/https', await mock({ onRequest: (_, handler) => handler }));
-  modules.set('firebase-functions/v2/firestore', await mock({ onDocumentWritten: (_, handler) => handler }));
+  modules.set('firebase-functions/v2/firestore', await mock({ onDocumentWritten: (_, handler) => handler, onDocumentCreated: (options, handler) => { triggers.set('created', options); return handler; } }));
+  modules.set('nodemailer', await mock({ default: { createTransport(options) { return { sendMail: async message => { mail.push({ options, message }); return { accepted: ['kingdom2765@gmail.com'], rejected: [], messageId: 'integration' }; }, close() {} }; } } }));
+  modules.set('./lib/estimate-notification.js', await mock(notification));
   modules.set('firebase-functions/v2/scheduler', await mock({ onSchedule: (_, handler) => handler }));
-  modules.set('firebase-functions/params', await mock({ defineSecret: name => ({ value: () => name === 'ANALYTICS_HASH_KEY' ? 'test-hash' : 'test-webhook' }), defineString: (_, options) => ({ value: () => options.default }) }));
+  modules.set('firebase-functions/params', await mock({ defineSecret: name => ({ value: () => name === 'ESTIMATE_SMTP_USER' ? 'sender@gmail.com' : name === 'ANALYTICS_HASH_KEY' ? 'test-hash' : 'test-webhook' }), defineString: (_, options) => ({ value: () => options.default }) }));
   modules.set('node:crypto', await mock(crypto)); modules.set('./lib/service.js', await mock(service)); modules.set('./lib/analytics-model.js', await mock(model));
   const code = new vm.SourceTextModule(await readFile(new URL('../functions/index.js', import.meta.url), 'utf8'), { context });
   await code.link(name => modules.get(name)); await code.evaluate();
@@ -55,8 +58,30 @@ async function harness() {
     const result = { status: 200, headers: {} }; const res = { set(k, v) { result.headers[k] = v; return res; }, status(n) { result.status = n; return res; }, json(value) { result.body = value; return res; }, send(value) { result.body = value; return res; } };
     await code.namespace.analyticsApi(req, res); return result;
   }
-  return { db, request, exports: code.namespace, registered };
+  return { db, request, exports: code.namespace, registered, mail, triggers };
 }
+
+test('new notification trigger connects secrets, creation event, SMTP and separate state without changing estimate', async () => {
+  const app = await harness();
+  const requestId = '11111111-1111-4111-8111-111111111111';
+  const path = `estimate_requests/${requestId}`;
+  const record = { clinicName: '테스트 의원', address: '서울 강남구', phone: '01012345678', createdAt: { toMillis: () => Date.now() } };
+  app.db.docs.set(path, record);
+  assert.equal(app.registered.get('notifyEstimateCreated'), app.exports.notifyEstimateCreated);
+  const config = app.triggers.get('created');
+  assert.equal(config.document, 'estimate_requests/{requestId}');
+  assert.equal(config.region, 'asia-northeast3');
+  assert.equal(config.retry, true);
+  assert.equal(config.timeoutSeconds, 120);
+  assert.equal(config.secrets.length, 2);
+  await app.exports.notifyEstimateCreated({ params: { requestId }, data: { exists: true } });
+  assert.equal(app.mail.length, 1);
+  assert.equal(app.mail[0].options.secure, true);
+  assert.equal(app.mail[0].message.to[0], 'kingdom2765@gmail.com');
+  assert.ok(!app.mail[0].message.text.includes(record.phone));
+  assert.equal(app.db.docs.get(path), record);
+  assert.equal(app.db.docs.get(`estimate_notifications/${requestId}`).status, 'sent');
+});
 const event = (overrides = {}) => ({ id: '11111111-1111-4111-8111-111111111111', visitor: '22222222-2222-4222-8222-222222222222', session: '33333333-3333-4333-8333-333333333333', type: 'page', source: { channel: 'naver:cpc', campaign: 'gangnam', content: '', term: '' }, first: { channel: 'naver:cpc' }, attributed: { channel: 'naver:cpc' }, page: 'index.html', landing: 'index.html', at: Date.now(), device: 'mobile', ...overrides });
 
 test('analytics API rejects absent/foreign admin credentials and unapproved origins', async () => {
