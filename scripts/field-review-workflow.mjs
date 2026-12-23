@@ -37,7 +37,7 @@ export function createReviewWorkflow(db, timestamp) {
       return db.runTransaction(async tx => {
         const existing = await tx.get(jobRef(jobId));
         if (existing.exists) {
-          if (existing.data().status === 'writing' && JSON.stringify(existing.data().records) === JSON.stringify(selections)) return { id: jobId, ...existing.data() };
+          if (existing.data().status === 'writing' && JSON.stringify(reviewSelection({ records: existing.data().records })) === JSON.stringify(selections)) return { id: jobId, ...existing.data() };
           throw new Error('이미 사용한 작업 ID입니다.');
         }
         const records = await readRecords(tx, selections);

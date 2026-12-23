@@ -94,7 +94,7 @@ async function main() {
     const config = JSON.parse(await readFile(resolve(root, 'site.config.json'), 'utf8'));
     const review = { id: item.id || item.path, url: new URL(item.path, config.siteUrl).href };
     print(await workflow.complete(args.job, review, async job => {
-      if (item.fieldSource?.jobId !== job.id || JSON.stringify(reviewSelection(item.fieldSource)) !== JSON.stringify(job.records)) throw new Error('작업사례의 fieldSource에 정확한 작업·기록·사진 ID를 남긴 뒤 완료하세요.');
+      if (item.fieldSource?.jobId !== job.id || JSON.stringify(reviewSelection(item.fieldSource)) !== JSON.stringify(reviewSelection({ records: job.records }))) throw new Error('작업사례의 fieldSource에 정확한 작업·기록·사진 ID를 남긴 뒤 완료하세요.');
       const response = await fetch(review.url, { signal: AbortSignal.timeout(30000), redirect: 'error' });
       if (!response.ok) throw new Error(`공개 후기 확인 실패: ${response.status}`);
       const html = await response.text();

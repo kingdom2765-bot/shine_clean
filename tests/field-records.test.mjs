@@ -51,7 +51,9 @@ test('claim locks records and photos, rejects duplicate content and completes on
   await workflow.claim(jobId, a.selection);
   assert.equal(db.rows.get(`field_records/${a.id}`).jobId, jobId);
   assert.equal(db.rows.get(`field_records/${a.id}/photos/${a.photos[0].id}`).state, 'writing');
-  await workflow.claim(jobId, a.selection); // Safe retry using the same job ID.
+  const savedJob = db.rows.get(`field_review_jobs/${jobId}`);
+  savedJob.records = savedJob.records.map(r => ({ photoIds: r.photoIds, id: r.id }));
+  await workflow.claim(jobId, a.selection); // Safe retry, including Firestore map key reordering.
   await assert.rejects(workflow.claim(randomUUID(), a.selection), /작성 중/);
   const b = seed(db);
   await assert.rejects(workflow.claim(randomUUID(), b.selection), /동일 사진/);
