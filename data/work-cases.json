@@ -198,5 +198,102 @@
     "image": "assets/work/ian-womens-clinic/office-floor.jpg",
     "alt": "아이앤여성의원 사무실의 회색 바닥과 벽면 가장자리",
     "description": "직원분들이 사용하는 업무 공간도 함께 관리해요. 아이앤여성의원의 바닥 청소·왁스 코팅 사례를 소개해 드릴게요."
+  },
+  {
+    "path": "work/seoulrian-dental-detail-cleaning.html",
+    "title": "서울리안치과 창틀·스테인리스 뚜껑·출입 유리문 청소 사례",
+    "region": "서울시 마포구",
+    "specialty": "치과",
+    "name": "서울리안치과",
+    "image": "assets/work/field-seoulrian-dental-detail-cleaning/3b4472ae-f913-4bb5-a7e9-77c5dcc04938.jpg",
+    "alt": "대기 공간 창틀을 닦는 작업 모습",
+    "description": "서울리안치과에서 창틀 먼지 제거, 쓰레기통 스테인리스 뚜껑 얼룩 제거, 출입 유리문과 주변 오염물 제거 작업을 진행했어요. 대기 공간과 출입구에서 자주 눈에 들어오는 부분을 함께 관리한 현장입니다.",
+    "fieldSource": {
+      "jobId": "0f1c8b56-b90b-4181-a3b4-0de972cb2de1",
+      "records": [
+        {
+          "id": "a735e8b2-54c5-47ea-af89-319ce2159c5c",
+          "photoIds": [
+            "3b4472ae-f913-4bb5-a7e9-77c5dcc04938"
+          ]
+        },
+        {
+          "id": "ca2e195e-a2df-466a-a6e5-474992cb1cfd",
+          "photoIds": [
+            "70ee0a8a-6a32-40b9-a999-88c5dceedb68"
+          ]
+        },
+        {
+          "id": "6f58786f-3d02-47d8-a0c1-172d5c632803",
+          "photoIds": [
+            "f1c6779e-e2c3-475e-8573-5c67227c1624"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "path": "work/viece-clinic-sofa-care.html",
+    "title": "비에체의원 소파 청소 사례",
+    "region": "서울시 강남구",
+    "specialty": "의원",
+    "name": "비에체의원",
+    "image": "assets/work/field-viece-clinic-sofa-care/43c5512f-253b-4ef2-99e9-0004678dde01.jpg",
+    "alt": "비에체의원 초록색 패브릭 좌석의 등받이와 방석·팔걸이",
+    "description": "비에체의원에서 소파 청소를 진행했어요. 이번 현장 기록에는 초록색 패브릭 좌석의 등받이, 방석, 팔걸이 모습이 담겨 있습니다.",
+    "fieldSource": {
+      "jobId": "63c836c6-59a3-4f40-8c1f-304b763d0bf1",
+      "records": [
+        {
+          "id": "aa815526-c881-4f01-b3da-a2eb9a5dc9ba",
+          "photoIds": [
+            "43c5512f-253b-4ef2-99e9-0004678dde01"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "path": "work/bestofme-clinic-floor-cleaning.html",
+    "title": "베스트오브미여성의원 바닥 세정작업 사례",
+    "region": "서울시 강남구",
+    "specialty": "여성의원",
+    "name": "베스트오브미여성의원",
+    "image": "assets/work/field-bestofme-clinic-floor-cleaning/87fcf902-4270-473c-bf08-9d7441f51316.jpg",
+    "alt": "대기 공간 바닥에 놓인 세정 장비",
+    "description": "베스트오브미여성의원에서 바닥 세정작업을 진행했어요. 현장 사진에는 바닥 세정 장비와 대기 공간의 바닥 모습이 담겨 있습니다.",
+    "fieldSource": {
+      "jobId": "34840f62-6403-46b2-8022-01b61b381249",
+      "records": [
+        {
+          "id": "ebbbe1de-4bd4-4690-bca9-71e808346ef7",
+          "photoIds": [
+            "87fcf902-4270-473c-bf08-9d7441f51316",
+            "f3aa3005-7c63-4dcb-808f-26debb02f063"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "path": "work/obliv-clinic-under-sofa-dust.html",
+    "title": "오블리브 의원 소파 아래 먼지 제거 사례",
+    "region": "서울시 종로구",
+    "specialty": "의원",
+    "name": "오블리브 의원",
+    "image": "assets/work/field-obliv-clinic-under-sofa-dust/8133184e-dded-4655-9f3e-6936cbb8fdb2.jpg",
+    "alt": "오블리브 의원 대기 공간 좌석과 소파 아래 구조",
+    "description": "오블리브 의원에서 소파 아래 먼지 제거 작업을 진행했어요. 대기 공간의 좌석 아래처럼 평소 시선이 잘 닿지 않는 부분을 관리한 현장입니다.",
+    "fieldSource": {
+      "jobId": "48225d04-466a-4259-bf0f-30092d49d920",
+      "records": [
+        {
+          "id": "d8724923-4f4b-416b-93d0-2177b245d4c0",
+          "photoIds": [
+            "8133184e-dded-4655-9f3e-6936cbb8fdb2"
+          ]
+        }
+      ]
+    }
   }
 ]

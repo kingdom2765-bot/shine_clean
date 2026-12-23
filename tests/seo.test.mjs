@@ -141,7 +141,7 @@ test('nested content pages preserve local links, assets, breadcrumbs and all pub
       const record = JSON.parse(await readFile(new URL('../data/work-cases.json', import.meta.url), 'utf8')).find(item => item.path === path);
       assert.ok(record);
       const expectedPhotos = { 'work/jongno-obliv-clinic.html': 4, 'work/gangnam-viece-sofa-carpet-cleaning.html': 5, 'work/mason-sofa-carpet-cleaning.html': 3, 'work/myeongdong-gongcha-restroom-cleaning.html': 5, 'work/onlif-nursing-uniform-organization.html': 2, 'work/thebookcompany-elevator-cleaning.html': 2, 'work/ian-womens-clinic-floor-wax-coating.html': 2 };
-      assert.equal(doc.querySelectorAll('.work-story-photos img').length, expectedPhotos[path] ?? 1, path);
+      assert.equal(doc.querySelectorAll('.work-story-photos img').length, expectedPhotos[path] ?? record.fieldSource?.records.reduce((n, r) => n + r.photoIds.length, 0) ?? 1, path);
       assert.ok([...doc.querySelectorAll('.work-story-photos img')].every(image => image.alt && image.width && image.height));
       assert.equal(doc.querySelector('meta[name=robots]'), null);
       assert.ok(doc.querySelector('.work-story-back[href="../p3-our-work.html#work-records"]'));
