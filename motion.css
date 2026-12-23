@@ -60,11 +60,11 @@ main a:active,header a:active,main button:active{transform:translateY(1px)}
   .home-page .hero-slides{display:none}
   .home-page .hero-slideshow>.relative{padding:0;max-width:none}
   .hero-copy-stack{gap:0;max-width:none}
-  .hero-title-panel{position:relative;isolation:isolate;justify-content:flex-end;width:100%;min-height:280px;padding:24px 20px;overflow:hidden;background:#182a38}
+  .hero-title-panel{position:relative;isolation:isolate;justify-content:flex-end;width:100%;min-height:332px;padding:24px 20px;overflow:hidden;background:#182a38}
   .hero-mobile-photo{display:block;position:absolute;inset:0;z-index:-2}
   .hero-mobile-photo img{width:100%;height:100%;object-fit:cover;object-position:55% 55%}
   .hero-title-panel::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 20%,rgb(10 24 31/.18) 42%,rgb(10 24 31/.82) 100%)}
-  .hero-title-panel>[data-hero-part]:not(h1){display:none}
+  .hero-title-panel>[data-hero-part]:not(h1):not(.hero-keywords){display:none}
   .hero-title-panel h1{margin:0;color:#fff;font-size:32px;line-height:1.24;letter-spacing:-1.2px;text-shadow:0 2px 12px #0003}
   .hero-title-panel h1 .text-primary,.hero-title-panel h1 .brand-accent{color:#fff;background:none;padding:0;font-weight:700}
   .hero-body{width:100%;padding:22px 20px 26px}

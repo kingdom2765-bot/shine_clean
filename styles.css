@@ -1667,3 +1667,15 @@ picture.block{display:block}
 .trust-strip-list strong{font-size:14px;color:var(--primary,#182A38)}
 .trust-strip-list span{font-size:13px;color:var(--secondary,#555);line-height:1.5;word-break:keep-all}
 .trust-strip-business{margin:0;font-size:12.5px;color:var(--secondary,#666);line-height:1.6;word-break:keep-all}
+
+/* 메인 히어로 핵심 키워드 강조: 직영운영 · 전담인력 */
+.hero-keywords{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:-6px}
+.hero-keyword{display:inline-flex;align-items:center;gap:9px;padding:5px 18px 7px;border-radius:14px;background:linear-gradient(180deg,#e9f6f1 0%,#cbe7de 100%);border:1px solid rgb(32 105 92/.42);box-shadow:0 6px 18px -8px rgb(8 28 36/.45);color:#0b3a33;font-size:26px;font-weight:800;line-height:1.25;letter-spacing:-.04em;white-space:nowrap}
+.hero-keyword::before{content:"";flex:none;width:9px;height:9px;border-radius:999px;background:var(--brand-color)}
+.keyword-highlight{color:#0b3a33;font-weight:700;background:linear-gradient(transparent 56%,#bfe6da 0);padding:0 2px;border-radius:2px}
+@media(max-width:767px){
+  .hero-keywords{gap:8px;margin-top:-12px}
+  .hero-keyword{gap:7px;padding:4px 15px 6px;border-radius:12px;font-size:23px;box-shadow:0 4px 14px rgb(4 18 26/.4)}
+  .hero-keyword::before{width:8px;height:8px}
+  .keyword-highlight{background:linear-gradient(120deg,#bfe6da 0,#d5f0e7 100%);padding:1px 3px}
+}
