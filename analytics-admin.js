@@ -37,12 +37,11 @@ export function createAnalyticsManager() {
     $('#analytics-to').value = dayKey(value === 'yesterday' ? now - DAY : now);
     $('#analytics-from').value = dayKey(value === 'today' ? now : value === 'yesterday' ? now - DAY : now - (Number(value) - 1) * DAY);
   }
-  function selectOptions(id, paidOnly = false, direct = false) {
+  function selectOptions(id, direct = false) {
     const select = $(id); if (!select) return;
-    for (const [key, label] of Object.entries(channelLabels)) if ((!paidOnly || paidChannelsCheck(key)) && (direct || key !== 'direct:none')) { const option = el('option', label); option.value = key; select.append(option); }
+    for (const [key, label] of Object.entries(channelLabels)) if (direct || key !== 'direct:none') { const option = el('option', label); option.value = key; select.append(option); }
   }
-  const paidChannelsCheck = () => true;
-  selectOptions('#analytics-channel', false, true); selectOptions('#link-channel');
+  selectOptions('#analytics-channel', true); selectOptions('#link-channel');
   period(); $('#link-url').value = config.siteUrl;
   try { $('#analytics-internal').checked = JSON.parse(localStorage.getItem('shine.analytics.internal')) === true; } catch { /* unavailable */ }
   $('#analytics-internal').addEventListener('change', () => { try { localStorage.setItem('shine.analytics.internal', JSON.stringify($('#analytics-internal').checked)); } catch { $('#analytics-connection').textContent = '브라우저 저장소를 사용할 수 없어 내부 방문 설정을 저장하지 못했습니다.'; } });

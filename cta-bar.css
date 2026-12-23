@@ -1,0 +1,19 @@
+.header-phone{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid var(--card-border);background:var(--surface);color:var(--action);font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
+.header-phone:hover{border-color:var(--action)}
+.header-phone:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.header-phone-short{display:none}
+.site-mobile-contact .phone-number{display:inline;margin-left:3px}
+#handover-timeline,#security-return-checklist,#direct-operation-model{max-width:100%;box-sizing:border-box}
+#handover-timeline .content-table,#direct-operation-model .content-table{max-width:100%;overflow-x:auto}
+@media (max-width:767px){
+  .header-phone{padding:8px 10px;font-size:13px}
+  .header-phone-full{display:none}
+  .header-phone-short{display:inline}
+  .site-mobile-contact a{font-size:12.5px;white-space:nowrap;padding:12px 6px}
+}
+@media (min-width:768px){
+  body.area-page .site-mobile-contact,
+  body:is(.dentistry-page,.dermatology-page,.plastic-surgery-page,.obstetrics-gynecology-page,.korean-medicine-page) .site-mobile-contact{display:grid;inset:auto 0 0;position:fixed;z-index:40;grid-template-columns:1fr 1fr;gap:10px;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--card-border);box-shadow:0 -4px 16px #182a380a}
+  body.area-page,
+  body:is(.dentistry-page,.dermatology-page,.plastic-surgery-page,.obstetrics-gynecology-page,.korean-medicine-page){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
