@@ -17,13 +17,17 @@ const lawPaths = [
 ];
 before(async () => { await build(); });
 
-test('dental title, visible heading and description retain both exact regional queries', async () => {
+test('dental title, visible heading and description focus on dental cleaning without regional cannibalization', async () => {
   const doc = await documentFor('clinic/dentistry.html');
   assert.equal(doc.querySelectorAll('h1').length, 1);
-  for (const copy of [doc.title, doc.querySelector('h1').textContent, doc.querySelector('meta[name=description]').content]) {
-    for (const keyword of ['서초 치과 청소 업체', '강남 치과 청소 업체']) assert.ok(copy.includes(keyword), `${keyword}: ${copy}`);
+  const h1 = doc.querySelector('h1').textContent;
+  for (const copy of [doc.title, h1, doc.querySelector('meta[name=description]').content]) {
+    assert.ok(copy.includes('병원청소 업체'), copy);
   }
-  assert.ok(doc.title.includes('치과청소'));
+  for (const copy of [doc.title, h1]) {
+    assert.doesNotMatch(copy, /서초|강남/);
+    assert.ok((copy.match(/치과/g) || []).length <= 2, copy);
+  }
 });
 
 test('night cleaning query appears in a mapped title or H1 without promising fixed hours', async () => {
