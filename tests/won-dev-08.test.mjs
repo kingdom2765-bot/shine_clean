@@ -83,4 +83,18 @@ test('WON-DEV-08: seocho, dermatology, JSON-LD, guide canonical, header phone, n
   const p4Doc = new JSDOM(await read('p4-change-guide.html')).window.document;
   assert.equal(p4Doc.querySelectorAll('#handover-timeline tbody tr').length, 8);
   assert.ok(p4Doc.querySelectorAll('#security-return-checklist li').length >= 8);
+
+  const ctaCss = await read('cta-bar.css');
+  assert.ok(ctaCss.includes('.obstetrics-page'));
+  for (const path of ['info/index.html', 'info/gangnam-hospital-regular-cleaning-vendor-checklist/index.html', 'p6-admin.html', 'p7-clients.html', 'p8-analytics.html', 'p9-field.html']) {
+    assert.ok((await read(path)).includes('cta-bar.css'), path);
+  }
+  for (const path of ['area/gangnam.html', 'area/seocho.html', 'area/gangdong.html', 'clinic/plastic-surgery.html', 'service/hospital-regular-cleaning.html', 'guide/faq.html']) {
+    assert.doesNotMatch(await read(path), /특정 시간대 투입을 (?:무조건 )?(?:보장|약속)하지 않|사전에 보장하지 않|무조건 보장하지 않|심야 시간대 서비스를 보장하지/, path);
+  }
+  const internalDoc = new JSDOM(await read('clinic/internal-medicine.html')).window.document;
+  assert.ok(internalDoc.querySelector('h1').textContent.includes('내과 병원청소 업체'));
+  assert.ok((await read('components/header.html')).includes('./clinic/internal-medicine.html'));
+  const gangnamDoc = new JSDOM(await read('area/gangnam.html')).window.document;
+  assert.ok(gangnamDoc.querySelector('#weekend-and-holiday'));
 });

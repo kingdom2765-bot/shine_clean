@@ -13,7 +13,8 @@
 }
 @media (min-width:768px){
   body.area-page .site-mobile-contact,
-  body:is(.dentistry-page,.dermatology-page,.plastic-surgery-page,.obstetrics-gynecology-page,.korean-medicine-page) .site-mobile-contact{display:grid;inset:auto 0 0;position:fixed;z-index:40;grid-template-columns:1fr 1fr;gap:10px;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--card-border);box-shadow:0 -4px 16px #182a380a}
+  body:is(.dentistry-page,.dermatology-page,.plastic-surgery-page,.obstetrics-page,.obstetrics-gynecology-page,.korean-medicine-page,.internal-medicine-page) .site-mobile-contact{display:grid;inset:auto 0 0;position:fixed;z-index:40;grid-template-columns:1fr 1fr;gap:10px;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--card-border);box-shadow:0 -4px 16px #182a380a}
   body.area-page,
-  body:is(.dentistry-page,.dermatology-page,.plastic-surgery-page,.obstetrics-gynecology-page,.korean-medicine-page){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  body:is(.dentistry-page,.dermatology-page,.plastic-surgery-page,.obstetrics-page,.obstetrics-gynecology-page,.korean-medicine-page,.internal-medicine-page){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 }
+body:is([data-page="p6-admin"],[data-page="p7-clients"],[data-page="p8-analytics"],[data-page="p9-field"]) .site-mobile-contact{display:none!important}

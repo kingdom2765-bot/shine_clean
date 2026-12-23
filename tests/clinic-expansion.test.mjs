@@ -14,7 +14,7 @@ test('five specialties have independent pages and consistent home, shared and cl
   assert.ok(home.querySelector(`.home-specialty-grid>a[href="./${path}"]`));
   for(const nav of home.querySelectorAll('header .desktop-nav,header .mobile-nav'))assert.ok(nav.querySelector(`a[href="./${path}"]`));
   const d=new JSDOM(await readFile(new URL(`../${path}`,import.meta.url),'utf8')).window.document;
-  assert.equal(d.querySelectorAll('.section-links a').length,5);
+  assert.equal(d.querySelectorAll('.section-links a').length,6);
   assert.equal(d.querySelectorAll('.section-links a[aria-current="page"]').length,1);
   if(clinics.indexOf(path.split('/')[1].replace('.html',''))<2)continue;
   assert.equal(d.querySelectorAll('.content-faq').length,7);

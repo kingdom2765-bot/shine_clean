@@ -55,6 +55,7 @@ const lawCommercialLinks = [
   ['/clinic/plastic-surgery.html', '성형외과 청소'],
   ['/clinic/obstetrics-gynecology.html', '산부인과 청소'],
   ['/clinic/korean-medicine.html', '한의원 청소'],
+  ['/clinic/internal-medicine.html', '내과 청소'],
   ['/service/hospital-regular-cleaning.html', '병원 정기청소'],
   ['/guide/cost.html', '병원청소 비용 기준'],
   ['/p4-change-guide.html', '청소업체 교체 안내'],
