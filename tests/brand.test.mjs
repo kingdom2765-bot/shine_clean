@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 
 test('all built pages use the new brand and preserve the legal business name', async () => {
-  const paths = (await readdir(new URL('../', import.meta.url))).filter(name => /^(index|p\d+-.*)\.html$/.test(name));
+  const paths = (await readdir(new URL('../', import.meta.url))).filter(name => /^(index|p\d+-.*|opening-cleaning)\.html$/.test(name));
   for (const path of paths) {
     const doc = new JSDOM(await readFile(new URL(`../${path}`, import.meta.url), 'utf8')).window.document;
     // Legacy pagination URLs redirect to the listing and carry no site chrome.

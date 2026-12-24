@@ -4,7 +4,7 @@ import { parse, stringify } from 'yaml';
 import { Marked } from 'marked';
 
 export const regions = { gangnam: '강남구', seocho: '서초구', songpa: '송파구', gangdong: '강동구' };
-export const specialties = { dermatology: '피부과', 'plastic-surgery': '성형외과', dentistry: '치과', 'obstetrics-gynecology': '산부인과', 'korean-medicine': '한의원' };
+export const specialties = { dermatology: '피부과', 'plastic-surgery': '성형외과', dentistry: '치과', 'obstetrics-gynecology': '산부인과', 'korean-medicine': '한의원', 'internal-medicine': '내과' };
 export const topics = { selection: '업체선정·추천', switching: '업체교체', cost: '비용·계약', spaces: '공간·진료과', quality: '정기청소·품질관리' };
 const storyTopics = { S1: 'selection', S2: 'selection', S3: 'switching', S4: 'switching', S5: 'cost', S6: 'spaces', S7: 'spaces', S8: 'quality', S9: 'quality', S10: 'cost' };
 const regionCodes = { G: 'gangnam', SC: 'seocho', SP: 'songpa', GD: 'gangdong' };

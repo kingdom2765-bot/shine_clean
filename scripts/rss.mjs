@@ -37,6 +37,7 @@ const guidePages = [
   ['service/hospital-regular-cleaning.html', '병원 정기청소'],
   ['service/area-detail-cleaning.html', '공간별 세부 집중청소'],
   ['service/hospital-deep-cleaning.html', '병원 대청소'],
+  ['opening-cleaning.html', '개원 전 준공청소'],
   ['clinic/dermatology.html', '피부과 청소'],
   ['clinic/plastic-surgery.html', '성형외과 청소'],
   ['clinic/dentistry.html', '치과 청소'],

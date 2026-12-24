@@ -76,7 +76,7 @@ test('WON-DEV-11: 6 new area pages meet structural, SEO, content and forbidden-p
 });
 
 test('WON-DEV-11: site-wide wiring (publicPages, llms.txt, sitemap, index, header, p1, existing areas)', async () => {
-  assert.equal(publicPages.length, 51);
+  assert.equal(publicPages.length, 52);
   const config = JSON.parse(await read('site.config.json'));
   const llms = llmsTxt(config);
   const sitemap = await read('sitemap.xml');
