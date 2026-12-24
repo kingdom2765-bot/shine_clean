@@ -30,7 +30,7 @@ export function listing(posts,page,config,preview) {
 <p class="info-result" id="info-result" role="status">전체 ${posts.length}건</p><div id="info-list" class="info-list">${posts.slice((page-1)*pageSize,page*pageSize).map(card).join('')}</div><div id="info-empty" class="info-empty"${posts.length?' hidden':''}><p>${posts.length?'조건에 맞는 글이 없습니다.':'등록된 글을 준비하고 있습니다.'}</p><button type="button" id="info-reset">필터 초기화</button></div><nav id="info-pagination" class="info-pagination" aria-label="게시글 페이지">${pages>1?pagination:''}</nav>
 <aside class="info-list-footer"><p>우리 병원에 필요한 작업 범위가 궁금하신가요?</p><a href="/service/hospital-regular-cleaning.html">정기청소 서비스 안내 ↗</a><a class="content-button" href="/p5-estimate.html?from=info" data-info-estimate>무료 견적 요청</a></aside><script id="info-data" type="application/json">${JSON.stringify({posts:data,page,pageSize}).replace(/</g,'\\u003c')}</script>`});
 }
-const serviceLabels = {'/p5-estimate.html':'무료 견적 요청','/p4-change-guide.html':'청소업체 교체 안내','/p2-why-specialist.html':'인력·품질관리','/guide/cost.html':'병원청소 비용','/guide/faq.html':'자주 묻는 질문','/service/hospital-regular-cleaning.html':'병원 정기청소','/service/area-detail-cleaning.html':'공간별 세부 집중청소','/service/hospital-deep-cleaning.html':'병원 대청소'};
+const serviceLabels = {'/p5-estimate.html':'무료 견적 요청','/p4-change-guide.html':'청소업체 교체 안내','/p2-why-specialist.html':'인력·품질관리','/guide/cost.html':'병원청소 비용','/guide/faq.html':'자주 묻는 질문','/service/hospital-regular-cleaning.html':'병원 정기청소','/service/area-detail-cleaning.html':'공간별 세부 집중청소','/service/hospital-deep-cleaning.html':'병원 대청소','/opening-cleaning.html':'개원 전 준공청소'};
 function linkLabel(path) {
   const key=path.split('#')[0];
   const lawLabels = {
@@ -65,6 +65,7 @@ const pageTopics = {
   'p2-why-specialist.html': ['quality', 'selection'],
   'p4-change-guide.html': ['switching'],
   'guide/cost.html': ['cost'],
+  'opening-cleaning.html': ['spaces'],
   'service/hospital-regular-cleaning.html': ['quality', 'spaces'],
   'service/area-detail-cleaning.html': ['spaces'],
   'service/hospital-deep-cleaning.html': ['spaces'],

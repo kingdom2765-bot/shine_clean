@@ -18,6 +18,7 @@ export const keyPages = [
   'area/eunpyeong.html',
   'area/gwanak.html',
   'p5-estimate.html',
+  'opening-cleaning.html',
   'guide/faq.html',
   'hospital-law/index.html',
   'info/index.html',
