@@ -12,7 +12,7 @@ test('Seoul service area names all 25 districts and links only to existing regio
  const names=[...d.querySelectorAll('.seoul-districts .seoul-district-card h4')].map(e=>e.textContent);
  assert.equal(names.length,25);
  assert.deepEqual(new Set(names),new Set(districts.map(name=>`${name} 병원청소`)));
- assert.equal(d.querySelectorAll('.seoul-district-card[href]').length,4);
+ assert.equal(d.querySelectorAll('.seoul-district-card[href]').length,10);
  assert.ok(d.querySelector('.coverage-panel .seoul-districts'));
  assert.equal(d.querySelectorAll('.coverage-regions,.coverage-call,.seoul-district-more').length,0);
  for(const id of ['service-area','service-coverage','coverage-title'])assert.ok(d.getElementById(id));
@@ -33,17 +33,17 @@ test('regional lists start collapsed and Gyeonggi includes all 31 municipalities
  assert.equal(d.querySelectorAll('.gyeonggi-city-grid a').length,0);
 });
 
-test('four regions are linked from home, desktop/mobile menus and each regional page',async()=>{
- const paths=['gangnam','seocho','songpa','gangdong'].map(slug=>`area/${slug}.html`);
+test('ten regions are linked from home, desktop/mobile menus and each regional page',async()=>{
+ const paths=['gangnam','seocho','songpa','gangdong','gangseo','yeongdeungpo','mapo','nowon','eunpyeong','gwanak'].map(slug=>`area/${slug}.html`);
  const home=await documentFor('index.html');
  const header=JSDOM.fragment(await readFile(new URL('components/header.html',root),'utf8'));
- assert.equal(home.querySelectorAll('.home-areas nav a').length,4);
+ assert.equal(home.querySelectorAll('.home-areas nav a').length,10);
  for(const path of paths){
   assert.ok(publicPages.includes(path));
   assert.ok(home.querySelector(`.home-areas nav a[href="./${path}"]`));
   for(const nav of header.querySelectorAll('.desktop-nav,.mobile-nav'))assert.ok(nav.querySelector(`a[href="./${path}"]`));
   const d=await documentFor(path);
-  assert.equal(d.querySelectorAll('nav.section-links a').length,4);
+  assert.equal(d.querySelectorAll('nav.section-links a').length,10);
   assert.equal(d.querySelectorAll('nav.section-links a[aria-current="page"]').length,1);
   assert.equal(d.querySelectorAll('.area-hero .content-actions').length,0);
   assert.ok(d.querySelectorAll('.content-faq').length>=6,`${path}: 지역 맞춤 FAQ 6개 이상`);

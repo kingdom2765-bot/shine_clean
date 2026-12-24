@@ -73,7 +73,7 @@ test('WON-DEV-10: public client count is unified as total 110 without split hosp
     assert.doesNotMatch(doc.body.textContent, splitRegex, path);
   }
 
-  for (const path of ['index.html', 'area/gangnam.html', 'area/seocho.html', 'area/songpa.html', 'p2-why-specialist.html', 'p4-change-guide.html', 'p5-estimate.html']) {
+  for (const path of ['index.html', 'area/gangnam.html', 'area/seocho.html', 'area/songpa.html', 'area/gangseo.html', 'area/yeongdeungpo.html', 'area/mapo.html', 'area/nowon.html', 'area/eunpyeong.html', 'area/gwanak.html', 'p2-why-specialist.html', 'p4-change-guide.html', 'p5-estimate.html']) {
     const doc = new JSDOM(await read(path)).window.document;
     assert.ok(doc.body.textContent.includes(expectedPhrase), path);
   }

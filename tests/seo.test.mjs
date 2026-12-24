@@ -59,7 +59,18 @@ test('built pages contain accurate copy, approved metrics and crawlable twelve-c
     const service = graph.find(item => item['@type'] === 'Service');
     if (service) {
       assert.equal(service.provider['@id'], business['@id']);
-      const district = { 'area/seocho.html': '서초구', 'area/gangnam.html': '강남구', 'area/songpa.html': '송파구', 'area/gangdong.html': '강동구' }[path];
+      const district = {
+        'area/seocho.html': '서초구',
+        'area/gangnam.html': '강남구',
+        'area/songpa.html': '송파구',
+        'area/gangdong.html': '강동구',
+        'area/gangseo.html': '강서구',
+        'area/yeongdeungpo.html': '영등포구',
+        'area/mapo.html': '마포구',
+        'area/nowon.html': '노원구',
+        'area/eunpyeong.html': '은평구',
+        'area/gwanak.html': '관악구',
+      }[path];
       assert.deepEqual(service.areaServed, district ? [{ '@type': 'AdministrativeArea', name: `서울특별시 ${district}` }] : business.areaServed);
     }
   }
