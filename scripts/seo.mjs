@@ -81,7 +81,18 @@ export const organizationProfile = (config, base, id = base ? `${base}#organizat
     ...(config.sameAs?.length ? { sameAs: config.sameAs } : {}),
     ...(base ? { url: base } : {}),
     ...(config.legalName ? { legalName: config.legalName } : {}),
-    ...(config.legalName ? { alternateName: `${config.businessName}(${config.legalName})` } : config.brandEnglishName ? { alternateName: config.brandEnglishName } : {}),
+    ...(config.legalName ? { alternateName: [`${config.businessName}(${config.legalName})`, 'wonnaecare'] } : config.brandEnglishName ? { alternateName: [config.brandEnglishName, 'wonnaecare'] } : {}),
+    ...(config.businessReport ? {
+      hasCredential: {
+        '@type': 'Credential',
+        name: `${config.businessReport.type}(${config.businessReport.typeAlias}) 영업신고`,
+        credentialCategory: '영업신고',
+        identifier: config.businessReport.registrationNumber,
+        recognizedBy: { '@type': 'GovernmentOrganization', name: config.businessReport.issuer },
+        dateCreated: config.businessReport.issuedAt,
+        description: `${config.businessReport.legalBasis}에 따른 ${config.businessReport.type} 영업신고 (영업소명칭: ${config.businessReport.businessName}, 영업소 주소: ${config.businessReport.premisesAddress})`,
+      },
+    } : {}),
     ...(base ? { logo: new URL('assets/brand/wonnae-care.svg', base).href } : {}),
   };
 };
@@ -117,7 +128,7 @@ export function searchMetadata(html, path, config) {
   };
   const regionalArea = { 'area/seocho.html': '서울특별시 서초구', 'area/gangnam.html': '서울특별시 강남구', 'area/songpa.html': '서울특별시 송파구', 'area/gangdong.html': '서울특별시 강동구' }[path];
   if (serviceNames[path]) graph.push({ '@type': 'Service', name: serviceNames[path], serviceType: serviceNames[path], provider: { '@id': organizationId }, areaServed: regionalArea ? [{ '@type': 'AdministrativeArea', name: regionalArea }] : areaServed, ...(url ? { url } : {}) });
-  if (path === 'index.html' && base) graph.push({ '@type': 'WebSite', '@id': `${base}#website`, name: config.businessName, ...(config.legalName ? { alternateName: [config.legalName, displayName] } : config.brandEnglishName ? { alternateName: config.brandEnglishName } : {}), url: base });
+  if (path === 'index.html' && base) graph.push({ '@type': 'WebSite', '@id': `${base}#website`, name: config.businessName, ...(config.legalName ? { alternateName: [config.legalName, displayName, 'wonnaecare'] } : config.brandEnglishName ? { alternateName: [config.brandEnglishName, 'wonnaecare'] } : {}), url: base });
   const category = { work: ['work/myeongdong-gongcha-restroom-cleaning.html', 'work/payhere-office-cleaning.html', 'work/thebookcompany-meeting-table-cleaning.html', 'work/thebookcompany-large-insect-screen-cleaning.html', 'work/thebookcompany-elevator-cleaning.html'].includes(path) ? '청소 작업사례' : '병원청소 작업사례', area: '지역별 청소', clinic: '진료과별 청소', guide: '청소 정보', service: '병원청소' }[path.split('/')[0]];
   if (category && base) graph.push({ '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: '홈', item: base },

@@ -12,6 +12,7 @@ const pages = [
   ['clinic/dentistry.html', '치과 청소: 진료실 바닥·기공실 주변 관리'],
   ['clinic/obstetrics-gynecology.html', '산부인과 청소: 진료 동선과 사생활을 고려한 구역 관리'],
   ['clinic/korean-medicine.html', '한의원 청소: 치료실·대기 공간 관리'],
+  ['clinic/internal-medicine.html', '내과 청소: 대기실·진료실·수액실·내시경실 주변 관리'],
   ['area/gangnam.html', '강남구 병원청소'],
   ['area/seocho.html', '서초구 병원청소'],
   ['area/songpa.html', '송파구 병원청소'],
@@ -38,13 +39,13 @@ export function llmsTxt(config) {
   const areas = (config.serviceAreas || []).join(', ');
   return `# ${config.businessName} (${config.legalName || ''}) — 병원청소 전문
 
-> ${config.businessName}는 ${config.legalName || ''}이 운영하는 병원청소 전문 브랜드입니다. 서울 강남구·서초구·송파구·강동구를 포함한 서울·경기 지역 병원·의원의 정기청소, 공간별 집중청소, 대청소와 청소업체 교체 상담을 하며, 피부과·성형외과·치과·산부인과·한의원의 진료 일정과 공간 구조를 확인해 작업 범위와 방문 주기를 정하고, 전담 인력 배치와 현장 점검으로 관리합니다.
+> ${config.businessName}는 ${config.legalName || ''}이 운영하는 병원청소 전문 브랜드입니다. 서울 강남구·서초구·송파구·강동구를 포함한 서울·경기 지역 병원·의원의 정기청소, 공간별 집중청소, 대청소와 청소업체 교체 상담을 하며, 피부과·성형외과·치과·산부인과·한의원·내과의 진료 일정과 공간 구조를 확인해 작업 범위와 방문 주기를 정하고, 전담 인력 배치와 현장 점검으로 관리합니다.
 
 ## 기본 정보
 
-- 상호: ${config.legalName || ''} / 브랜드: ${config.businessName}${config.brandEnglishName ? ` (${config.brandEnglishName})` : ''}
+- 상호: ${config.legalName || ''} / 브랜드: ${config.businessName}${config.brandEnglishName ? ` (${config.brandEnglishName}, wonnaecare)` : ' (wonnaecare)'}
 - 대표자: ${config.representativeName || ''}
-- 사업자등록번호: ${config.businessNumber || ''}
+- 사업자등록번호: ${config.businessNumber || ''}${config.businessReport ? `\n- 영업신고: ${config.businessReport.type}(${config.businessReport.typeAlias}) 영업신고 완료 (${config.businessReport.issuerShort} ${config.businessReport.registrationNumber} · 영업소명칭: ${config.businessReport.businessName} · 발급(증명)일 ${config.businessReport.issuedAt})` : ''}
 - 주소: ${config.businessAddress || ''}
 - 전화: ${formatPhone(config.telephone)}
 - 서비스 지역: ${areas}

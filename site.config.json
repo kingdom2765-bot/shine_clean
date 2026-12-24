@@ -27,5 +27,16 @@
   "geo": {
     "latitude": 37.506222,
     "longitude": 127.05306
+  },
+  "businessReport": {
+    "type": "건물위생관리업",
+    "typeAlias": "위생관리용역업",
+    "registrationNumber": "제2022-0003호",
+    "issuer": "강남구청장",
+    "issuerShort": "강남구청",
+    "issuedAt": "2025-04-18",
+    "businessName": "샤인크린환경",
+    "legalBasis": "공중위생관리법 제3조제1항",
+    "premisesAddress": "서울특별시 강남구 테헤란로 423, 지상2층 2364호 (삼성동, 현대타워)"
   }
 }

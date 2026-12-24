@@ -43,7 +43,8 @@ export async function build(options = {}) {
   if (config.googleAdsTagId && !/^AW-\d+$/.test(config.googleAdsTagId)) throw new Error('Google Ads 태그 ID 형식을 확인해 주세요.');
   const googleTag = config.googleAdsTagId ? `<script async src="https://www.googletagmanager.com/gtm.js?id=${config.googleAdsTagId}"></script><script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());</script>` : '';
   const clients = sortPublicClients(JSON.parse(await readFile(new URL('data/public-clients.json', root), 'utf8')));
-  const counts = { registeredClientCount: clients.length, hospitalClientCount: clients.filter(client => client.clientGroup === '병원').length, officeClientCount: clients.filter(client => client.clientGroup === '사무실').length };
+  const counts = { registeredClientCount: clients.length };
+  const businessReportText = config.businessReport ? `${config.businessReport.type}(${config.businessReport.typeAlias}) 영업신고 완료 (${config.businessReport.issuerShort} ${config.businessReport.registrationNumber})` : '준비중';
   const parts = Object.fromEntries(await Promise.all(['header', 'footer', 'dialog', 'admin-nav'].map(async name => [name, await readFile(new URL(`components/${name}.html`, root), 'utf8')])));
   const pages = (await readdir(new URL('pages/', root), { recursive: true })).filter(name => name.endsWith('.html')).map(name => name.replaceAll('\\', '/'));
   const pageCount = Math.max(1, Math.ceil(clients.length / clientPageSize));
@@ -70,13 +71,13 @@ export async function build(options = {}) {
       }).join(''));
     }
     if (sourceName === 'p3-our-work.html') source = await renderWork(source, clients, generated.includes(name) ? Number(name.match(/page-(\d+)/)[1]) : 1, generatedCases.includes(name) ? Number(name.match(/page-(\d+)/)[1]) : 1);
-    source = source.replace(/\{\{(registeredClientCount|hospitalClientCount|officeClientCount)\}\}/g, (_, key) => String(counts[key]));
+    source = source.replace(/\{\{registeredClientCount\}\}/g, String(counts.registeredClientCount));
     for (const part of ['header', 'footer', 'dialog']) {
       if (source.split(`{{${part}}}`).length !== 2) throw new Error(`${name}: ${part} 공통 영역이 정확히 하나 필요합니다.`);
     }
     const activePage = source.match(/data-page="([^"]+)"/)?.[1];
     let html = source.replace(/\{\{(header|footer|dialog)\}\}/g, (_, part) => parts[part]).replaceAll('{{adminNav}}', parts['admin-nav']);
-    html = html.replace(/\{\{(businessNumber|representativeName|businessAddress)\}\}/g, (_, key) => escapeHtml(config[key] || '준비중'));
+    html = html.replace(/\{\{(businessNumber|representativeName|businessAddress|businessReport)\}\}/g, (_, key) => key === 'businessReport' ? escapeHtml(businessReportText) : escapeHtml(config[key] || '준비중'));
     html = html.replace(/<a\b([^>]*data-path="(p1-hospital-regular-cleaning|p2-why-specialist|p3-our-work|p4-change-guide|p5-estimate)"[^>]*)>/g, (_, attributes, route) => `<a${attributes.replace(/href="[^"]*"/, `href="./${route}.html"`)}>`);
     html = html.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/g, nav => nav.replace(/<a\b([^>]*)>/g, (anchor, attributes) => activePage && (attributes.includes(`data-path="${activePage}"`) || attributes.includes(`data-page-link="${activePage}"`)) ? `<a aria-current="page"${attributes}>` : anchor));
     html = html.replace(/<a\b([^>]*)>/g, (anchor, attributes) => {
