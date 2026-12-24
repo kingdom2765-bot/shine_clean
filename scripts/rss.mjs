@@ -7,7 +7,7 @@ import { renderMarkdown } from './info-content.mjs';
 // 네이버 서치어드바이저 RSS는 항목 수가 많으면 검증이 실패하는 사례가 있어 50건으로 제한합니다.
 const MAX_ITEMS = 50;
 // 한 종류가 피드를 독점하지 않도록 종류별 상한을 둡니다.
-const sourceLimit = { guide: 20, info: 20, law: 14 };
+const sourceLimit = { guide: 24, info: 20, law: 14 };
 // 지역·서비스 안내 페이지는 개별 게시일이 없으므로 최종 검토일을 사용합니다.
 const pageReviewedAt = '2026-12-17';
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -27,6 +27,12 @@ const guidePages = [
   ['area/seocho.html', '서초구 병원청소'],
   ['area/songpa.html', '송파구 병원청소'],
   ['area/gangdong.html', '강동구 병원청소'],
+  ['area/gangseo.html', '강서구 병원청소'],
+  ['area/yeongdeungpo.html', '영등포구 병원청소'],
+  ['area/mapo.html', '마포구 병원청소'],
+  ['area/nowon.html', '노원구 병원청소'],
+  ['area/eunpyeong.html', '은평구 병원청소'],
+  ['area/gwanak.html', '관악구 병원청소'],
   ['p1-hospital-regular-cleaning.html', '병원 정기청소 서비스 제공 범위'],
   ['service/hospital-regular-cleaning.html', '병원 정기청소'],
   ['service/area-detail-cleaning.html', '공간별 세부 집중청소'],

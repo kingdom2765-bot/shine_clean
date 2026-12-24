@@ -58,7 +58,7 @@ test('WON-DEV-08: seocho, dermatology, JSON-LD, guide canonical, header phone, n
   assert.doesNotMatch(dermaDoc.querySelector('h1').textContent, /강남/);
   assert.ok(dermaDoc.title.includes('피부과 병원청소 업체'));
 
-  for (const area of ['gangnam', 'seocho', 'songpa', 'gangdong']) {
+  for (const area of ['gangnam', 'seocho', 'songpa', 'gangdong', 'gangseo', 'yeongdeungpo', 'mapo', 'nowon', 'eunpyeong', 'gwanak']) {
     const doc = new JSDOM(await read(`area/${area}.html`)).window.document;
     const graph = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
     const svc = graph.find(item => item['@type'] === 'Service');

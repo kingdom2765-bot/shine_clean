@@ -76,7 +76,7 @@ test('rss feed is only produced for a configured public domain and renders RFC 8
 });
 
 test('every district page links its local notes and waste guidance with resolvable internal links', async () => {
-  for (const slug of ['gangnam', 'seocho', 'songpa', 'gangdong']) {
+  for (const slug of ['gangnam', 'seocho', 'songpa', 'gangdong', 'gangseo', 'yeongdeungpo', 'mapo', 'nowon', 'eunpyeong', 'gwanak']) {
     const html = await readFile(new URL(`area/${slug}.html`, root), 'utf8');
     const doc = new JSDOM(html, { url: `https://example.com/shine/area/${slug}.html` }).window.document;
     assert.ok(doc.querySelector('.area-facts'), `${slug}: 지역 개요`);

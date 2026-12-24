@@ -17,6 +17,12 @@ const pages = [
   ['area/seocho.html', '서초구 병원청소'],
   ['area/songpa.html', '송파구 병원청소'],
   ['area/gangdong.html', '강동구 병원청소'],
+  ['area/gangseo.html', '강서구 병원청소: 마곡·발산·화곡·등촌'],
+  ['area/yeongdeungpo.html', '영등포구 병원청소: 여의도·당산·문래'],
+  ['area/mapo.html', '마포구 병원청소: 공덕·홍대입구·합정·상암DMC'],
+  ['area/nowon.html', '노원구 병원청소: 노원역·중계·상계·하계'],
+  ['area/eunpyeong.html', '은평구 병원청소: 연신내·불광·구파발·응암'],
+  ['area/gwanak.html', '관악구 병원청소: 서울대입구·신림·봉천·낙성대'],
   ['p2-why-specialist.html', '인력 배치와 품질관리 방식'],
   ['p3-our-work.html', '공개 등록 거래처와 실제 작업사례'],
   ['p4-change-guide.html', '청소업체 교체·비교 기준'],
@@ -39,7 +45,7 @@ export function llmsTxt(config) {
   const areas = (config.serviceAreas || []).join(', ');
   return `# ${config.businessName} (${config.legalName || ''}) — 병원청소 전문
 
-> ${config.businessName}는 ${config.legalName || ''}이 운영하는 병원청소 전문 브랜드입니다. 서울 강남구·서초구·송파구·강동구를 포함한 서울·경기 지역 병원·의원의 정기청소, 공간별 집중청소, 대청소와 청소업체 교체 상담을 하며, 피부과·성형외과·치과·산부인과·한의원·내과의 진료 일정과 공간 구조를 확인해 작업 범위와 방문 주기를 정하고, 전담 인력 배치와 현장 점검으로 관리합니다.
+> ${config.businessName}는 ${config.legalName || ''}이 운영하는 병원청소 전문 브랜드입니다. 서울 강남·서초·송파·강동·강서·영등포·마포·노원·은평·관악구를 포함한 서울·경기 지역 병원·의원의 정기청소, 공간별 집중청소, 대청소와 청소업체 교체 상담을 하며, 피부과·성형외과·치과·산부인과·한의원·내과의 진료 일정과 공간 구조를 확인해 작업 범위와 방문 주기를 정하고, 전담 인력 배치와 현장 점검으로 관리합니다.
 
 ## 기본 정보
 
