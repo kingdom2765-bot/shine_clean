@@ -6,8 +6,8 @@ export function siteBase(value) {
   return url.href.endsWith('/') ? url.href : `${url.href}/`;
 }
 
-export const publicPages = ['index.html', 'p1-hospital-regular-cleaning.html', 'p2-why-specialist.html', 'p3-our-work.html', 'p4-change-guide.html', 'p5-estimate.html', 'area/gangnam.html', 'area/seocho.html', 'clinic/dermatology.html', 'clinic/plastic-surgery.html', 'guide/cost.html', 'guide/faq.html', 'service/hospital-regular-cleaning.html', 'service/area-detail-cleaning.html', 'service/hospital-deep-cleaning.html', 'clinic/dentistry.html', 'clinic/obstetrics-gynecology.html', 'clinic/korean-medicine.html', 'area/songpa.html', 'area/gangdong.html', 'work/jongno-obliv-clinic.html', 'work/gangnam-jcell-clinic.html', 'work/gangnam-daeum-clinic.html', 'work/gangnam-daeum-equipment-cleaning.html', 'work/gangnam-moon-microwave-cleaning.html', 'work/gangnam-daeum-furniture-glue-removal.html', 'work/gangnam-daeum-steel-shelf-cleaning.html', 'work/gangnam-jcell-chair-caster-cleaning.html', 'work/gangnam-viece-sofa-carpet-cleaning.html', 'work/seocho-snu-floor-cleaning.html', 'work/mason-sofa-carpet-cleaning.html', 'work/myeongdong-gongcha-restroom-cleaning.html', 'work/onlif-nursing-uniform-organization.html', 'work/obliv-water-feature-cleaning.html', 'work/payhere-office-cleaning.html', 'work/jcell-laundry-organization.html', 'work/thebookcompany-meeting-table-cleaning.html', 'work/thebookcompany-large-insect-screen-cleaning.html', 'work/thebookcompany-elevator-cleaning.html', 'work/ian-womens-clinic-floor-wax-coating.html', 'work/seoulrian-dental-detail-cleaning.html', 'work/viece-clinic-sofa-care.html', 'work/bestofme-clinic-floor-cleaning.html', 'work/obliv-clinic-under-sofa-dust.html', 'clinic/internal-medicine.html'];
-const labels = ['홈', '서비스 제공 범위', '인력·품질관리', '거래처·작업 기록', '업체교체 안내', '무료견적 상담', '강남구 병원청소', '서초구 병원청소', '피부과 청소', '성형외과 청소', '병원청소 비용', '자주 묻는 질문', '병원 정기청소', '공간별 세부 집중청소', '병원 대청소', '치과 청소', '산부인과 청소', '한의원 청소', '송파구 병원청소', '강동구 병원청소', '오블리브 의원 청소 사례', '제이셀 성형외과의원 청소 사례', '다음산부인과 청소 사례', '다음산부인과 의료기기 하단 청소 사례', '문클리닉 전자레인지 내부 청소 사례', '다음산부인과 가구 풀 제거 사례', '다음산부인과 철제 선반 먼지 제거 사례', '제이셀 성형외과의원 의자 바퀴 청소 사례', '비에체피부과 소파·카펫 청소 사례', '에스앤유 여성의원 바닥 청소 사례', '메이슨의원 소파·카페트 청소 사례', '공차 명동점 화장실 청소 사례', '온리프의원 간호복 정리 사례', '오블리브의원 수조 청소 사례', '페이히어 사무실 청소 사례', '제이셀의원 세탁물 정리정돈 사례', '더북컴퍼니 회의실 테이블 청소 사례', '더북컴퍼니 대형 방충막 청소 사례', '더북컴퍼니 엘리베이터 청소 사례', '아이앤여성의원 바닥 청소·왁스 코팅 사례', '서울리안치과 창틀·스테인리스 뚜껑·출입 유리문 청소 사례', '비에체의원 소파 청소 사례', '베스트오브미여성의원 바닥 세정작업 사례', '오블리브 의원 소파 아래 먼지 제거 사례', '내과 청소'];
+export const publicPages = ['index.html', 'p1-hospital-regular-cleaning.html', 'p2-why-specialist.html', 'p3-our-work.html', 'p4-change-guide.html', 'p5-estimate.html', 'area/gangnam.html', 'area/seocho.html', 'clinic/dermatology.html', 'clinic/plastic-surgery.html', 'guide/cost.html', 'guide/faq.html', 'service/hospital-regular-cleaning.html', 'service/area-detail-cleaning.html', 'service/hospital-deep-cleaning.html', 'clinic/dentistry.html', 'clinic/obstetrics-gynecology.html', 'clinic/korean-medicine.html', 'area/songpa.html', 'area/gangdong.html', 'work/jongno-obliv-clinic.html', 'work/gangnam-jcell-clinic.html', 'work/gangnam-daeum-clinic.html', 'work/gangnam-daeum-equipment-cleaning.html', 'work/gangnam-moon-microwave-cleaning.html', 'work/gangnam-daeum-furniture-glue-removal.html', 'work/gangnam-daeum-steel-shelf-cleaning.html', 'work/gangnam-jcell-chair-caster-cleaning.html', 'work/gangnam-viece-sofa-carpet-cleaning.html', 'work/seocho-snu-floor-cleaning.html', 'work/mason-sofa-carpet-cleaning.html', 'work/myeongdong-gongcha-restroom-cleaning.html', 'work/onlif-nursing-uniform-organization.html', 'work/obliv-water-feature-cleaning.html', 'work/payhere-office-cleaning.html', 'work/jcell-laundry-organization.html', 'work/thebookcompany-meeting-table-cleaning.html', 'work/thebookcompany-large-insect-screen-cleaning.html', 'work/thebookcompany-elevator-cleaning.html', 'work/ian-womens-clinic-floor-wax-coating.html', 'work/seoulrian-dental-detail-cleaning.html', 'work/viece-clinic-sofa-care.html', 'work/bestofme-clinic-floor-cleaning.html', 'work/obliv-clinic-under-sofa-dust.html', 'clinic/internal-medicine.html', 'area/gangseo.html', 'area/yeongdeungpo.html', 'area/mapo.html', 'area/nowon.html', 'area/eunpyeong.html', 'area/gwanak.html'];
+const labels = ['홈', '서비스 제공 범위', '인력·품질관리', '거래처·작업 기록', '업체교체 안내', '무료견적 상담', '강남구 병원청소', '서초구 병원청소', '피부과 청소', '성형외과 청소', '병원청소 비용', '자주 묻는 질문', '병원 정기청소', '공간별 세부 집중청소', '병원 대청소', '치과 청소', '산부인과 청소', '한의원 청소', '송파구 병원청소', '강동구 병원청소', '오블리브 의원 청소 사례', '제이셀 성형외과의원 청소 사례', '다음산부인과 청소 사례', '다음산부인과 의료기기 하단 청소 사례', '문클리닉 전자레인지 내부 청소 사례', '다음산부인과 가구 풀 제거 사례', '다음산부인과 철제 선반 먼지 제거 사례', '제이셀 성형외과의원 의자 바퀴 청소 사례', '비에체피부과 소파·카펫 청소 사례', '에스앤유 여성의원 바닥 청소 사례', '메이슨의원 소파·카페트 청소 사례', '공차 명동점 화장실 청소 사례', '온리프의원 간호복 정리 사례', '오블리브의원 수조 청소 사례', '페이히어 사무실 청소 사례', '제이셀의원 세탁물 정리정돈 사례', '더북컴퍼니 회의실 테이블 청소 사례', '더북컴퍼니 대형 방충막 청소 사례', '더북컴퍼니 엘리베이터 청소 사례', '아이앤여성의원 바닥 청소·왁스 코팅 사례', '서울리안치과 창틀·스테인리스 뚜껑·출입 유리문 청소 사례', '비에체의원 소파 청소 사례', '베스트오브미여성의원 바닥 세정작업 사례', '오블리브 의원 소파 아래 먼지 제거 사례', '내과 청소', '강서구 병원청소', '영등포구 병원청소', '마포구 병원청소', '노원구 병원청소', '은평구 병원청소', '관악구 병원청소'];
 export const pageUrl = (base, path) => base ? new URL(path === 'index.html' ? './' : path === 'guide/index.html' ? 'guide/' : path, base).href : null;
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 export function relatedLinks(path) {
@@ -47,6 +47,12 @@ export function relatedLinks(path) {
     'area/seocho.html': [15, 6, 10, 12, 14, 3, 5],
     'area/songpa.html': [6, 7, 19, 12, 13, 10, 5],
     'area/gangdong.html': [6, 7, 18, 12, 14, 10, 5],
+    'area/gangseo.html': [6, 46, 47, 12, 13, 3, 5],
+    'area/yeongdeungpo.html': [6, 45, 47, 50, 12, 13, 5],
+    'area/mapo.html': [6, 45, 46, 49, 12, 13, 5],
+    'area/nowon.html': [6, 49, 19, 12, 13, 3, 5],
+    'area/eunpyeong.html': [6, 47, 48, 12, 13, 3, 5],
+    'area/gwanak.html': [7, 46, 12, 13, 3, 5],
     'clinic/dermatology.html': [9, 6, 7, 12, 13, 10, 5],
     'clinic/plastic-surgery.html': [8, 6, 7, 12, 14, 4, 5],
     'clinic/dentistry.html': [7, 16, 17, 12, 13, 10, 4, 5],
@@ -125,8 +131,25 @@ export function searchMetadata(html, path, config) {
     'area/gangdong.html': '강동구 병원청소 업체',
     'area/gangnam.html': '강남구 병원청소 업체',
     'area/seocho.html': '서초구 병원청소 업체',
+    'area/gangseo.html': '강서구 병원청소 업체',
+    'area/yeongdeungpo.html': '영등포구 병원청소 업체',
+    'area/mapo.html': '마포구 병원청소 업체',
+    'area/nowon.html': '노원구 병원청소 업체',
+    'area/eunpyeong.html': '은평구 병원청소 업체',
+    'area/gwanak.html': '관악구 병원청소 업체',
   };
-  const regionalArea = { 'area/seocho.html': '서울특별시 서초구', 'area/gangnam.html': '서울특별시 강남구', 'area/songpa.html': '서울특별시 송파구', 'area/gangdong.html': '서울특별시 강동구' }[path];
+  const regionalArea = {
+    'area/seocho.html': '서울특별시 서초구',
+    'area/gangnam.html': '서울특별시 강남구',
+    'area/songpa.html': '서울특별시 송파구',
+    'area/gangdong.html': '서울특별시 강동구',
+    'area/gangseo.html': '서울특별시 강서구',
+    'area/yeongdeungpo.html': '서울특별시 영등포구',
+    'area/mapo.html': '서울특별시 마포구',
+    'area/nowon.html': '서울특별시 노원구',
+    'area/eunpyeong.html': '서울특별시 은평구',
+    'area/gwanak.html': '서울특별시 관악구',
+  }[path];
   if (serviceNames[path]) graph.push({ '@type': 'Service', name: serviceNames[path], serviceType: serviceNames[path], provider: { '@id': organizationId }, areaServed: regionalArea ? [{ '@type': 'AdministrativeArea', name: regionalArea }] : areaServed, ...(url ? { url } : {}) });
   if (path === 'index.html' && base) graph.push({ '@type': 'WebSite', '@id': `${base}#website`, name: config.businessName, ...(config.legalName ? { alternateName: [config.legalName, displayName, 'wonnaecare'] } : config.brandEnglishName ? { alternateName: [config.brandEnglishName, 'wonnaecare'] } : {}), url: base });
   const category = { work: ['work/myeongdong-gongcha-restroom-cleaning.html', 'work/payhere-office-cleaning.html', 'work/thebookcompany-meeting-table-cleaning.html', 'work/thebookcompany-large-insect-screen-cleaning.html', 'work/thebookcompany-elevator-cleaning.html'].includes(path) ? '청소 작업사례' : '병원청소 작업사례', area: '지역별 청소', clinic: '진료과별 청소', guide: '청소 정보', service: '병원청소' }[path.split('/')[0]];
