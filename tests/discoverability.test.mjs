@@ -57,8 +57,8 @@ test('FAQ schema is not added to pages without Q&A blocks', () => {
 test('llms.txt lists the verified company facts and key pages', () => {
   const text = llmsTxt(config);
   assert.match(text, /^# 원내케어 \(샤인크린환경\)/);
-  for (const value of ['샤인크린환경이 운영하는', '권경숙', '742-77-00222', '010-8781-3412', '서울특별시 강남구 테헤란로 423']) assert.ok(text.includes(value), value);
-  for (const path of ['p5-estimate.html', 'guide/faq.html', 'clinic/dermatology.html', 'area/gangnam.html']) assert.ok(text.includes(`https://www.wonnaecare.co.kr/${path}`), path);
+  for (const value of ['샤인크린환경이 운영하는', '권경숙', '742-77-00222', '제2022-0003호', 'wonnaecare', '010-8781-3412', '서울특별시 강남구 테헤란로 423']) assert.ok(text.includes(value), value);
+  for (const path of ['p5-estimate.html', 'guide/faq.html', 'clinic/dermatology.html', 'clinic/internal-medicine.html', 'area/gangnam.html']) assert.ok(text.includes(`https://www.wonnaecare.co.kr/${path}`), path);
   assert.ok(text.includes('https://www.wonnaecare.co.kr/info/'));
   assert.doesNotMatch(text, /ISO|살균|멸균 서비스/);
 });
@@ -89,6 +89,9 @@ test('organization schema keeps only confirmed local business facts', async () =
   assert.equal(org.geo.latitude, 37.506222);
   assert.equal(org.geo.longitude, 127.05306);
   assert.equal(org.address.addressLocality, '서울특별시 강남구');
+  assert.equal(org.hasCredential.identifier, '제2022-0003호');
+  assert.equal(org.hasCredential.recognizedBy.name, '강남구청장');
+  assert.equal(org.hasCredential.dateCreated, '2025-04-18');
   assert.equal(org.openingHours, undefined, 'unconfirmed opening hours are not invented');
   assert.equal(org.priceRange, undefined);
 });

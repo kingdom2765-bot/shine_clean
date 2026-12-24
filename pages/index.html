@@ -9,7 +9,7 @@
     <li><strong>구역별 도구 분리</strong><span>화장실·일반 진료공간·가구와 바닥 청소도구 구분</span></li>
     <li><strong>친환경 세제 키엘(KIEHL)</strong><span>제품별 사용 기준과 표면 재질 확인 후 사용</span></li>
     <li><strong>정기 현장 점검</strong><span>현장 점검으로 보완사항 확인</span></li>
-    <li><strong>등록 거래처 {{registeredClientCount}}곳</strong><span>병원 {{hospitalClientCount}}곳 · 사무실 {{officeClientCount}}곳 (공개 등록 목록 기준)</span></li>
+    <li><strong>병원과 사무실 총 {{registeredClientCount}}곳</strong><span>공개 등록 목록 기준</span></li>
   </ul>
   <p class="trust-strip-business">샤인크린환경 · 대표자 {{representativeName}} · 사업자등록번호 {{businessNumber}} · {{businessAddress}} · 대표번호 <a href="tel:01087813412">010-8781-3412</a> · 평일·주말 상담 가능</p>
 </section><section class="home-quick content-container" aria-labelledby="home-quick-title"><h2 id="home-quick-title">어떤 도움이 필요하신가요?</h2><p class="home-quick-intro">궁금한 내용을 선택하면 바로 상세 안내로 이동합니다.</p><nav class="home-quick-grid" aria-label="궁금한 내용 바로가기"><a href="./p4-change-guide.html#switch-process"><span class="home-quick-question">청소업체를 바꾸고 싶어요</span><span class="home-quick-detail">업체교체 절차<span aria-hidden="true">↗</span></span></a><a href="./p4-change-guide.html#comparison-criteria"><span class="home-quick-question">어떤 업체가 좋을까요?</span><span class="home-quick-detail">업체 선정·비교 기준<span aria-hidden="true">↗</span></span></a><a href="./service/hospital-regular-cleaning.html"><span class="home-quick-question">어떤 청소를 해주나요?</span><span class="home-quick-detail">정기청소·집중청소<span aria-hidden="true">↗</span></span></a><a href="./guide/cost.html"><span class="home-quick-question">청소비용이 궁금해요</span><span class="home-quick-detail">견적 기준 안내<span aria-hidden="true">↗</span></span></a><a href="./p5-estimate.html"><span class="home-quick-question">견적 상담을 받고 싶어요</span><span class="home-quick-detail">무료 상담 신청<span aria-hidden="true">↗</span></span></a><a href="./p2-why-specialist.html#strengths"><span class="home-quick-question"><span class="brand-accent">원내케어</span>가 신뢰받는 이유</span><span class="home-quick-detail">운영강점 안내<span aria-hidden="true">↗</span></span></a></nav></section><section class="w-full bg-surface-container-low py-space-xl home-metrics">
@@ -33,11 +33,11 @@
 <div class="my-space-md">
 <div class="flex items-baseline gap-2">
 <span data-count="" class="font-display-lg text-display-lg text-primary tracking-tight font-semibold">{{registeredClientCount}}</span>
-<span class="font-headline-md text-headline-md text-secondary">개소</span>
+<span class="font-headline-md text-headline-md text-secondary">곳</span>
 </div>
 <h3 class="font-headline-sm text-headline-sm text-primary mt-2">등록 거래처</h3>
 <p class="font-body-md text-body-md text-on-surface-variant mt-2">
-              등록 거래처 기준 병원 {{hospitalClientCount}}곳 · 사무실 {{officeClientCount}}곳. 현재 운영 현장 수와는 구분되는 거래처 목록입니다.
+              병원과 사무실 총 {{registeredClientCount}}곳을 공개 등록 목록 기준으로 안내합니다. 현재 운영 현장 수와는 구분되는 거래처 목록입니다.
             </p>
 </div>
 <div class="pt-4 flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm bg-surface-container-low px-3 py-2">
@@ -62,8 +62,8 @@
             </p>
 </div>
 <div class="pt-4 flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm bg-surface-container-low px-3 py-2">
-<span class="">병원·의원 거래처</span>
-<span class="font-medium text-primary">전체 {{registeredClientCount}}곳 중 {{hospitalClientCount}}곳</span>
+<span class="">등록 거래처</span>
+<span class="font-medium text-primary">병원과 사무실 총 {{registeredClientCount}}곳</span>
 </div>
 </div>
 <!-- Metric 3 -->
@@ -90,7 +90,7 @@
 </div>
 <nav class="content-actions home-metrics-links" aria-label="운영실적 관련 안내"><a class="service-text-link" href="./p2-why-specialist.html#quality">관리체계 자세히 보기 ↗</a><a class="service-text-link" href="./p3-our-work.html#clients">거래처 확인하기 ↗</a></nav>
 <div class="hospital-ticker" aria-labelledby="hospital-ticker-title" data-paused="true">
-<div class="hospital-ticker-heading"><p id="hospital-ticker-title">함께한 병원 <strong>{{hospitalClientCount}}곳</strong></p><button type="button" class="hospital-ticker-toggle" aria-pressed="false">일시정지</button></div>
+<div class="hospital-ticker-heading"><p id="hospital-ticker-title">함께한 병원</p><button type="button" class="hospital-ticker-toggle" aria-pressed="false">일시정지</button></div>
 <div class="hospital-ticker-viewport">{{hospitalTicker}}</div>
 <p class="hospital-ticker-note">공개 등록 이력 기준이며, 현재 계약 중인 병원 수와는 구분됩니다.</p>
 </div></div>
@@ -99,7 +99,7 @@
 <table>
 <thead><tr><th scope="col">청소업체 선정 기준</th><th scope="col"><span class="brand-accent">원내케어</span>의 차별점</th></tr></thead>
 <tbody>
-<tr><th scope="row"><span class="home-selection-label">병원청소 경험</span><span class="home-selection-mobile">병원·의원 <strong>청소 경험</strong>이 있는지, 관리한 공간과 실적을 확인하세요.</span><p class="home-selection-description">병원·의원에서 정기적으로 청소한 경험과 관리 공간을 확인하세요.</p></th><td><a class="service-text-link" href="./p3-our-work.html#clients">병원 등록 거래처 {{hospitalClientCount}}곳</a></td></tr>
+<tr><th scope="row"><span class="home-selection-label">병원청소 경험</span><span class="home-selection-mobile">병원·의원 <strong>청소 경험</strong>이 있는지, 관리한 공간과 실적을 확인하세요.</span><p class="home-selection-description">병원·의원에서 정기적으로 청소한 경험과 관리 공간을 확인하세요.</p></th><td><a class="service-text-link" href="./p3-our-work.html#clients">병원과 사무실 총 {{registeredClientCount}}곳</a></td></tr>
 <tr><th scope="row"><span class="home-selection-label">직원 운영 안정성</span><span class="home-selection-mobile"><strong>담당 인력</strong>이 꾸준히 유지되고, 교체 시 인수인계가 되는지 보세요.</span><p class="home-selection-description">담당 인력이 안정적으로 유지되는지, 교체 시 인수인계가 이루어지는지 확인하세요.</p></th><td><a class="service-text-link" href="./p2-why-specialist.html#strengths">현장 매니저 평균 근속 4년 이상</a></td></tr>
 <tr><th scope="row"><span class="home-selection-label">청소 사각지대 관리</span><span class="home-selection-mobile">소파 밑·가구 뒤 <strong>사각지대</strong>까지 청소 범위에 포함되는지 확인하세요.</span><p class="home-selection-description">소파 밑·가구 뒤처럼 놓치기 쉬운 구역이 작업 범위에 포함되는지 확인하세요.</p></th><td><a class="service-text-link" href="./service/area-detail-cleaning.html">소파 하부·가구 틈새 등 세부 청소</a></td></tr>
 <tr><th scope="row"><span class="home-selection-label">위생 관리 기준</span><span class="home-selection-mobile">화장실과 일반 진료공간의 <strong>청소도구를 구분</strong>하는지 확인하세요.</span><p class="home-selection-description">화장실과 일반 진료공간의 청소도구를 구분해 사용하는지 확인하세요.</p></th><td><a class="service-text-link" href="./p2-why-specialist.html#quality">구역별 청소도구 구분</a></td></tr>
@@ -107,7 +107,7 @@
 </tbody>
 </table>
 </div>
-<p class="home-strengths-note">병원 수는 공개 거래처 등록 목록을 기준으로 안내하며, 현재 계약 중인 병원 수와 구분됩니다. 세부 작업과 인력 운영 조건은 병원별로 협의합니다.</p></section>
+<p class="home-strengths-note">거래처 수는 공개 등록 목록을 기준으로 안내하며, 현재 계약 중인 수와 구분됩니다. 세부 작업과 인력 운영 조건은 병원별로 협의합니다.</p></section>
 <!-- 2. Core Value Teaser / 3 Metrics Monoliths -->
 
 <!-- 3. 4-Pillar Page Directory / Overview Cards -->
