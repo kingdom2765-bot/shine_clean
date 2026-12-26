@@ -36,6 +36,8 @@ const pages = [
   ['info/dermatology-plastic-surgery-clinic-cleaning-precautions/', '피부과·성형외과 청소 주의사항 체크포인트'],
   ['info/estimate-verification-checklist-7/', '병원청소 견적서 검증 7대 체크리스트'],
   ['info/seoul-six-districts-station-hospital-cleaning-switch-checklist/', '서울 6개 구·주요 역세권 병원청소 업체 선택·교체 체크리스트'],
+  ['info/hospital-relocation-opening-cleaning-checklist/', '병원 이전·개원 준공청소 일정표·점검 체크리스트'],
+  ['info/building-hygiene-business-report-check/', '건물위생관리업 영업신고 확인 방법·체크리스트'],
   ['guide/faq.html', '병원청소 자주 묻는 질문 14문항'],
   ['p5-estimate.html', '무료 견적 요청 (온라인 접수 또는 전화 상담)'],
 ];

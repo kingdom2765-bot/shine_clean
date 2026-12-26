@@ -19,7 +19,7 @@ test('Q&A sections carry FAQPage data that matches the visible questions and ans
   await build();
   const expectCounts = {
     'guide/faq.html': 14,
-    'p1-hospital-regular-cleaning.html': 8,
+    'p1-hospital-regular-cleaning.html': 9,
     'p4-change-guide.html': 8,
     'p2-why-specialist.html': 3,
     'p5-estimate.html': 4,
@@ -27,7 +27,7 @@ test('Q&A sections carry FAQPage data that matches the visible questions and ans
     'service/hospital-regular-cleaning.html': 4,
     'clinic/dentistry.html': 7,
     'clinic/internal-medicine.html': 7,
-    'area/gangnam.html': 14,
+    'area/gangnam.html': 16,
     'area/seocho.html': 15,
     'area/songpa.html': 12,
     'area/gangdong.html': 8,
@@ -37,7 +37,7 @@ test('Q&A sections carry FAQPage data that matches the visible questions and ans
     'area/nowon.html': 8,
     'area/eunpyeong.html': 8,
     'area/gwanak.html': 8,
-    'opening-cleaning.html': 5,
+    'opening-cleaning.html': 6,
   };
   for (const [path, count] of Object.entries(expectCounts)) {
     const doc = new JSDOM(await readFile(new URL(path, root), 'utf8')).window.document;
