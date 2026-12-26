@@ -577,6 +577,7 @@ section[id],h2[id],h3[id]{
   color:var(--brand-color);
   font-weight:600
 }
+.cost-guide-page .content-hero .content-emphasis+p{margin-top:18px}
 .content-hero-image{
   margin:0;
   min-width:0
@@ -1530,6 +1531,7 @@ a.seoul-district-card:focus-visible { outline:2px solid var(--brand-color); outl
   :is(.dermatology-page,.plastic-surgery-page,.compact-area-page,.cost-guide-page) .content-hero { padding:8px 0 24px; gap:20px; }
   :is(.dermatology-page,.plastic-surgery-page,.compact-area-page,.cost-guide-page) .content-hero h1+p { margin-top:16px; }
   :is(.dermatology-page,.plastic-surgery-page,.compact-area-page,.cost-guide-page) .content-emphasis { margin-top:12px; }
+  .cost-guide-page .content-hero .content-emphasis+p{margin-top:12px}
   :is(.dermatology-page,.plastic-surgery-page,.compact-area-page,.cost-guide-page) .mobile-compact-section { padding-block:32px; }
   :is(.dermatology-page,.plastic-surgery-page,.compact-area-page,.cost-guide-page) .mobile-compact-section p { margin-block:12px; }
   :is(.dermatology-page,.plastic-surgery-page,.compact-area-page,.cost-guide-page) .mobile-compact-section>:last-child { margin-bottom:0; }
