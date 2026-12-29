@@ -21,21 +21,35 @@ const region = 'asia-northeast3';
 const owner = 'cOLPnjEzpgXYKdowCJcsKIf4xP73';
 const smtpUser = defineSecret('ESTIMATE_SMTP_USER');
 const smtpPass = defineSecret('ESTIMATE_SMTP_PASS');
+const telegramBotToken = defineSecret('ESTIMATE_TELEGRAM_BOT_TOKEN');
+const telegramChatId = defineSecret('ESTIMATE_TELEGRAM_CHAT_ID');
 const smtpHost = defineString('ESTIMATE_SMTP_HOST', { default: 'smtp.gmail.com' });
 const smtpPort = defineString('ESTIMATE_SMTP_PORT', { default: '465' });
 const mailTo = defineString('ESTIMATE_MAIL_TO', { default: DEFAULT_RECIPIENT });
+
+const readOptionalSecret = (secret, envName) => {
+  try {
+    const value = secret.value();
+    if (value) return String(value).trim();
+  } catch { /* secret may be unbound in local/partial deploys */ }
+  return String(process.env[envName] || '').trim();
+};
 
 const notifyEstimate = createEstimateNotifier({
   db, timestamp: ms => Timestamp.fromMillis(ms),
   sendMail: async message => {
     const settings = mailSettings({ host: smtpHost.value(), port: smtpPort.value(), user: smtpUser.value(), pass: smtpPass.value(), to: mailTo.value() });
     const transport = nodemailer.createTransport(settings.transport);
-    try { return await transport.sendMail({ ...message, from: settings.from, to: settings.to, disableFileAccess: true, disableUrlAccess: true }); }
+    try { return await transport.sendMail({ ...message, from: settings.from, to: message.to || settings.to, disableFileAccess: true, disableUrlAccess: true }); }
     finally { transport.close(); }
   },
+  getTelegramConfig: () => ({
+    botToken: readOptionalSecret(telegramBotToken, 'ESTIMATE_TELEGRAM_BOT_TOKEN'),
+    chatId: readOptionalSecret(telegramChatId, 'ESTIMATE_TELEGRAM_CHAT_ID'),
+  }),
 });
 export const notifyEstimateCreated = onDocumentCreated({
-  document: 'estimate_requests/{requestId}', region, secrets: [smtpUser, smtpPass],
+  document: 'estimate_requests/{requestId}', region, secrets: [smtpUser, smtpPass, telegramBotToken, telegramChatId],
   retry: true, timeoutSeconds: 120, memory: '256MiB', maxInstances: 2, concurrency: 1,
 }, notifyEstimate);
 cloudEvent('notifyEstimateCreated', notifyEstimateCreated);

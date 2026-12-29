@@ -8,6 +8,13 @@ const LEASE_MS = 180000;
 const terminal = new Set(['sent', 'failed', 'needs_review', 'skipped']);
 const oneLine = (value, fallback = '미입력') => String(value ?? '').replace(/[\r\n\u0000-\u001f\u007f]+/g, ' ').trim() || fallback;
 
+const EMAIL_PATTERN = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
+
+export function isValidEmail(value) {
+  const email = String(value ?? '').trim();
+  return email.length > 0 && email.length <= 254 && EMAIL_PATTERN.test(email);
+}
+
 export function maskPhone(value) {
   const digits = String(value ?? '').replace(/\D/g, '');
   if (!/^0\d{8,10}$/.test(digits)) return '관리자 페이지에서 확인';
@@ -36,11 +43,50 @@ export function buildEstimateMail(requestId, record) {
   };
 }
 
+export function buildCustomerEstimateMail(requestId, record) {
+  const clinicName = oneLine(record.clinicName);
+  const contactName = oneLine(record.contactName);
+  const address = oneLine(record.address);
+  return {
+    to: String(record.email).trim(),
+    subject: `[원내케어] 무료 견적 요청이 접수되었습니다 (${clinicName})`,
+    text: [
+      '안녕하세요, 원내케어입니다.',
+      '남겨 주신 무료 견적 요청이 정상적으로 접수되었습니다.',
+      '',
+      `- 접수번호: ${requestId}`,
+      `- 병원명: ${clinicName}`,
+      `- 담당자: ${contactName}`,
+      `- 병원 소재지: ${address}`,
+      '',
+      '내용을 확인한 뒤 담당자가 빠르게 연락드리겠습니다.',
+      '감사합니다. 원내케어 드림.',
+    ].join('\n'),
+  };
+}
+
+export function buildEstimateTelegramText(requestId, record) {
+  const consultationTypes = [
+    record.changeConsultation === true ? '기존 업체 교체 상담' : null,
+    record.newOpeningConsultation === true ? '신규 OPEN 병원 상담' : null,
+  ].filter(Boolean).join(', ') || '일반 정기청소 상담';
+  const emailLabel = isValidEmail(record.email) ? '입력됨' : '미입력';
+  return [
+    '[원내케어 신규 견적 접수]',
+    `접수번호: ${requestId}`,
+    `병원명: ${oneLine(record.clinicName)}`,
+    `담당자: ${oneLine(record.contactName)}`,
+    `연락처: ${maskPhone(record.phone)}`,
+    `이메일: ${emailLabel}`,
+    `소재지: ${oneLine(record.address)}`,
+    `상담 유형: ${consultationTypes} (${oneLine(record.clinicType)}, ${oneLine(record.frequency)})`,
+  ].join('\n');
+}
+
 export function mailSettings({ host, port, user, pass, to }) {
   if (!['smtp.naver.com', 'smtp.gmail.com'].includes(host) || Number(port) !== 465) throw new Error('INVALID_SMTP_CONFIG');
-  const email = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
   const recipients = [...new Set(String(to).split(',').map(v => v.trim()).filter(Boolean))];
-  if (!email.test(user) || !pass || !recipients.length || recipients.some(v => !email.test(v))) throw new Error('INVALID_SMTP_CONFIG');
+  if (!EMAIL_PATTERN.test(user) || !pass || !recipients.length || recipients.some(v => !EMAIL_PATTERN.test(v))) throw new Error('INVALID_SMTP_CONFIG');
   return {
     transport: { host, port: 465, secure: true, auth: { user, pass }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 30000, logger: false, debug: false },
     from: { name: '원내케어 견적 알림', address: user }, to: recipients,
@@ -48,7 +94,7 @@ export function mailSettings({ host, port, user, pass, to }) {
 }
 
 // Inject SMTP and Firestore so failure and duplicate paths can be tested without sending mail.
-export function createEstimateNotifier({ db, timestamp, sendMail, logger = console, now = Date.now, token = randomUUID }) {
+export function createEstimateNotifier({ db, timestamp, sendMail, getTelegramConfig, fetchImpl = globalThis.fetch, logger = console, now = Date.now, token = randomUUID }) {
   return async event => {
     const requestId = event.params?.requestId;
     if (!/^[a-f0-9-]{36}$/.test(requestId || '') || !event.data?.exists) throw new Error('INVALID_ESTIMATE_EVENT');
@@ -101,9 +147,67 @@ export function createEstimateNotifier({ db, timestamp, sendMail, logger = conso
     const accepted = info.accepted?.length || 0;
     const rejected = info.rejected?.length || 0;
     const status = accepted && !rejected ? 'sent' : 'needs_review';
+
+    // Customer auto-reply email (best-effort; never blocks admin notification or estimate saving).
+    let customerMailStatus = 'skipped';
+    let customerMailErrorCode = null;
+    if (isValidEmail(record.email)) {
+      try {
+        const customerInfo = await sendMail(buildCustomerEstimateMail(requestId, record));
+        const customerAccepted = customerInfo?.accepted?.length || 0;
+        const customerRejected = customerInfo?.rejected?.length || 0;
+        customerMailStatus = customerAccepted && !customerRejected ? 'sent' : 'failed';
+        if (customerMailStatus === 'failed') customerMailErrorCode = 'CUSTOMER_MAIL_REJECTED';
+      } catch (error) {
+        customerMailStatus = 'failed';
+        customerMailErrorCode = /^[A-Z0-9_]{1,40}$/.test(error.code || '') ? error.code : 'CUSTOMER_MAIL_ERROR';
+        logger.error('estimate_customer_mail_failed', { requestId, code: customerMailErrorCode });
+      }
+    }
+
+    // Admin Telegram instant push (best-effort; safely skipped when secrets are not configured).
+    let telegramStatus = 'skipped';
+    let telegramErrorCode = null;
+    const telegramConfig = typeof getTelegramConfig === 'function' ? getTelegramConfig() : null;
+    const botToken = String(telegramConfig?.botToken || '').trim();
+    const chatId = String(telegramConfig?.chatId || '').trim();
+    if (!botToken || !chatId || typeof fetchImpl !== 'function') {
+      (logger.warn || logger.info).call(logger, 'estimate_telegram_skipped', { requestId, code: 'TELEGRAM_NOT_CONFIGURED' });
+    } else {
+      try {
+        const response = await fetchImpl(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: chatId, text: buildEstimateTelegramText(requestId, record) }),
+          signal: AbortSignal.timeout(10000),
+        });
+        if (response.ok) {
+          telegramStatus = 'sent';
+        } else {
+          telegramStatus = 'failed';
+          telegramErrorCode = `TELEGRAM_HTTP_${response.status}`;
+          logger.error('estimate_telegram_failed', { requestId, code: telegramErrorCode });
+        }
+      } catch (error) {
+        telegramStatus = 'failed';
+        telegramErrorCode = error?.name === 'TimeoutError' ? 'TELEGRAM_TIMEOUT' : 'TELEGRAM_ERROR';
+        logger.error('estimate_telegram_failed', { requestId, code: telegramErrorCode });
+      }
+    }
+
     try {
-      await finish({ status, ...(accepted ? { sentAt: timestamp(now()) } : {}), messageId: String(info.messageId || ''), acceptedCount: accepted, rejectedCount: rejected,
-        lastErrorCode: status === 'sent' ? null : 'RECIPIENT_ACCEPTANCE' });
+      await finish({
+        status,
+        ...(accepted ? { sentAt: timestamp(now()) } : {}),
+        messageId: String(info.messageId || ''),
+        acceptedCount: accepted,
+        rejectedCount: rejected,
+        lastErrorCode: status === 'sent' ? null : 'RECIPIENT_ACCEPTANCE',
+        customerMailStatus,
+        ...(customerMailErrorCode ? { customerMailErrorCode } : {}),
+        telegramStatus,
+        ...(telegramErrorCode ? { telegramErrorCode } : {}),
+      });
     } catch {
       logger.error('estimate_notification_state_write_failed', { requestId, code: 'POST_SEND_STATE_WRITE' });
       // A retry after the lease expires may send a duplicate. SMTP has no atomic commit with Firestore.
