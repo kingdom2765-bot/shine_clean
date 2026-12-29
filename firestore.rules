@@ -35,12 +35,12 @@ service cloud.firestore {
     match /estimate_requests/{requestId} {
       allow create: if requestId.matches('^[a-f0-9-]{36}$')
         && request.resource.data.keys().hasAll([
-          'requestId', 'clinicName', 'contactName', 'phone', 'address', 'clinicType',
+          'requestId', 'clinicName', 'contactName', 'phone', 'email', 'address', 'clinicType',
           'area', 'frequency', 'changeConsultation', 'message', 'privacyConsent',
           'privacyVersion', 'status', 'createdAt', 'expiresAt'
         ])
         && request.resource.data.keys().hasOnly([
-          'requestId', 'clinicName', 'contactName', 'phone', 'address', 'clinicType',
+          'requestId', 'clinicName', 'contactName', 'phone', 'email', 'address', 'clinicType',
           'area', 'frequency', 'changeConsultation', 'message', 'privacyConsent',
           'privacyVersion', 'status', 'createdAt', 'expiresAt',
           'toiletIncluded', 'newOpeningConsultation', 'analyticsContext'
@@ -50,6 +50,8 @@ service cloud.firestore {
         && requiredText(request.resource.data.contactName, 60)
         && request.resource.data.phone is string
         && request.resource.data.phone.matches('^0[0-9]{8,10}$')
+        && requiredText(request.resource.data.email, 254)
+        && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
         && requiredText(request.resource.data.address, 200)
         && request.resource.data.clinicType in [
           '피부과 / 성형외과', '내과 / 이비인후과', '안과 / 치과',

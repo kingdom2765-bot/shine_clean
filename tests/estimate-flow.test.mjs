@@ -15,7 +15,7 @@ async function harness() {
   const page = new vm.SourceTextModule(await readFile(new URL('../estimate.js', import.meta.url), 'utf8'), { context, importModuleDynamically: async () => connection });
   await page.link(() => {}); await page.evaluate();
   const $ = selector => document.querySelector(selector);
-  $('#clinic-name').value = '가상 테스트의원'; $('#contact-name').value = '가상 담당자'; $('#contact-phone').value = '010-1234-5678'; $('#clinic-address').value = '서울시 강남구 신사동'; $('#estimate-consent').checked = true;
+  $('#clinic-name').value = '가상 테스트의원'; $('#contact-name').value = '가상 담당자'; $('#contact-phone').value = '010-1234-5678'; $('#contact-email').value = 'test@clinic.co.kr'; $('#clinic-address').value = '서울시 강남구 신사동'; $('#estimate-consent').checked = true;
   return { dom, $, saved, submit: () => $('#estimate-form').dispatchEvent(new dom.window.Event('submit', { cancelable: true })) };
 }
 
@@ -42,5 +42,24 @@ test('unchecked estimate options remain false and selecting opening never select
   app.$('#estimate-confirm').click();
   for (let i = 0; i < 20 && !app.saved.length; i++) await new Promise(resolve => setImmediate(resolve));
   assert.equal(app.saved[0].toiletIncluded, false); assert.equal(app.saved[0].newOpeningConsultation, false); assert.equal(app.saved[0].changeConsultation, false);
+  app.dom.window.close();
+});
+
+test('estimate requires valid email, shows notice, reflects in review modal and saves email', async () => {
+  const app = await harness(); const { $ } = app;
+  assert.match($('#contact-email-hint').textContent, /입력하신 이메일로 접수 확인 메일이 발송됩니다\./);
+  $('#contact-email').value = 'invalid-email';
+  app.submit();
+  assert.equal($('#estimate-review').open, false);
+  assert.ok($('#contact-email-error').textContent.length > 0);
+  $('#contact-email').value = 'director@clinic.co.kr';
+  app.submit();
+  assert.equal($('#estimate-review').open, true);
+  const rows = Object.fromEntries([...$('#estimate-review-data').children].map(row => [row.querySelector('dt').textContent, row.querySelector('dd').textContent]));
+  assert.equal(rows['이메일'], 'director@clinic.co.kr');
+  $('#estimate-confirm').click();
+  for (let i = 0; i < 20 && !app.saved.length; i++) await new Promise(resolve => setImmediate(resolve));
+  assert.equal(app.saved.length, 1);
+  assert.equal(app.saved[0].email, 'director@clinic.co.kr');
   app.dom.window.close();
 });
