@@ -37,7 +37,7 @@ test('WON-DEV-13 P0-2: clinic/dermatology.html positive summary & Songpa/Seocho/
     assert.ok(heroText.includes(term), `dermatology hero missing ${term}`);
   }
   assert.ok(doc.querySelector('#dermatology-boundary-table'));
-  assert.equal(doc.querySelectorAll('.content-faq').length, 7);
+  assert.equal(doc.querySelectorAll('.content-faq').length, 8);
 
   const regionalSection = doc.querySelector('#songpa-seocho-gangdong-derma-care');
   assert.ok(regionalSection);
