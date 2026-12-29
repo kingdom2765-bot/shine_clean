@@ -77,8 +77,7 @@
 #estimate-review-data dt{color:var(--secondary)}
 #estimate-review-data dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .estimate-review-actions{display:flex;gap:12px;flex-wrap:wrap}
-.estimate-review-actions button,.estimate-review-actions a{padding:14px 20px;font-size:14px;border:1px solid var(--line);background:transparent}
-.estimate-review-actions a{background:var(--action);border-color:var(--action);color:white}
+.estimate-review-actions button{padding:14px 20px;font-size:14px;border:1px solid var(--line);background:transparent}
 .estimate-review-actions #estimate-confirm{background:var(--action);border-color:var(--action);color:white}
 .estimate-review-actions #estimate-confirm[hidden]{display:none}
 .estimate-review-actions button:disabled{opacity:.6;cursor:wait}
@@ -108,7 +107,6 @@
  .estimate-review{padding:40px 24px 24px}
  #estimate-review-data>div{grid-template-columns:minmax(0,1fr);gap:4px}
  .estimate-review-actions{flex-direction:column}
- .estimate-review-actions a{text-align:center}
 }
 
 .estimate-restroom{margin-top:20px}
