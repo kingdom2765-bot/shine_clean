@@ -63,7 +63,7 @@ test('WON-DEV-14 P0-2: home, area/gangnam, clinic/plastic-surgery (강남 병원
   const entityFacts = gangnam.querySelector('#gangnam-entity-facts');
   assert.ok(entityFacts && entityFacts.textContent.includes('010-8781-3412') && entityFacts.textContent.includes('제2022-0003호') && entityFacts.textContent.includes('병원과 사무실 총 110곳(2026-12-23 기준)'));
   assert.equal(gangnam.querySelectorAll('#gangnam-differentiators tbody tr').length, 5);
-  assert.equal(gangnam.querySelectorAll('.content-faq').length, 16);
+  assert.equal(gangnam.querySelectorAll('.content-faq').length, 18);
 
   const plastic = new JSDOM(await read('clinic/plastic-surgery.html')).window.document;
   const apg = plastic.querySelector('#apgujeong-plastic-surgery');

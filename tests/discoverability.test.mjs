@@ -27,7 +27,7 @@ test('Q&A sections carry FAQPage data that matches the visible questions and ans
     'service/hospital-regular-cleaning.html': 4,
     'clinic/dentistry.html': 7,
     'clinic/internal-medicine.html': 7,
-    'area/gangnam.html': 16,
+    'area/gangnam.html': 18,
     'area/seocho.html': 15,
     'area/songpa.html': 12,
     'area/gangdong.html': 8,
