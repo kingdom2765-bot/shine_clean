@@ -3,7 +3,7 @@ const estimateSubmit = document.querySelector('.estimate-submit');
 const estimateSummary = document.querySelector('#estimate-errors');
 const reviewDialog = document.querySelector('#estimate-review');
 const reviewData = document.querySelector('#estimate-review-data');
-const errorFields = ['clinic-name', 'contact-name', 'contact-phone', 'clinic-address'];
+const errorFields = ['clinic-name', 'contact-name', 'contact-phone', 'contact-email', 'clinic-address'];
 const confirmEstimate = document.querySelector('#estimate-confirm');
 const saveStatus = document.querySelector('#estimate-save-status');
 const reviewTitle = document.querySelector('#review-title');
@@ -31,7 +31,7 @@ estimateForm.addEventListener('submit', (event) => {
     document.querySelector(`#${errorId}`).textContent = message;
     errors.push(input);
   };
-  const requiredMessages = ['병원명을 입력해 주세요.', '담당자 성함과 직책을 입력해 주세요.', '연락처를 입력해 주세요.', '병원 소재지를 입력해 주세요.'];
+  const requiredMessages = ['병원명을 입력해 주세요.', '담당자 성함과 직책을 입력해 주세요.', '연락처를 입력해 주세요.', '이메일을 입력해 주세요.', '병원 소재지를 입력해 주세요.'];
   errorFields.forEach((id, index) => {
     const field = document.getElementById(id);
     if (!field.value.trim()) markError(field, requiredMessages[index], `${id}-error`);
@@ -39,6 +39,10 @@ estimateForm.addEventListener('submit', (event) => {
   const phone = document.querySelector('#contact-phone');
   if (phone.value.trim() && !/^0\d{8,10}$/.test(phone.value.replace(/[\s()-]/g, ''))) {
     markError(phone, '전화번호를 확인해 주세요. 예: 010-1234-5678, 02-123-4567', 'contact-phone-error');
+  }
+  const email = document.querySelector('#contact-email');
+  if (email.value.trim() && (email.value.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()))) {
+    markError(email, '이메일 주소를 확인해 주세요. 예: name@clinic.co.kr', 'contact-email-error');
   }
   const changeConsultation = document.querySelector('#change-consultation').checked;
   const newOpeningConsultation = document.querySelector('#new-opening-consultation').checked;
@@ -56,7 +60,7 @@ estimateForm.addEventListener('submit', (event) => {
   pendingRequestId = crypto.randomUUID();
   pendingEstimate = {
     clinicName: read('clinicName'), contactName: read('contactName'),
-    phone: read('phone').replace(/[\s()-]/g, ''), address: read('address'),
+    phone: read('phone').replace(/[\s()-]/g, ''), email: read('email'), address: read('address'),
     clinicType: read('clinicType'), area: read('area'), frequency: read('frequency'),
     changeConsultation, newOpeningConsultation, toiletIncluded, message: read('message'),
   };
@@ -68,7 +72,7 @@ estimateForm.addEventListener('submit', (event) => {
   confirmEstimate.textContent = '무료견적 요청 접수하기';
   editEstimate.textContent = '입력 내용 수정';
   const rows = [
-    ['병원명', read('clinicName')], ['담당자', read('contactName')], ['연락처', read('phone')], ['병원 소재지', read('address')],
+    ['병원명', read('clinicName')], ['담당자', read('contactName')], ['연락처', read('phone')], ['이메일', read('email')], ['병원 소재지', read('address')],
     ['진료 유형', read('clinicType')], ['전용면적', read('area') || '상담 시 확인'], ['관리 주기', read('frequency')],
     ['화장실 청소', toiletIncluded ? '포함' : '미포함'],
     ['업체 교체 상담', changeConsultation ? '희망' : '미선택'], ['신규 OPEN 병원 상담', newOpeningConsultation ? '희망' : '미선택'], ['요청사항', read('message') || '없음'],
