@@ -126,5 +126,46 @@ gcloud functions deploy notifyEstimateCreated --gen2 `
   '--set-secrets=ESTIMATE_SMTP_USER=ESTIMATE_SMTP_USER:3,ESTIMATE_SMTP_PASS=ESTIMATE_SMTP_PASS:1' `
   '--set-env-vars=ESTIMATE_SMTP_HOST=smtp.gmail.com,ESTIMATE_SMTP_PORT=465,ESTIMATE_MAIL_TO=kingdom2765@gmail.com' `
   --retry --timeout=120s --memory=256Mi --max-instances=2 --concurrency=1 `
+  '--no-allow-unauthenticated
+```
+
+## 고객 자동 접수 확인 메일 및 관리자 텔레그램 즉시 푸시 (WON-DEV-20)
+
+- **고객 자동 접수 확인 메일**: 견적 문서에 유효한 `email`이 있는 경우 기존 `nodemailer` + Gmail SMTP(465/TLS) 설정을 재사용하여 `[원내케어] 무료 견적 요청이 접수되었습니다 ({clinicName})` 제목의 접수 확인 메일을 발송합니다. 고객 메일 실패가 관리자 알림 또는 견적 저장을 막지 않도록 분리 처리하며, `estimate_notifications/{requestId}`에는 `customerMailStatus`(`sent` / `failed` / `skipped`)와 정제된 오류 코드만 기록합니다.
+- **관리자 텔레그램 즉시 푸시**: `ESTIMATE_TELEGRAM_BOT_TOKEN`, `ESTIMATE_TELEGRAM_CHAT_ID`가 설정된 경우 `https://api.telegram.org/bot{TOKEN}/sendMessage`로 접수 요약(접수번호, 병원명, 담당자, 마스킹 연락처, 이메일 입력 여부, 소재지, 상담 유형)을 10초 타임아웃으로 전송합니다. 시크릿이 미설정이면 경고 코드(`TELEGRAM_NOT_CONFIGURED`)만 남기고 `telegramStatus: 'skipped'`로 처리하여 기존 메일 발송이 정상 완료되도록 합니다.
+
+### Secret Manager 등록 및 단일 함수 재배포 절차
+
+실제 토큰·`chat_id`·비밀번호는 코드·문서·커밋·로그에 절대 포함하지 않고 로컬 터미널에서 Secret Manager에만 등록합니다.
+
+```powershell
+# 1. Secret Manager 등록
+firebase functions:secrets:set ESTIMATE_TELEGRAM_BOT_TOKEN --project trading-dashboard-480711
+firebase functions:secrets:set ESTIMATE_TELEGRAM_CHAT_ID --project trading-dashboard-480711
+
+# 2. 전용 서비스 계정에 Secret 접근 권한 부여
+gcloud secrets add-iam-policy-binding ESTIMATE_TELEGRAM_BOT_TOKEN `
+  --project=trading-dashboard-480711 `
+  --member="serviceAccount:wonnae-estimate-notify@trading-dashboard-480711.iam.gserviceaccount.com" `
+  --role="roles/secretmanager.secretAccessor"
+
+gcloud secrets add-iam-policy-binding ESTIMATE_TELEGRAM_CHAT_ID `
+  --project=trading-dashboard-480711 `
+  --member="serviceAccount:wonnae-estimate-notify@trading-dashboard-480711.iam.gserviceaccount.com" `
+  --role="roles/secretmanager.secretAccessor"
+
+# 3. notifyEstimateCreated 단일 함수 재배포 (Secret 버전 번호는 실제 등록 버전으로 교체)
+gcloud functions deploy notifyEstimateCreated --gen2 `
+  --project=trading-dashboard-480711 --region=asia-northeast3 `
+  --runtime=nodejs22 --source=functions --entry-point=notifyEstimateCreated `
+  --service-account=wonnae-estimate-notify@trading-dashboard-480711.iam.gserviceaccount.com `
+  --build-service-account=projects/trading-dashboard-480711/serviceAccounts/shine-analytics-build@trading-dashboard-480711.iam.gserviceaccount.com `
+  --trigger-service-account=wonnae-estimate-notify@trading-dashboard-480711.iam.gserviceaccount.com `
+  --trigger-location=asia-northeast3 `
+  '--trigger-event-filters=type=google.cloud.firestore.document.v1.created,database=(default)' `
+  '--trigger-event-filters-path-pattern=document=estimate_requests/{requestId}' `
+  '--set-secrets=ESTIMATE_SMTP_USER=ESTIMATE_SMTP_USER:3,ESTIMATE_SMTP_PASS=ESTIMATE_SMTP_PASS:1,ESTIMATE_TELEGRAM_BOT_TOKEN=ESTIMATE_TELEGRAM_BOT_TOKEN:1,ESTIMATE_TELEGRAM_CHAT_ID=ESTIMATE_TELEGRAM_CHAT_ID:1' `
+  '--set-env-vars=ESTIMATE_SMTP_HOST=smtp.gmail.com,ESTIMATE_SMTP_PORT=465,ESTIMATE_MAIL_TO=kingdom2765@gmail.com' `
+  --retry --timeout=120s --memory=256Mi --max-instances=2 --concurrency=1 `
   --no-allow-unauthenticated
 ```

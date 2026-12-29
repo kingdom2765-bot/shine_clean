@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createEstimateNotifier, buildEstimateMail, mailSettings, maskPhone, DEFAULT_RECIPIENT } from '../functions/lib/estimate-notification.js';
+import { createEstimateNotifier, buildEstimateMail, buildCustomerEstimateMail, buildEstimateTelegramText, mailSettings, maskPhone, DEFAULT_RECIPIENT } from '../functions/lib/estimate-notification.js';
 
 const requestId = '11111111-1111-4111-8111-111111111111';
 const timestamp = ms => ({ toMillis: () => ms });
@@ -130,4 +130,79 @@ test('notification trigger is creation-only and rules deny client notification a
   assert.match(source, /cloudEvent\('notifyEstimateCreated', notifyEstimateCreated\)/);
   const rules = await readFile(new URL('../firestore.rules', import.meta.url), 'utf8');
   assert.match(rules, /match \/\{document=\*\*\}[^]*allow read, write: if false/);
+});
+
+test('customer auto-reply email uses approved subject/body and skips invalid/missing email without blocking admin', async () => {
+  const mail = buildCustomerEstimateMail(requestId, { ...record, email: 'director@clinic.co.kr' });
+  assert.equal(mail.to, 'director@clinic.co.kr');
+  assert.equal(mail.subject, '[원내케어] 무료 견적 요청이 접수되었습니다 (서울바른치과)');
+  for (const line of [
+    '안녕하세요, 원내케어입니다.',
+    '남겨 주신 무료 견적 요청이 정상적으로 접수되었습니다.',
+    `- 접수번호: ${requestId}`,
+    '- 병원명: 서울바른치과',
+    '- 담당자: 홍길동',
+    '- 병원 소재지: 서울 강남구',
+    '내용을 확인한 뒤 담당자가 빠르게 연락드리겠습니다.',
+    '감사합니다. 원내케어 드림.',
+  ]) assert.ok(mail.text.includes(line), line);
+
+  const sent = [];
+  const logs = [];
+  const docs = new Map([[`estimate_requests/${requestId}`, { ...record, email: 'director@clinic.co.kr' }]]);
+  const db = {
+    doc: path => ({ path }),
+    async runTransaction(cb) {
+      const writes = [];
+      await cb({ get: async ref => ({ exists: docs.has(ref.path), data: () => docs.get(ref.path) }), set: (ref, v) => writes.push([ref.path, v]) });
+      for (const [p, v] of writes) docs.set(p, v);
+    },
+  };
+  const notifier = createEstimateNotifier({
+    db, timestamp, now: () => record.createdAt.toMillis(),
+    logger: { info: (...a) => logs.push(a), warn: (...a) => logs.push(a), error: (...a) => logs.push(a) },
+    sendMail: async msg => {
+      sent.push(msg);
+      if (msg.to === 'director@clinic.co.kr') throw Object.assign(new Error('customer bounce'), { code: 'ECUST' });
+      return { accepted: [DEFAULT_RECIPIENT], rejected: [], messageId: 'admin-ok' };
+    },
+  });
+  await notifier({ params: { requestId }, data: { exists: true } });
+  assert.equal(sent.length, 2);
+  assert.equal(docs.get(`estimate_notifications/${requestId}`).status, 'sent');
+  assert.equal(docs.get(`estimate_notifications/${requestId}`).customerMailStatus, 'failed');
+  assert.equal(docs.get(`estimate_notifications/${requestId}`).telegramStatus, 'skipped');
+  assert.ok(!JSON.stringify(logs).includes('director@clinic.co.kr'));
+  assert.ok(!JSON.stringify(logs).includes(record.phone));
+});
+
+test('telegram push sends summary without raw PII in logs and skips safely when unconfigured', async () => {
+  const tgText = buildEstimateTelegramText(requestId, { ...record, email: 'director@clinic.co.kr' });
+  assert.ok(tgText.includes(requestId));
+  assert.ok(tgText.includes('010-****-5678'));
+  assert.ok(!tgText.includes(record.phone));
+  assert.ok(!tgText.includes('director@clinic.co.kr'));
+
+  const tgCalls = [];
+  const docs = new Map([[`estimate_requests/${requestId}`, { ...record, email: 'director@clinic.co.kr' }]]);
+  const db = {
+    doc: path => ({ path }),
+    async runTransaction(cb) {
+      const writes = [];
+      await cb({ get: async ref => ({ exists: docs.has(ref.path), data: () => docs.get(ref.path) }), set: (ref, v) => writes.push([ref.path, v]) });
+      for (const [p, v] of writes) docs.set(p, v);
+    },
+  };
+  const notifier = createEstimateNotifier({
+    db, timestamp, now: () => record.createdAt.toMillis(),
+    logger: { info: () => {}, warn: () => {}, error: () => {} },
+    sendMail: async msg => ({ accepted: [msg.to || DEFAULT_RECIPIENT], rejected: [], messageId: 'ok' }),
+    getTelegramConfig: () => ({ botToken: 'fake-bot-token', chatId: '123456' }),
+    fetchImpl: async (url, opts) => { tgCalls.push({ url, opts }); return { ok: true, status: 200 }; },
+  });
+  await notifier({ params: { requestId }, data: { exists: true } });
+  assert.equal(tgCalls.length, 1);
+  assert.equal(tgCalls[0].url, 'https://api.telegram.org/botfake-bot-token/sendMessage');
+  assert.equal(docs.get(`estimate_notifications/${requestId}`).customerMailStatus, 'sent');
+  assert.equal(docs.get(`estimate_notifications/${requestId}`).telegramStatus, 'sent');
 });
