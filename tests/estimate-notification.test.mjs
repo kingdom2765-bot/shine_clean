@@ -145,6 +145,7 @@ test('customer auto-reply email uses approved subject/body and skips invalid/mis
     '- 병원 소재지: 서울 강남구',
     '내용을 확인한 뒤 담당자가 빠르게 연락드리겠습니다.',
     '감사합니다. 원내케어 드림.',
+    '※ 본 메일은 발신 전용입니다. 회신이 어려우니 추가 문의는 전화(010-8781-3412) 또는 홈페이지로 부탁드립니다.',
   ]) assert.ok(mail.text.includes(line), line);
 
   const sent = [];
@@ -171,6 +172,7 @@ test('customer auto-reply email uses approved subject/body and skips invalid/mis
   assert.equal(sent.length, 2);
   assert.equal(docs.get(`estimate_notifications/${requestId}`).status, 'sent');
   assert.equal(docs.get(`estimate_notifications/${requestId}`).customerMailStatus, 'failed');
+  assert.equal(docs.get(`estimate_notifications/${requestId}`).customerMailProvider, 'smtp');
   assert.equal(docs.get(`estimate_notifications/${requestId}`).telegramStatus, 'skipped');
   assert.ok(!JSON.stringify(logs).includes('director@clinic.co.kr'));
   assert.ok(!JSON.stringify(logs).includes(record.phone));
@@ -204,5 +206,61 @@ test('telegram push sends summary without raw PII in logs and skips safely when 
   assert.equal(tgCalls.length, 1);
   assert.equal(tgCalls[0].url, 'https://api.telegram.org/botfake-bot-token/sendMessage');
   assert.equal(docs.get(`estimate_notifications/${requestId}`).customerMailStatus, 'sent');
+  assert.equal(docs.get(`estimate_notifications/${requestId}`).customerMailProvider, 'smtp');
   assert.equal(docs.get(`estimate_notifications/${requestId}`).telegramStatus, 'sent');
+});
+
+test('resend sends customer auto-reply when configured and failure never blocks admin or leaks secrets', async () => {
+  const calls = [];
+  const logs = [];
+  const docs = new Map([[`estimate_requests/${requestId}`, { ...record, email: 'director@clinic.co.kr' }]]);
+  const db = {
+    doc: path => ({ path }),
+    async runTransaction(cb) {
+      const writes = [];
+      await cb({ get: async ref => ({ exists: docs.has(ref.path), data: () => docs.get(ref.path) }), set: (ref, v) => writes.push([ref.path, v]) });
+      for (const [p, v] of writes) docs.set(p, v);
+    },
+  };
+  const notifier = createEstimateNotifier({
+    db, timestamp, now: () => record.createdAt.toMillis(),
+    logger: { info: (...a) => logs.push(a), warn: (...a) => logs.push(a), error: (...a) => logs.push(a) },
+    sendMail: async msg => ({ accepted: [msg.to || DEFAULT_RECIPIENT], rejected: [], messageId: 'admin-ok' }),
+    getResendConfig: () => ({ apiKey: 're_fake_secret_key', from: '원내케어 <noreply@wonnaecare.co.kr>' }),
+    fetchImpl: async (url, opts) => { calls.push({ url, opts }); return { ok: true, status: 200 }; },
+  });
+  await notifier({ params: { requestId }, data: { exists: true } });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://api.resend.com/emails');
+  assert.equal(calls[0].opts.headers.Authorization, 'Bearer re_fake_secret_key');
+  const body = JSON.parse(calls[0].opts.body);
+  assert.equal(body.from, '원내케어 <noreply@wonnaecare.co.kr>');
+  assert.deepEqual(body.to, ['director@clinic.co.kr']);
+  assert.match(body.text, /※ 본 메일은 발신 전용입니다\./);
+  assert.equal(docs.get(`estimate_notifications/${requestId}`).customerMailProvider, 'resend');
+  assert.equal(docs.get(`estimate_notifications/${requestId}`).customerMailStatus, 'sent');
+
+  // Resend failure must not block admin notification or leak API key/email in logs.
+  const failDocs = new Map([[`estimate_requests/${requestId}`, { ...record, email: 'director@clinic.co.kr' }]]);
+  const failDb = {
+    doc: path => ({ path }),
+    async runTransaction(cb) {
+      const writes = [];
+      await cb({ get: async ref => ({ exists: failDocs.has(ref.path), data: () => failDocs.get(ref.path) }), set: (ref, v) => writes.push([ref.path, v]) });
+      for (const [p, v] of writes) failDocs.set(p, v);
+    },
+  };
+  const failNotifier = createEstimateNotifier({
+    db: failDb, timestamp, now: () => record.createdAt.toMillis(),
+    logger: { info: (...a) => logs.push(a), warn: (...a) => logs.push(a), error: (...a) => logs.push(a) },
+    sendMail: async msg => ({ accepted: [msg.to || DEFAULT_RECIPIENT], rejected: [], messageId: 'admin-ok' }),
+    getResendConfig: () => ({ apiKey: 're_fake_secret_key', from: '원내케어 <noreply@wonnaecare.co.kr>' }),
+    fetchImpl: async () => ({ ok: false, status: 502 }),
+  });
+  await failNotifier({ params: { requestId }, data: { exists: true } });
+  assert.equal(failDocs.get(`estimate_notifications/${requestId}`).status, 'sent');
+  assert.equal(failDocs.get(`estimate_notifications/${requestId}`).customerMailProvider, 'resend');
+  assert.equal(failDocs.get(`estimate_notifications/${requestId}`).customerMailStatus, 'failed');
+  assert.ok(!JSON.stringify(logs).includes('re_fake_secret_key'));
+  assert.ok(!JSON.stringify(logs).includes('director@clinic.co.kr'));
 });

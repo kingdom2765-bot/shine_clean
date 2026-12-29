@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 export const DEFAULT_RECIPIENT = 'kingdom2765@gmail.com';
+export const DEFAULT_RESEND_FROM = '원내케어 <noreply@wonnaecare.co.kr>';
 const DAY = 86400000;
 const MAX_ATTEMPTS = 5;
 // Longer than the function's 120-second execution limit.
@@ -61,6 +62,7 @@ export function buildCustomerEstimateMail(requestId, record) {
       '',
       '내용을 확인한 뒤 담당자가 빠르게 연락드리겠습니다.',
       '감사합니다. 원내케어 드림.',
+      '※ 본 메일은 발신 전용입니다. 회신이 어려우니 추가 문의는 전화(010-8781-3412) 또는 홈페이지로 부탁드립니다.',
     ].join('\n'),
   };
 }
@@ -94,7 +96,7 @@ export function mailSettings({ host, port, user, pass, to }) {
 }
 
 // Inject SMTP and Firestore so failure and duplicate paths can be tested without sending mail.
-export function createEstimateNotifier({ db, timestamp, sendMail, getTelegramConfig, fetchImpl = globalThis.fetch, logger = console, now = Date.now, token = randomUUID }) {
+export function createEstimateNotifier({ db, timestamp, sendMail, getTelegramConfig, getResendConfig, fetchImpl = globalThis.fetch, logger = console, now = Date.now, token = randomUUID }) {
   return async event => {
     const requestId = event.params?.requestId;
     if (!/^[a-f0-9-]{36}$/.test(requestId || '') || !event.data?.exists) throw new Error('INVALID_ESTIMATE_EVENT');
@@ -148,20 +150,57 @@ export function createEstimateNotifier({ db, timestamp, sendMail, getTelegramCon
     const rejected = info.rejected?.length || 0;
     const status = accepted && !rejected ? 'sent' : 'needs_review';
 
-    // Customer auto-reply email (best-effort; never blocks admin notification or estimate saving).
+    // Customer auto-reply email (Resend when RESEND_API_KEY is configured, otherwise Gmail SMTP fallback).
     let customerMailStatus = 'skipped';
+    let customerMailProvider = 'none';
     let customerMailErrorCode = null;
     if (isValidEmail(record.email)) {
-      try {
-        const customerInfo = await sendMail(buildCustomerEstimateMail(requestId, record));
-        const customerAccepted = customerInfo?.accepted?.length || 0;
-        const customerRejected = customerInfo?.rejected?.length || 0;
-        customerMailStatus = customerAccepted && !customerRejected ? 'sent' : 'failed';
-        if (customerMailStatus === 'failed') customerMailErrorCode = 'CUSTOMER_MAIL_REJECTED';
-      } catch (error) {
-        customerMailStatus = 'failed';
-        customerMailErrorCode = /^[A-Z0-9_]{1,40}$/.test(error.code || '') ? error.code : 'CUSTOMER_MAIL_ERROR';
-        logger.error('estimate_customer_mail_failed', { requestId, code: customerMailErrorCode });
+      const customerMail = buildCustomerEstimateMail(requestId, record);
+      const resendConfig = typeof getResendConfig === 'function' ? getResendConfig() : null;
+      const resendKey = String(resendConfig?.apiKey || '').trim();
+      const resendFrom = String(resendConfig?.from || DEFAULT_RESEND_FROM).trim() || DEFAULT_RESEND_FROM;
+      if (resendKey && typeof fetchImpl === 'function') {
+        customerMailProvider = 'resend';
+        try {
+          const response = await fetchImpl('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${resendKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              from: resendFrom,
+              to: [customerMail.to],
+              subject: customerMail.subject,
+              text: customerMail.text,
+            }),
+            signal: AbortSignal.timeout(10000),
+          });
+          if (response.ok) {
+            customerMailStatus = 'sent';
+          } else {
+            customerMailStatus = 'failed';
+            customerMailErrorCode = `RESEND_HTTP_${response.status}`;
+            logger.error('estimate_customer_mail_failed', { requestId, provider: 'resend', code: customerMailErrorCode });
+          }
+        } catch (error) {
+          customerMailStatus = 'failed';
+          customerMailErrorCode = error?.name === 'TimeoutError' ? 'RESEND_TIMEOUT' : 'RESEND_ERROR';
+          logger.error('estimate_customer_mail_failed', { requestId, provider: 'resend', code: customerMailErrorCode });
+        }
+      } else {
+        customerMailProvider = 'smtp';
+        try {
+          const customerInfo = await sendMail(customerMail);
+          const customerAccepted = customerInfo?.accepted?.length || 0;
+          const customerRejected = customerInfo?.rejected?.length || 0;
+          customerMailStatus = customerAccepted && !customerRejected ? 'sent' : 'failed';
+          if (customerMailStatus === 'failed') customerMailErrorCode = 'CUSTOMER_MAIL_REJECTED';
+        } catch (error) {
+          customerMailStatus = 'failed';
+          customerMailErrorCode = /^[A-Z0-9_]{1,40}$/.test(error.code || '') ? error.code : 'CUSTOMER_MAIL_ERROR';
+          logger.error('estimate_customer_mail_failed', { requestId, provider: 'smtp', code: customerMailErrorCode });
+        }
       }
     }
 
@@ -204,6 +243,7 @@ export function createEstimateNotifier({ db, timestamp, sendMail, getTelegramCon
         rejectedCount: rejected,
         lastErrorCode: status === 'sent' ? null : 'RECIPIENT_ACCEPTANCE',
         customerMailStatus,
+        customerMailProvider,
         ...(customerMailErrorCode ? { customerMailErrorCode } : {}),
         telegramStatus,
         ...(telegramErrorCode ? { telegramErrorCode } : {}),

@@ -23,6 +23,7 @@ const smtpUser = defineSecret('ESTIMATE_SMTP_USER');
 const smtpPass = defineSecret('ESTIMATE_SMTP_PASS');
 const telegramBotToken = defineSecret('ESTIMATE_TELEGRAM_BOT_TOKEN');
 const telegramChatId = defineSecret('ESTIMATE_TELEGRAM_CHAT_ID');
+const resendApiKey = defineSecret('RESEND_API_KEY');
 const smtpHost = defineString('ESTIMATE_SMTP_HOST', { default: 'smtp.gmail.com' });
 const smtpPort = defineString('ESTIMATE_SMTP_PORT', { default: '465' });
 const mailTo = defineString('ESTIMATE_MAIL_TO', { default: DEFAULT_RECIPIENT });
@@ -47,9 +48,13 @@ const notifyEstimate = createEstimateNotifier({
     botToken: readOptionalSecret(telegramBotToken, 'ESTIMATE_TELEGRAM_BOT_TOKEN'),
     chatId: readOptionalSecret(telegramChatId, 'ESTIMATE_TELEGRAM_CHAT_ID'),
   }),
+  getResendConfig: () => ({
+    apiKey: readOptionalSecret(resendApiKey, 'RESEND_API_KEY'),
+    from: String(process.env.ESTIMATE_RESEND_FROM || '원내케어 <noreply@wonnaecare.co.kr>').trim(),
+  }),
 });
 export const notifyEstimateCreated = onDocumentCreated({
-  document: 'estimate_requests/{requestId}', region, secrets: [smtpUser, smtpPass, telegramBotToken, telegramChatId],
+  document: 'estimate_requests/{requestId}', region, secrets: [smtpUser, smtpPass, telegramBotToken, telegramChatId, resendApiKey],
   retry: true, timeoutSeconds: 120, memory: '256MiB', maxInstances: 2, concurrency: 1,
 }, notifyEstimate);
 cloudEvent('notifyEstimateCreated', notifyEstimateCreated);
