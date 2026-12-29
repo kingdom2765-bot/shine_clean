@@ -126,7 +126,7 @@ gcloud functions deploy notifyEstimateCreated --gen2 `
   '--set-secrets=ESTIMATE_SMTP_USER=ESTIMATE_SMTP_USER:3,ESTIMATE_SMTP_PASS=ESTIMATE_SMTP_PASS:1' `
   '--set-env-vars=ESTIMATE_SMTP_HOST=smtp.gmail.com,ESTIMATE_SMTP_PORT=465,ESTIMATE_MAIL_TO=kingdom2765@gmail.com' `
   --retry --timeout=120s --memory=256Mi --max-instances=2 --concurrency=1 `
-  '--no-allow-unauthenticated
+  --no-allow-unauthenticated
 ```
 
 ## 고객 자동 접수 확인 메일 및 관리자 텔레그램 즉시 푸시 (WON-DEV-20)
@@ -165,6 +165,40 @@ gcloud functions deploy notifyEstimateCreated --gen2 `
   '--trigger-event-filters=type=google.cloud.firestore.document.v1.created,database=(default)' `
   '--trigger-event-filters-path-pattern=document=estimate_requests/{requestId}' `
   '--set-secrets=ESTIMATE_SMTP_USER=ESTIMATE_SMTP_USER:3,ESTIMATE_SMTP_PASS=ESTIMATE_SMTP_PASS:1,ESTIMATE_TELEGRAM_BOT_TOKEN=ESTIMATE_TELEGRAM_BOT_TOKEN:1,ESTIMATE_TELEGRAM_CHAT_ID=ESTIMATE_TELEGRAM_CHAT_ID:1' `
+  '--set-env-vars=ESTIMATE_SMTP_HOST=smtp.gmail.com,ESTIMATE_SMTP_PORT=465,ESTIMATE_MAIL_TO=kingdom2765@gmail.com' `
+  --retry --timeout=120s --memory=256Mi --max-instances=2 --concurrency=1 `
+  --no-allow-unauthenticated
+```
+
+## 고객 자동 회신 메일 Resend 전환 (WON-DEV-21)
+
+- **발신 전용 전환**: `RESEND_API_KEY`가 설정된 경우 `POST https://api.resend.com/emails` (10초 타임아웃)로 고객 자동 접수 확인 메일을 발송합니다. 발신자는 `원내케어 <noreply@wonnaecare.co.kr>`이며(`ESTIMATE_RESEND_FROM` 환경변수로 덮어쓰기 가능), 본문 하단에 발신 전용 안내 문구(`※ 본 메일은 발신 전용입니다. 회신이 어려우니 추가 문의는 전화(010-8781-3412) 또는 홈페이지로 부탁드립니다.`)를 포함합니다.
+- **안전한 Fallback**: `RESEND_API_KEY`가 미설정이면 기존 Gmail SMTP(`nodemailer`) 발송으로 자동 fallback하며, 상태 문서에는 `customerMailProvider` (`resend` / `smtp` / `none`)와 `customerMailStatus`만 기록합니다(API 키·고객 이메일 원문·응답 원문 로그 금지).
+- **관리자 알림 유지**: 관리자 Gmail 알림(`ESTIMATE_MAIL_TO`)과 텔레그램 즉시 푸시는 기존과 동일하게 동작합니다.
+
+### Resend Secret 등록 및 단일 함수 재배포 절차
+
+```powershell
+# 1. Secret Manager 등록
+firebase functions:secrets:set RESEND_API_KEY --project trading-dashboard-480711
+
+# 2. 전용 서비스 계정에 Secret 접근 권한 부여
+gcloud secrets add-iam-policy-binding RESEND_API_KEY `
+  --project=trading-dashboard-480711 `
+  --member="serviceAccount:wonnae-estimate-notify@trading-dashboard-480711.iam.gserviceaccount.com" `
+  --role="roles/secretmanager.secretAccessor"
+
+# 3. notifyEstimateCreated 단일 함수 재배포 (Secret 버전 번호는 실제 등록 버전으로 교체)
+gcloud functions deploy notifyEstimateCreated --gen2 `
+  --project=trading-dashboard-480711 --region=asia-northeast3 `
+  --runtime=nodejs22 --source=functions --entry-point=notifyEstimateCreated `
+  --service-account=wonnae-estimate-notify@trading-dashboard-480711.iam.gserviceaccount.com `
+  --build-service-account=projects/trading-dashboard-480711/serviceAccounts/shine-analytics-build@trading-dashboard-480711.iam.gserviceaccount.com `
+  --trigger-service-account=wonnae-estimate-notify@trading-dashboard-480711.iam.gserviceaccount.com `
+  --trigger-location=asia-northeast3 `
+  '--trigger-event-filters=type=google.cloud.firestore.document.v1.created,database=(default)' `
+  '--trigger-event-filters-path-pattern=document=estimate_requests/{requestId}' `
+  '--set-secrets=ESTIMATE_SMTP_USER=ESTIMATE_SMTP_USER:3,ESTIMATE_SMTP_PASS=ESTIMATE_SMTP_PASS:1,ESTIMATE_TELEGRAM_BOT_TOKEN=ESTIMATE_TELEGRAM_BOT_TOKEN:1,ESTIMATE_TELEGRAM_CHAT_ID=ESTIMATE_TELEGRAM_CHAT_ID:1,RESEND_API_KEY=RESEND_API_KEY:1' `
   '--set-env-vars=ESTIMATE_SMTP_HOST=smtp.gmail.com,ESTIMATE_SMTP_PORT=465,ESTIMATE_MAIL_TO=kingdom2765@gmail.com' `
   --retry --timeout=120s --memory=256Mi --max-instances=2 --concurrency=1 `
   --no-allow-unauthenticated

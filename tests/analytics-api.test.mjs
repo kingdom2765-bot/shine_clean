@@ -73,7 +73,7 @@ test('new notification trigger connects secrets, creation event, SMTP and separa
   assert.equal(config.region, 'asia-northeast3');
   assert.equal(config.retry, true);
   assert.equal(config.timeoutSeconds, 120);
-  assert.equal(config.secrets.length, 4);
+  assert.equal(config.secrets.length, 5);
   await app.exports.notifyEstimateCreated({ params: { requestId }, data: { exists: true } });
   assert.equal(app.mail.length, 1);
   assert.equal(app.mail[0].options.secure, true);
