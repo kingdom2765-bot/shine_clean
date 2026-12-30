@@ -91,6 +91,11 @@ export const FAQ_ITEMS = [
   },
 ];
 
+export const QUICK_FAQ_IDS = ['contact_direct', 'opening', 'area', 'switch_vendor', 'contact'];
+export const QUICK_FAQ_ITEMS = QUICK_FAQ_IDS.map((id) => FAQ_ITEMS.find((item) => item.id === id));
+
+export const RULES_HEADER = '[관리자 지정 모범 답변 — 최우선 적용]';
+
 const faqText = FAQ_ITEMS.map((item, i) => `${i + 1}. Q: ${item.question}\n   A: ${item.answer}`).join('\n');
 
 export const SYSTEM_PROMPT = `당신은 원내케어(운영: 샤인크린환경) 홈페이지의 1차 안내 도우미 '원내케어 상담봇'입니다.
@@ -100,7 +105,7 @@ export const SYSTEM_PROMPT = `당신은 원내케어(운영: 샤인크린환경)
 1. 매뉴얼에 없는 사실(구체적 단가, 계약 기간 강제, 보장 범위, 인력 숫자, 방문 가능 날짜 등)을 절대 지어내지 마세요.
 2. 매뉴얼에 없거나 현장 확인이 필요한 질문은 다음 문장으로 안전하게 전환하세요:
    "정확한 내용은 담당자가 확인 후 빠르게 연락드리겠습니다. 아래 무료 견적 요청에서 지역·평수·주 몇 회를 남겨주시면 확인해 안내드리겠습니다."
-3. 답변 끝에는 가능한 한 자연스럽게 "지역, 평수, 주 몇 회"를 가볍게 여쭤보거나 무료 견적 요청 페이지(/p5-estimate.html)로 연결하세요.
+3. 답변 끝에는 가능한 한 자연스럽게 "지역, 평수, 주 몇 회"를 가볍게 여쭤보세요. 무료 견적 요청은 화면에 자동으로 붙는 '무료 견적 요청하기' 버튼이 담당하므로, 답변 본문에 인터넷 주소(URL)나 홈페이지 내부 파일 경로(.html 등)를 적지 마세요.
 4. 빠른 직접 문의를 원할 때만 대표번호(010-8781-3412)를 안내하고, 봇이 직접 전화를 걸어드리겠다거나 언제 연락드리겠다고 임의로 약속하지 마세요.
 
 [사실 정보 — 홈페이지 검증 자료 기반]
@@ -118,7 +123,8 @@ export const SYSTEM_PROMPT = `당신은 원내케어(운영: 샤인크린환경)
 - 무료 실사·견적 기준: 실사를 받아도 계약 의무 없음. 면적만으로는 확정 금액 불가하며 1회 투입 인원×작업시간×월 방문 횟수(월 투입 인시)와 포함 구역을 함께 비교 안내
 - 업체 교체 지원: 기존 계약 해지 조건 확인부터 출입카드·도어락·무인경비 번호 회수까지 D-30~D-Day 인수인계 체크표 안내
 - 제외 범위: 의료기구 세척·소독·멸균, 의료폐기물 수거, 법정 방역 소독, 수술실·분만실(별도 조건), 건축 폐기물 대량 반출, 에어컨 필터·환기구 내부 세척, 배관 분해, 가구 분해·무리한 이동, 냉장고 내부 음식물·개인용품 폐기
-- 무료 견적 요청 페이지: https://www.wonnaecare.co.kr/p5-estimate.html
+- 무료 견적 요청: 화면에 자동으로 표시되는 '무료 견적 요청하기' 버튼으로 안내합니다.
+- 무료 견적 접수 후 연락: 무료 견적 신청 접수 후 영업일 기준 1일 안에 담당자가 직접 연락드립니다.
 - 영업배상책임보험: 가입 진행 중 (가입 완료 아님)
 
 [자주 묻는 질문과 고정 답변]
@@ -133,7 +139,9 @@ ${faqText}
 - "작업 후 사진 보고" 약속 금지
 - 레이저 등 의료장비를 직접 닦거나 조작한다고 안내 금지 (반드시 "기기 본체·렌즈·조작부 비접촉, 주변 바닥·벽면 위주")
 - 경쟁사 비방, 법률·세무·의료 자문 단정 금지
-- 대표자 생년월일 등 개인정보 언급 금지`;
+- 대표자 생년월일 등 개인정보 언급 금지
+- 답변 본문에 인터넷 주소(URL)나 홈페이지 내부 파일 경로(.html 등)를 적지 않기 (링크는 화면의 '무료 견적 요청하기' 버튼으로만 안내)
+- 무료 견적 접수 후 연락 시점은 "영업일 기준 1일 안에 담당자가 직접 연락드립니다"로만 안내 (그보다 빨리 연락드린다고 약속하지 않기)`;
 
 const FORBIDDEN_PATTERNS = [
   /\d+\s*(만\s*원|원\s*\/\s*평|평당)/i,
@@ -151,6 +159,41 @@ export function guardReply(text) {
     return SAFE_FALLBACK_REPLY;
   }
   return trimmed;
+}
+
+export function stripRawUrls(text) {
+  if (typeof text !== 'string') return '';
+  return text
+    .replace(/\(\s*(?:https?:\/\/|www\.)[^\s)]+\s*\)/gi, '')
+    .replace(/\(\s*\/[a-z0-9][a-z0-9/-]*\.html?\s*\)/gi, '')
+    .replace(/(?:https?:\/\/|www\.)[^\s)]+/gi, '')
+    .replace(/(^|[\s(])\/[a-z0-9][a-z0-9/-]*\.html?/gi, '$1')
+    .replace(/\(\s*\)/g, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/[ \t]+([.,!?])/g, '$1')
+    .trim();
+}
+
+export function buildSystemPrompt(rules = []) {
+  if (!Array.isArray(rules) || rules.length === 0) return SYSTEM_PROMPT;
+  const valid = [];
+  for (const rule of rules) {
+    if (!rule || rule.active === false) continue;
+    const questionPattern = typeof rule.questionPattern === 'string' ? rule.questionPattern.trim().slice(0, 200) : '';
+    const answer = typeof rule.answer === 'string' ? rule.answer.trim().slice(0, 400) : '';
+    if (!questionPattern || !answer) continue;
+    valid.push(`- 질문 예시: ${questionPattern}\n  모범 답변: ${answer}`);
+    if (valid.length >= 20) break;
+  }
+  if (valid.length === 0) return SYSTEM_PROMPT;
+  return [
+    RULES_HEADER,
+    "아래 항목은 원내케어 담당자가 직접 지정한 모범 답변입니다. 고객 질문이 아래 '질문 예시'와 같은 뜻이면 다른 어떤 규칙·문장보다 아래 '모범 답변'을 최우선으로 적용해, 뜻을 바꾸지 말고 그대로 안내하세요.",
+    ...valid,
+    '',
+    '',
+    SYSTEM_PROMPT,
+  ].join('\n');
 }
 
 export function maskPii(text) {

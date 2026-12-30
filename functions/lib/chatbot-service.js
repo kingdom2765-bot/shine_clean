@@ -1,8 +1,13 @@
-import { SYSTEM_PROMPT, SAFE_FALLBACK_REPLY, guardReply, maskPii } from './chatbot-manual.js';
+import { SAFE_FALLBACK_REPLY, guardReply, maskPii, stripRawUrls, buildSystemPrompt } from './chatbot-manual.js';
 import { pseudonym } from './service.js';
 import { DAY, dayKey } from './analytics-model.js';
 
 export const DEFAULT_CHATBOT_MODEL = 'gemini-3.5-flash-lite';
+export const RULES_COLLECTION = 'chatbot_rules';
+export const RULES_CACHE_TTL_MS = 30_000;
+export const MAX_RULES = 20;
+export const LOGS_COLLECTION = 'chatbot_logs';
+export const LOG_RETENTION_DAYS = 180;
 const MAX_MESSAGE_LENGTH = 300;
 const MAX_HISTORY_TURNS = 4;
 const LIMIT_PER_MINUTE = 10;
@@ -35,7 +40,32 @@ export function createChatbotService({
   telegram,
   fetchImpl = globalThis.fetch,
   logger = console,
+  ruleCacheTtlMs = RULES_CACHE_TTL_MS,
 }) {
+  let rulesCache = { rules: [], at: null };
+
+  async function loadRules(currentNow) {
+    if (rulesCache.at !== null && currentNow - rulesCache.at < ruleCacheTtlMs) {
+      return rulesCache.rules;
+    }
+    try {
+      const snap = await db.collection(RULES_COLLECTION).limit(50).get();
+      const loaded = [];
+      for (const doc of snap?.docs || []) {
+        const data = typeof doc?.data === 'function' ? doc.data() : null;
+        if (!data || data.active === false) continue;
+        loaded.push(data);
+        if (loaded.length >= MAX_RULES) break;
+      }
+      rulesCache = { rules: loaded, at: currentNow };
+      return loaded;
+    } catch (error) {
+      const code = error?.code || error?.name || 'RULES_LOAD_ERROR';
+      logger.error('chatbot_rules_failed', { code });
+      return rulesCache.rules;
+    }
+  }
+
   return async function handle({ ip, message, history } = {}) {
     // 1. 입력 검사
     const trimmedMessage = typeof message === 'string' ? message.trim() : '';
@@ -83,90 +113,103 @@ export function createChatbotService({
       };
     }
 
-    // 3. Gemini 호출
+    // 3. Gemini 호출 (규칙 주입 포함)
     const apiKey = String(resolveValue(geminiApiKey) || '').trim();
     const modelName = String(resolveValue(model) || DEFAULT_CHATBOT_MODEL).trim() || DEFAULT_CHATBOT_MODEL;
-    if (!apiKey || typeof fetchImpl !== 'function') {
-      return {
-        status: 200,
-        body: { reply: SAFE_FALLBACK_REPLY, showEstimateCta: true, fallback: true, limited: false, redirect: null },
-      };
-    }
+    let reply = SAFE_FALLBACK_REPLY;
+    let isFallback = true;
+    let geminiOk = false;
 
-    let rawReply = '';
-    try {
-      const contents = [
-        ...cleanHistory.map((turn) => ({ role: turn.role, parts: [{ text: turn.text }] })),
-        { role: 'user', parts: [{ text: trimmedMessage }] },
-      ];
-      const response = await fetchImpl(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`,
-        {
-          method: 'POST',
-          headers: {
-            'x-goog-api-key': apiKey,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-            contents,
-            generationConfig: { maxOutputTokens: 300, temperature: 0.2 },
-          }),
-          signal: AbortSignal.timeout(10000),
-        }
-      );
-      if (!response.ok) {
-        logger.error('chatbot_gemini_failed', { status: response.status });
-        return {
-          status: 200,
-          body: { reply: SAFE_FALLBACK_REPLY, showEstimateCta: true, fallback: true, limited: false, redirect: null },
-        };
-      }
-      const data = await response.json();
-      rawReply = String(data?.candidates?.[0]?.content?.parts?.map((p) => p?.text || '').join('') || '').trim();
-      if (!rawReply) {
-        logger.error('chatbot_gemini_empty', { code: 'EMPTY_REPLY' });
-        return {
-          status: 200,
-          body: { reply: SAFE_FALLBACK_REPLY, showEstimateCta: true, fallback: true, limited: false, redirect: null },
-        };
-      }
-    } catch (error) {
-      const code = error?.name === 'TimeoutError' ? 'GEMINI_TIMEOUT' : 'GEMINI_ERROR';
-      logger.error('chatbot_gemini_failed', { code });
-      return {
-        status: 200,
-        body: { reply: SAFE_FALLBACK_REPLY, showEstimateCta: true, fallback: true, limited: false, redirect: null },
-      };
-    }
-
-    // 4. 후처리
-    const reply = guardReply(rawReply);
-    const isFallback = reply === SAFE_FALLBACK_REPLY && rawReply !== SAFE_FALLBACK_REPLY;
-
-    // 5. 텔레그램 알림 (비차단)
-    const tgConfig = resolveValue(telegram);
-    const botToken = String(tgConfig?.botToken || '').trim();
-    const chatId = String(tgConfig?.chatId || '').trim();
-    if (botToken && chatId && typeof fetchImpl === 'function') {
-      const notifyText = `[원내케어 상담봇 자유 질문]\n질문: ${maskPii(trimmedMessage)}\n답변: ${maskPii(reply)}`;
+    if (apiKey && typeof fetchImpl === 'function') {
+      const rules = await loadRules(currentNow);
+      const systemPrompt = buildSystemPrompt(rules);
       try {
-        const tgRes = await fetchImpl(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: chatId, text: notifyText }),
-          signal: AbortSignal.timeout(10000),
-        });
-        if (!tgRes.ok) {
-          logger.error('chatbot_telegram_failed', { status: tgRes.status });
+        const contents = [
+          ...cleanHistory.map((turn) => ({ role: turn.role, parts: [{ text: turn.text }] })),
+          { role: 'user', parts: [{ text: trimmedMessage }] },
+        ];
+        const response = await fetchImpl(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`,
+          {
+            method: 'POST',
+            headers: {
+              'x-goog-api-key': apiKey,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents,
+              generationConfig: { maxOutputTokens: 300, temperature: 0.2 },
+            }),
+            signal: AbortSignal.timeout(10000),
+          }
+        );
+        if (!response.ok) {
+          logger.error('chatbot_gemini_failed', { status: response.status });
+        } else {
+          const data = await response.json();
+          const rawReply = String(data?.candidates?.[0]?.content?.parts?.map((p) => p?.text || '').join('') || '').trim();
+          if (!rawReply) {
+            logger.error('chatbot_gemini_empty', { code: 'EMPTY_REPLY' });
+          } else {
+            // 4. 후처리 (가드레일 → 날것 URL 제거)
+            const guarded = guardReply(rawReply);
+            const cleaned = stripRawUrls(guarded);
+            if (!cleaned) {
+              reply = SAFE_FALLBACK_REPLY;
+              isFallback = true;
+            } else {
+              reply = cleaned;
+              isFallback = reply === SAFE_FALLBACK_REPLY && rawReply !== SAFE_FALLBACK_REPLY;
+            }
+            geminiOk = true;
+          }
         }
       } catch (error) {
-        const code = error?.name === 'TimeoutError' ? 'TELEGRAM_TIMEOUT' : 'TELEGRAM_ERROR';
-        logger.error('chatbot_telegram_failed', { code });
+        const code = error?.name === 'TimeoutError' ? 'GEMINI_TIMEOUT' : 'GEMINI_ERROR';
+        logger.error('chatbot_gemini_failed', { code });
       }
     }
 
-    // 6. 성공 응답
+    // 5. 텔레그램 알림 (비차단)
+    if (geminiOk) {
+      const tgConfig = resolveValue(telegram);
+      const botToken = String(tgConfig?.botToken || '').trim();
+      const chatId = String(tgConfig?.chatId || '').trim();
+      if (botToken && chatId && typeof fetchImpl === 'function') {
+        const notifyText = `[원내케어 상담봇 자유 질문]\n질문: ${maskPii(trimmedMessage)}\n답변: ${maskPii(reply)}`;
+        try {
+          const tgRes = await fetchImpl(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, text: notifyText }),
+            signal: AbortSignal.timeout(10000),
+          });
+          if (!tgRes.ok) {
+            logger.error('chatbot_telegram_failed', { status: tgRes.status });
+          }
+        } catch (error) {
+          const code = error?.name === 'TimeoutError' ? 'TELEGRAM_TIMEOUT' : 'TELEGRAM_ERROR';
+          logger.error('chatbot_telegram_failed', { code });
+        }
+      }
+    }
+
+    // 6. 질문 기록 저장 (마스킹, 비차단)
+    try {
+      await db.collection(LOGS_COLLECTION).add({
+        question: maskPii(trimmedMessage).slice(0, 300),
+        answer: maskPii(reply).slice(0, 1000),
+        fallback: Boolean(isFallback),
+        createdAt: timestamp(currentNow),
+        expiresAt: timestamp(currentNow + LOG_RETENTION_DAYS * DAY),
+      });
+    } catch (error) {
+      const code = error?.code || error?.name || 'LOG_WRITE_ERROR';
+      logger.error('chatbot_log_failed', { code });
+    }
+
+    // 7. 응답
     return {
       status: 200,
       body: {
