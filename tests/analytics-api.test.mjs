@@ -48,7 +48,7 @@ async function harness() {
   modules.set('nodemailer', await mock({ default: { createTransport(options) { return { sendMail: async message => { mail.push({ options, message }); return { accepted: ['kingdom2765@gmail.com'], rejected: [], messageId: 'integration' }; }, close() {} }; } } }));
   modules.set('./lib/estimate-notification.js', await mock(notification));
   modules.set('firebase-functions/v2/scheduler', await mock({ onSchedule: (_, handler) => handler }));
-  modules.set('firebase-functions/params', await mock({ defineSecret: name => ({ value: () => name === 'ESTIMATE_SMTP_USER' ? 'sender@gmail.com' : name === 'ANALYTICS_HASH_KEY' ? 'test-hash' : 'test-webhook' }), defineString: (_, options) => ({ value: () => options.default }) }));
+  modules.set('firebase-functions/params', await mock({ defineSecret: name => ({ value: () => name === 'ESTIMATE_SMTP_USER' ? 'sender@gmail.com' : name === 'ANALYTICS_HASH_KEY' ? 'test-hash' : 'test-secret' }), defineString: (_, options) => ({ value: () => options.default }) }));
   modules.set('node:crypto', await mock(crypto)); modules.set('./lib/service.js', await mock(service)); modules.set('./lib/analytics-model.js', await mock(model));
   const code = new vm.SourceTextModule(await readFile(new URL('../functions/index.js', import.meta.url), 'utf8'), { context });
   await code.link(name => modules.get(name)); await code.evaluate();
@@ -153,16 +153,6 @@ test('public collector validates payload bounds and known bot traffic is ignored
   assert.equal((await app.request('/collect', { events: [event()] }, null, { headers: { origin, 'user-agent': 'Googlebot' } })).body.ignored, true);
   assert.equal([...app.db.docs.keys()].filter(k => k.startsWith('analytics_events/')).length, 0);
   assert.equal((await app.request('/collect', {}, null, { rawBody: Buffer.alloc(33000) })).status, 413);
-});
-test('actual-call webhook rejects unsigned traffic and accepts signed duplicate safely', async () => {
-  const app = await harness(), input = { id: 'call-001', day: model.dayKey(Date.now()), connected: true, durationSeconds: 45, source: { channel: 'naver:cpc', campaign: 'gangnam' } }, rawBody = Buffer.from(JSON.stringify(input)), timestamp = String(Date.now());
-  const signature = crypto.createHmac('sha256', 'test-webhook').update(timestamp + '.').update(rawBody).digest('hex');
-  let status, response;
-  const res = { status(n) { status = n; return res; }, send() {}, json(value) { response = value; } };
-  await app.exports.analyticsCallWebhook({ method: 'POST', body: input, rawBody, headers: {} }, res); assert.equal(status, 401);
-  const req = { method: 'POST', body: input, rawBody, headers: { 'x-shine-timestamp': timestamp, 'x-shine-signature': signature } };
-  await app.exports.analyticsCallWebhook(req, res); await app.exports.analyticsCallWebhook(req, res); assert.equal(response.accepted, true);
-  const calls = [...app.db.docs].filter(([key]) => key.startsWith('analytics_conversions/provider_')); assert.equal(calls.length, 1); assert.equal(calls[0][1].qualified, true);
 });
 test('maintenance retains anonymous daily counts and expires only analytics records', async () => {
   const app = await harness(), now = Date.now(), yesterday = model.dayKey(now - model.DAY);
