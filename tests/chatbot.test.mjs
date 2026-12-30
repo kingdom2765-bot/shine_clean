@@ -5,14 +5,21 @@ import {
   CHATBOT_NOTICE,
   SAFE_FALLBACK_REPLY,
   FAQ_ITEMS,
+  QUICK_FAQ_IDS,
+  QUICK_FAQ_ITEMS,
+  RULES_HEADER,
   SYSTEM_PROMPT,
   guardReply,
   maskPii,
+  stripRawUrls,
+  buildSystemPrompt,
 } from '../functions/lib/chatbot-manual.js';
-import { createChatbotService } from '../functions/lib/chatbot-service.js';
+import { createChatbotService, LOG_RETENTION_DAYS } from '../functions/lib/chatbot-service.js';
+import { DAY } from '../functions/lib/analytics-model.js';
 
 function makeDb() {
   const docs = new Map();
+  let autoId = 0;
   const docRef = (path) => ({
     path,
     async get() {
@@ -21,7 +28,34 @@ function makeDb() {
   });
   return {
     docs,
-    collection: (col) => ({ doc: (id) => docRef(`${col}/${id}`) }),
+    collection: (col) => {
+      let max = Infinity;
+      const colApi = {
+        doc: (id) => docRef(`${col}/${id}`),
+        async add(val) {
+          const id = `auto_${++autoId}`;
+          const path = `${col}/${id}`;
+          docs.set(path, val);
+          return { id, path };
+        },
+        limit(n) {
+          max = n;
+          return colApi;
+        },
+        async get() {
+          const prefix = `${col}/`;
+          const matched = [];
+          for (const [k, v] of docs.entries()) {
+            if (k.startsWith(prefix)) {
+              matched.push({ id: k.slice(prefix.length), data: () => v });
+              if (matched.length >= max) break;
+            }
+          }
+          return { docs: matched };
+        },
+      };
+      return colApi;
+    },
     async runTransaction(cb) {
       const writes = [];
       await cb({
@@ -287,7 +321,7 @@ test('8. Gemini 500 오류 및 타임아웃 시 SAFE_FALLBACK_REPLY와 함께 20
   assert.equal(resTimeout.body.reply, SAFE_FALLBACK_REPLY);
 });
 
-test('9. DB에는 analytics_limits 카운터 문서만 기록되고 질문·답변 원문은 저장되지 않는다', async () => {
+test('9. DB에는 analytics_limits 카운터와 chatbot_logs(마스킹) 기록만 남고 원문은 어디에도 없다', async () => {
   const db = makeDb();
   const secretQuestion = '매우 구체적인 병원 내부 질문 010-1111-2222';
   const secretAnswer = '매우 구체적인 테스트 답변입니다.';
@@ -306,10 +340,246 @@ test('9. DB에는 analytics_limits 카운터 문서만 기록되고 질문·답�
   await handle({ ip: '203.0.113.5', message: secretQuestion });
   assert.ok(db.docs.size > 0);
   for (const [key, value] of db.docs.entries()) {
-    assert.match(key, /^analytics_limits\/chat_/);
+    assert.match(key, /^(analytics_limits\/chat_|chatbot_logs\/)/);
     const serialized = JSON.stringify(value);
-    assert.ok(!serialized.includes(secretQuestion));
-    assert.ok(!serialized.includes(secretAnswer));
+    assert.ok(!serialized.includes('010-1111-2222'));
     assert.ok(!serialized.includes('203.0.113.5'));
+    if (key.startsWith('analytics_limits/')) {
+      assert.ok(!serialized.includes('병원 내부 질문'));
+      assert.ok(!serialized.includes(secretAnswer));
+    }
   }
+});
+
+test('10. stripRawUrls는 날것 주소와 .html 경로만 제거하고 전화번호와 일반 문장은 보존한다', () => {
+  const r1 = stripRawUrls('자세한 내용은 https://www.wonnaecare.co.kr/p5-estimate.html 에서 확인하세요.');
+  assert.ok(!r1.includes('http') && !r1.includes('www.') && !r1.includes('/p5-estimate.html'));
+  assert.ok(!r1.includes('  '));
+
+  const r2 = stripRawUrls('아래 무료 견적 요청(/p5-estimate.html)에서 남겨주세요.');
+  assert.ok(!r2.includes('/p5-estimate.html') && !r2.includes('()'));
+  assert.equal(r2, '아래 무료 견적 요청에서 남겨주세요.');
+
+  const r3 = stripRawUrls('자세한 안내는 (https://www.wonnaecare.co.kr/p5-estimate.html) 입니다.');
+  assert.ok(!r3.includes('http') && !r3.includes('()'));
+
+  const plain = '대표번호 010-8781-3412로 연락 주시면 안내드립니다.';
+  assert.equal(stripRawUrls(plain), plain);
+});
+
+test('11. SYSTEM_PROMPT에 1일 연락 사실이 있고 날것 URL/경로가 없으며 QUICK_FAQ_ITEMS 5개가 일치한다', () => {
+  assert.ok(SYSTEM_PROMPT.includes('영업일 기준 1일 안에 담당자가 직접 연락드립니다'));
+  assert.ok(!SYSTEM_PROMPT.includes('https://'));
+  assert.ok(!SYSTEM_PROMPT.includes('www.'));
+  assert.ok(!SYSTEM_PROMPT.includes('/p5-estimate.html'));
+  assert.deepEqual(QUICK_FAQ_IDS, ['contact_direct', 'opening', 'area', 'switch_vendor', 'contact']);
+  assert.equal(QUICK_FAQ_ITEMS.length, 5);
+  assert.equal(FAQ_ITEMS.length, 13);
+  for (const item of QUICK_FAQ_ITEMS) {
+    assert.deepEqual(item, FAQ_ITEMS.find((f) => f.id === item.id));
+  }
+});
+
+test('12. buildSystemPrompt는 규칙이 없으면 SYSTEM_PROMPT를 반환하고, 유효 규칙 최대 20개를 맨 앞에 주입한다', () => {
+  assert.equal(buildSystemPrompt([]), SYSTEM_PROMPT);
+  const single = buildSystemPrompt([
+    { questionPattern: '질문 A', answer: '답변 A', active: true },
+    { questionPattern: '비활성 질문', answer: '비활성 답변', active: false },
+    { questionPattern: '   ', answer: '빈 질문', active: true },
+  ]);
+  assert.ok(single.startsWith(RULES_HEADER));
+  assert.ok(single.includes('질문 A'));
+  assert.ok(single.includes('답변 A'));
+  assert.ok(!single.includes('비활성 질문'));
+  assert.ok(single.indexOf('답변 A') < single.indexOf('[답변 원칙]'));
+
+  const many = Array.from({ length: 25 }, (_, i) => ({
+    questionPattern: `Q-${i}`,
+    answer: `A-${i}`,
+    active: true,
+  }));
+  const capped = buildSystemPrompt(many);
+  assert.ok(capped.includes('Q-19'));
+  assert.ok(!capped.includes('Q-20'));
+});
+
+test('13. 서비스가 chatbot_rules를 최우선 주입하고 30초 캐시를 사용하며 active:false는 제외한다', async () => {
+  const db = makeDb();
+  db.docs.set('chatbot_rules/r1', {
+    questionPattern: '견적 신청 후 연락은 얼마나 걸리나요?',
+    answer: '접수 후 영업일 기준 1일 안에 담당자가 직접 연락드립니다.',
+    active: true,
+  });
+  db.docs.set('chatbot_rules/r2', {
+    questionPattern: '숨김 질문',
+    answer: '숨김 답변',
+    active: false,
+  });
+
+  let ruleGets = 0;
+  const origCollection = db.collection.bind(db);
+  db.collection = (name) => {
+    const c = origCollection(name);
+    if (name === 'chatbot_rules') {
+      const origGet = c.get.bind(c);
+      c.get = async () => {
+        ruleGets++;
+        return origGet();
+      };
+    }
+    return c;
+  };
+
+  let nowMs = 1735531200000;
+  const prompts = [];
+  const handle = createChatbotService({
+    db,
+    timestamp: ts,
+    now: () => nowMs,
+    hashKey: 'test-hash-key',
+    geminiApiKey: 'test-gemini-key',
+    fetchImpl: async (_, opts) => {
+      const parsed = JSON.parse(opts.body);
+      prompts.push(parsed.systemInstruction.parts[0].text);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ candidates: [{ content: { parts: [{ text: '안내드립니다.' }] } }] }),
+      };
+    },
+  });
+
+  await handle({ ip: '1.2.3.4', message: '연락 언제 오나요?' });
+  assert.equal(ruleGets, 1);
+  assert.ok(prompts[0].startsWith(RULES_HEADER));
+  assert.ok(prompts[0].includes('접수 후 영업일 기준 1일 안에 담당자가 직접 연락드립니다.'));
+  assert.ok(!prompts[0].includes('숨김 답변'));
+
+  nowMs += 29_000;
+  await handle({ ip: '1.2.3.4', message: '다시 질문' });
+  assert.equal(ruleGets, 1);
+
+  nowMs += 31_000;
+  await handle({ ip: '1.2.3.4', message: '캐시 만료 후 질문' });
+  assert.equal(ruleGets, 2);
+});
+
+test('14. chatbot_logs에 마스킹된 질문·답변·만료일이 저장되고 폴백·기록 실패·URL 제거·429를 올바르게 처리한다', async () => {
+  const db = makeDb();
+  const nowMs = 1735531200000;
+  const handle = createChatbotService({
+    db,
+    timestamp: ts,
+    now: () => nowMs,
+    hashKey: 'test-hash-key',
+    geminiApiKey: 'test-gemini-key',
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        candidates: [{
+          content: {
+            parts: [{ text: '안내는 https://www.wonnaecare.co.kr/p5-estimate.html (/p5-estimate.html) 에서 확인해 주세요.' }],
+          },
+        }],
+      }),
+    }),
+  });
+
+  const res = await handle({ ip: '1.2.3.4', message: '연락처 010-5555-6666 test@example.com 로 부탁드립니다.' });
+  assert.equal(res.status, 200);
+  assert.ok(!res.body.reply.includes('https://') && !res.body.reply.includes('/p5-estimate.html'));
+
+  const logEntries = [...db.docs.entries()].filter(([k]) => k.startsWith('chatbot_logs/'));
+  assert.equal(logEntries.length, 1);
+  const logDoc = logEntries[0][1];
+  assert.ok(!logDoc.question.includes('010-5555-6666'));
+  assert.ok(!logDoc.question.includes('test@example.com'));
+  assert.ok(logDoc.question.includes('010-****-6666'));
+  assert.ok(logDoc.question.includes('te***@ex***.com'));
+  assert.equal(logDoc.fallback, false);
+  assert.equal(logDoc.createdAt.toMillis(), nowMs);
+  assert.equal(logDoc.expiresAt.toMillis(), nowMs + LOG_RETENTION_DAYS * DAY);
+  for (const [, v] of db.docs.entries()) {
+    const s = JSON.stringify(v);
+    assert.ok(!s.includes('010-5555-6666') && !s.includes('test@example.com') && !s.includes('1.2.3.4'));
+  }
+
+  // 가드레일 차단 및 Gemini 500 폴백 기록 확인
+  const dbFallback = makeDb();
+  const handleGuard = createChatbotService({
+    db: dbFallback,
+    timestamp: ts,
+    now: () => nowMs,
+    hashKey: 'test-hash-key',
+    geminiApiKey: 'test-gemini-key',
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ candidates: [{ content: { parts: [{ text: '평당 1만원입니다.' }] } }] }),
+    }),
+  });
+  await handleGuard({ ip: '1.2.3.4', message: '단가 문의' });
+  const handle500 = createChatbotService({
+    db: dbFallback,
+    timestamp: ts,
+    now: () => nowMs,
+    hashKey: 'test-hash-key',
+    geminiApiKey: 'test-gemini-key',
+    logger: { error: () => {}, info: () => {} },
+    fetchImpl: async () => ({ ok: false, status: 500 }),
+  });
+  await handle500({ ip: '1.2.3.4', message: '서버 오류 문의' });
+  const fbLogs = [...dbFallback.docs.entries()].filter(([k]) => k.startsWith('chatbot_logs/')).map(([, v]) => v);
+  assert.equal(fbLogs.length, 2);
+  assert.ok(fbLogs.every((l) => l.fallback === true && l.answer === SAFE_FALLBACK_REPLY));
+
+  // 기록 실패가 답변을 막지 않음
+  const dbFailLog = makeDb();
+  const origCol = dbFailLog.collection.bind(dbFailLog);
+  dbFailLog.collection = (name) => {
+    const c = origCol(name);
+    if (name === 'chatbot_logs') {
+      c.add = async () => { throw new Error('disk full'); };
+    }
+    return c;
+  };
+  const handleFailLog = createChatbotService({
+    db: dbFailLog,
+    timestamp: ts,
+    now: () => nowMs,
+    hashKey: 'test-hash-key',
+    geminiApiKey: 'test-gemini-key',
+    logger: { error: () => {}, info: () => {} },
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ candidates: [{ content: { parts: [{ text: '정상 안내입니다.' }] } }] }),
+    }),
+  });
+  const okDespiteLogErr = await handleFailLog({ ip: '1.2.3.4', message: '기록 실패 테스트' });
+  assert.equal(okDespiteLogErr.status, 200);
+  assert.equal(okDespiteLogErr.body.reply, '정상 안내입니다.');
+
+  // 429는 저장 안 함
+  const db429 = makeDb();
+  const handle429 = createChatbotService({
+    db: db429,
+    timestamp: ts,
+    now: () => nowMs,
+    hashKey: 'test-hash-key',
+    geminiApiKey: 'test-gemini-key',
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ candidates: [{ content: { parts: [{ text: '응답' }] } }] }),
+    }),
+  });
+  for (let i = 0; i < 10; i++) await handle429({ ip: '9.9.9.9', message: `q${i}` });
+  const beforeLogs = [...db429.docs.keys()].filter((k) => k.startsWith('chatbot_logs/')).length;
+  const res429 = await handle429({ ip: '9.9.9.9', message: 'q10' });
+  const afterLogs = [...db429.docs.keys()].filter((k) => k.startsWith('chatbot_logs/')).length;
+  assert.equal(res429.status, 429);
+  assert.equal(beforeLogs, 10);
+  assert.equal(afterLogs, 10);
 });
