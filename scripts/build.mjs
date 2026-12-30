@@ -33,7 +33,7 @@ async function renderWork(source, clients, page = 1, casePage = 1) {
 
 // 공통 영역은 빌드 시 조합하므로 JavaScript 없이도 표시됩니다.
 export async function build(options = {}) {
-  const versionedStyles = Object.fromEntries(await Promise.all(['styles.css', 'cta-bar.css', 'estimate.css', 'info.css', 'law.css', 'work.css', 'motion.css', 'admin.css', 'analytics.css', 'field.css']
+  const versionedStyles = Object.fromEntries(await Promise.all(['styles.css', 'cta-bar.css', 'estimate.css', 'info.css', 'law.css', 'work.css', 'motion.css', 'admin.css', 'analytics.css', 'field.css', 'chat-widget.css']
     .map(async name => [name, createHash('sha256').update(await readFile(new URL(name, root))).digest('hex').slice(0, 12)])));
   const styleVersion = versionedStyles['styles.css'];
   await copyFile(new URL('functions/lib/analytics-model.js', root), new URL('analytics-model.js', root));
@@ -93,6 +93,11 @@ export async function build(options = {}) {
     }
     if (!publicPages.includes(sourceName)) html = html.replace('</head>', '<link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml"></head>');
     if (sourceName === 'guide/index.html') html = searchMetadata(html, name, config);
+    const chatbotExcluded = new Set(['p5-estimate.html', 'p6-admin.html', 'p7-clients.html', 'p8-analytics.html', 'p9-field.html']);
+    if (!chatbotExcluded.has(name) && !chatbotExcluded.has(sourceName)) {
+      html = html.replace('</head>', '<link rel="stylesheet" href="./chat-widget.css"></head>');
+      html = html.replace('</body>', '<script type="module" src="./chat-widget.js"></script></body>');
+    }
     const faq = faqSchema(html);
     if (faq) html = html.replace('</head>', `${faq}</head>`);
     if (/\{\{[^}]+\}\}/.test(html)) throw new Error(`${name}: 미완성 템플릿이 있습니다.`);
