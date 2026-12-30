@@ -6,6 +6,8 @@ import * as crypto from 'node:crypto';
 import * as model from '../functions/lib/analytics-model.js';
 import * as service from '../functions/lib/service.js';
 import * as notification from '../functions/lib/estimate-notification.js';
+import * as chatbotService from '../functions/lib/chatbot-service.js';
+import * as chatbotManual from '../functions/lib/chatbot-manual.js';
 
 const owner = 'cOLPnjEzpgXYKdowCJcsKIf4xP73';
 const origin = 'https://www.wonnaecare.co.kr';
@@ -47,6 +49,8 @@ async function harness() {
   modules.set('firebase-functions/v2/firestore', await mock({ onDocumentWritten: (_, handler) => handler, onDocumentCreated: (options, handler) => { triggers.set('created', options); return handler; } }));
   modules.set('nodemailer', await mock({ default: { createTransport(options) { return { sendMail: async message => { mail.push({ options, message }); return { accepted: ['kingdom2765@gmail.com'], rejected: [], messageId: 'integration' }; }, close() {} }; } } }));
   modules.set('./lib/estimate-notification.js', await mock(notification));
+  modules.set('./lib/chatbot-service.js', await mock(chatbotService));
+  modules.set('./lib/chatbot-manual.js', await mock(chatbotManual));
   modules.set('firebase-functions/v2/scheduler', await mock({ onSchedule: (_, handler) => handler }));
   modules.set('firebase-functions/params', await mock({ defineSecret: name => ({ value: () => name === 'ESTIMATE_SMTP_USER' ? 'sender@gmail.com' : name === 'ANALYTICS_HASH_KEY' ? 'test-hash' : 'test-secret' }), defineString: (_, options) => ({ value: () => options.default }) }));
   modules.set('node:crypto', await mock(crypto)); modules.set('./lib/service.js', await mock(service)); modules.set('./lib/analytics-model.js', await mock(model));

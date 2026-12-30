@@ -10,6 +10,8 @@ import { normalizedEvent, nextVisit, digest, pseudonym, range, makeReport, valid
 import { DAY, dayKey, safeSource, safePage, summarize, validDay, slug } from './lib/analytics-model.js';
 import nodemailer from 'nodemailer';
 import { createEstimateNotifier, mailSettings, DEFAULT_RECIPIENT } from './lib/estimate-notification.js';
+import { createChatbotService } from './lib/chatbot-service.js';
+import { SAFE_FALLBACK_REPLY } from './lib/chatbot-manual.js';
 
 initializeApp();
 const db = getFirestore();
@@ -25,6 +27,8 @@ const resendApiKey = defineSecret('RESEND_API_KEY');
 const smtpHost = defineString('ESTIMATE_SMTP_HOST', { default: 'smtp.gmail.com' });
 const smtpPort = defineString('ESTIMATE_SMTP_PORT', { default: '465' });
 const mailTo = defineString('ESTIMATE_MAIL_TO', { default: DEFAULT_RECIPIENT });
+const geminiApiKey = defineSecret('GEMINI_API_KEY');
+const geminiModel = defineString('GEMINI_MODEL', { default: 'gemini-2.5-flash-lite' });
 
 const readOptionalSecret = (secret, envName) => {
   try {
@@ -223,3 +227,34 @@ export const analyticsMaintenance = onSchedule({ schedule: 'every day 01:15', ti
     }
   }
 });
+
+const chatbot = createChatbotService({
+  db,
+  timestamp: ms => Timestamp.fromMillis(ms),
+  hashKey: () => hashKey.value(),
+  geminiApiKey: () => geminiApiKey.value(),
+  model: () => geminiModel.value(),
+  telegram: () => ({
+    botToken: readOptionalSecret(telegramBotToken, 'ESTIMATE_TELEGRAM_BOT_TOKEN'),
+    chatId: readOptionalSecret(telegramChatId, 'ESTIMATE_TELEGRAM_CHAT_ID'),
+  }),
+});
+
+export const chatbotReply = onRequest(
+  { region, secrets: [hashKey, geminiApiKey, telegramBotToken, telegramChatId], maxInstances: 2, concurrency: 10, timeoutSeconds: 20, memory: '256MiB', invoker: 'public' },
+  async (req, res) => {
+    const origins = originSetting.value().split(',').map(v => v.trim());
+    const origin = req.headers.origin;
+    if (!origin || !origins.includes(origin)) { res.status(403).json({ error: '허용되지 않은 출처입니다.' }); return; }
+    res.set('Access-Control-Allow-Origin', origin).set('Vary', 'Origin').set('Access-Control-Allow-Headers', 'Content-Type').set('Access-Control-Allow-Methods', 'POST, OPTIONS').set('Cache-Control', 'no-store');
+    if (req.method === 'OPTIONS') { res.status(204).send(''); return; }
+    if (req.method !== 'POST') { res.status(405).json({ error: 'POST 요청을 사용해 주세요.' }); return; }
+    try {
+      const input = body(req);
+      const result = await chatbot.handle({ ip: req.ip, message: input.message, history: input.history });
+      res.status(result.status).json(result.body);
+    } catch {
+      res.status(200).json({ reply: SAFE_FALLBACK_REPLY, showEstimateCta: true, fallback: true, limited: false, redirect: null });
+    }
+  }
+);
