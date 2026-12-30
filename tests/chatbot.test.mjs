@@ -81,7 +81,7 @@ test('2. 정상 질문은 Gemini 응답을 그대로 반환하고 showEstimateCt
     hashKey: 'test-hash-key',
     geminiApiKey: 'test-gemini-key',
     fetchImpl: async (url, opts) => {
-      assert.match(url, /gemini-2\.5-flash-lite:generateContent$/);
+      assert.match(url, /gemini-3\.5-flash-lite:generateContent$/);
       assert.equal(opts.headers['x-goog-api-key'], 'test-gemini-key');
       assert.ok(!url.includes('test-gemini-key'));
       return {

@@ -6,7 +6,7 @@
 - **구조**: 하이브리드 2단 구조
   1. **FAQ 고정 답변 (0원)**: 위젯에 내장된 12개(또는 확장 FAQ) 버튼은 브라우저에서 즉시 고정 답변을 표시하며 API 호출이 없습니다.
   2. **AI 자유 질문**: 버튼에 없는 자유 질문만 `chatbotReply` HTTP 함수(`POST`)를 통해 Gemini를 호출합니다.
-- **모델**: `gemini-2.5-flash-lite` (`GEMINI_MODEL` 환경변수로 교체 가능)
+- **모델**: `gemini-3.5-flash-lite` (`GEMINI_MODEL` 환경변수로 교체 가능)
 
 ## 필요한 Secret
 
