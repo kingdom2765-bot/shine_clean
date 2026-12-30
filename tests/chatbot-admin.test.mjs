@@ -8,6 +8,7 @@ import * as service from '../functions/lib/service.js';
 import * as notification from '../functions/lib/estimate-notification.js';
 import * as chatbotService from '../functions/lib/chatbot-service.js';
 import * as chatbotManual from '../functions/lib/chatbot-manual.js';
+import { JSDOM } from 'jsdom';
 
 const owner = 'cOLPnjEzpgXYKdowCJcsKIf4xP73';
 const origin = 'https://www.wonnaecare.co.kr';
@@ -254,4 +255,139 @@ test('WON-DEV-30 (8): analytics-admin.js가 상담봇 관리 API를 호출하고
   assert.ok(src.includes('/chatbot/rules/delete'));
   assert.ok(src.includes('모범 답변 저장'));
   assert.ok(!src.includes('innerHTML'));
+});
+
+test('상담봇 관리 접기 (9): #chatbot-admin 본문은 기본 닫힌 details.chatbot-admin-collapse 안에 있고 기존 id와 새로고침 버튼을 유지한다', async () => {
+  const html = await readFile(new URL('../pages/p8-analytics.html', import.meta.url), 'utf8');
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  const section = doc.querySelector('#chatbot-admin');
+  assert.ok(section, 'Missing #chatbot-admin');
+  const details = section.querySelector('details.chatbot-admin-collapse');
+  assert.ok(details, 'Missing details.chatbot-admin-collapse');
+  assert.equal(details.hasAttribute('open'), false, 'details must be collapsed by default');
+  assert.equal(details.open, false);
+  const summary = details.querySelector(':scope > summary');
+  assert.ok(summary, 'Missing summary');
+  assert.match(summary.textContent, /상담봇 질문 기록 · 모범 답변 관리/);
+  for (const id of ['chatbot-admin-title', 'chatbot-admin-refresh', 'chatbot-admin-status', 'chatbot-admin-logs', 'chatbot-admin-empty', 'chatbot-admin-rules', 'chatbot-admin-rules-empty']) {
+    assert.ok(details.querySelector(`#${id}`), `#${id} must stay inside the details body`);
+  }
+  assert.equal(section.querySelector(':scope > :not(details)'), null, 'The section should only hold the details element');
+  assert.equal(section.getAttribute('aria-labelledby'), 'chatbot-admin-title');
+  const css = await readFile(new URL('../analytics.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.chatbot-admin-collapse>summary'));
+  dom.window.close();
+});
+
+test('질문 기록 삭제 (10): POST /chatbot/logs/delete는 인증 실패(401)·다른 계정(403)을 막고 기록을 보존한다', async () => {
+  const app = await harness();
+  app.db.docs.set('chatbot_logs/log1', { question: 'q', answer: 'a' });
+  const unauth = await app.request('/chatbot/logs/delete', { id: 'log1' }, null);
+  assert.equal(unauth.status, 401);
+  assert.equal(app.db.docs.has('chatbot_logs/log1'), true);
+  const foreign = await app.request('/chatbot/logs/delete', { id: 'log1' }, 'other');
+  assert.equal(foreign.status, 403);
+  assert.equal(app.db.docs.has('chatbot_logs/log1'), true);
+});
+
+test('질문 기록 삭제 (11): POST /chatbot/logs/delete는 잘못된 id를 400으로 거절한다', async () => {
+  const app = await harness();
+  app.db.docs.set('chatbot_logs/log1', { question: 'q', answer: 'a' });
+  for (const id of [undefined, '', '   ', '../x', 'a/b', 'log.1', 'a'.repeat(65), 123, null]) {
+    const res = await app.request('/chatbot/logs/delete', { id });
+    assert.equal(res.status, 400, `id=${String(id)}`);
+    assert.ok(res.body.error);
+  }
+  assert.equal(app.db.docs.has('chatbot_logs/log1'), true);
+});
+
+test('질문 기록 삭제 (12): POST /chatbot/logs/delete는 지정한 기록만 지우고 { ok: true, id }를 반환한다', async () => {
+  const app = await harness();
+  app.db.docs.set('chatbot_logs/log1', { question: '지울 질문', answer: '답변' });
+  app.db.docs.set('chatbot_logs/log2', { question: '남길 질문', answer: '답변' });
+  app.db.docs.set('chatbot_rules/rule1', { questionPattern: '규칙', answer: '답변', active: true });
+  const res = await app.request('/chatbot/logs/delete', { id: 'log1' });
+  assert.equal(res.status, 200);
+  assert.deepEqual(JSON.parse(JSON.stringify(res.body)), { ok: true, id: 'log1' });
+  assert.equal(app.db.docs.has('chatbot_logs/log1'), false);
+  assert.equal(app.db.docs.has('chatbot_logs/log2'), true);
+  assert.equal(app.db.docs.has('chatbot_rules/rule1'), true);
+});
+
+test('질문 기록 삭제 (13): analytics-admin.js가 기록마다 삭제 버튼·확인창·/chatbot/logs/delete를 사용하고 innerHTML이 없다', async () => {
+  const src = await readFile(new URL('../analytics-admin.js', import.meta.url), 'utf8');
+  assert.ok(src.includes('/chatbot/logs/delete'));
+  assert.ok(src.includes("window.confirm('이 질문 기록을 삭제할까요?')"));
+  assert.match(src, /el\('button', '삭제', 'admin-button secondary chatbot-admin-log-delete'\)/);
+  assert.ok(!src.includes('innerHTML'));
+});
+
+const tick = () => new Promise(resolve => setImmediate(resolve));
+async function chatbotUi(logs, rules) {
+  const dom = new JSDOM(await readFile(new URL('../pages/p8-analytics.html', import.meta.url), 'utf8'), { url: 'https://shine.test/p8-analytics.html' });
+  const requests = [];
+  const report = { ...service.makeReport([], [], [], {}, {}, Date.now()), from: '2026-12-30', to: '2026-12-30', status: {} };
+  const context = vm.createContext({
+    document: dom.window.document, window: dom.window, localStorage: dom.window.localStorage,
+    navigator: { clipboard: { writeText: async () => {} } }, crypto: crypto.webcrypto, URL, Blob, Date, Intl, console, setTimeout,
+    fetch: async (url, request) => {
+      const path = new URL(url).pathname; const input = JSON.parse(request.body);
+      requests.push({ path, input, authorization: request.headers.Authorization });
+      if (path === '/chatbot/logs/delete') { const index = logs.findIndex(log => log.id === input.id); if (index >= 0) logs.splice(index, 1); }
+      const body = path === '/report' ? report
+        : path === '/integrations' ? { platformApis: 'not-connected' }
+          : path === '/chatbot/logs' ? { logs: [...logs], rules }
+            : { ok: true };
+      return { ok: true, json: async () => body };
+    },
+  });
+  const mock = async values => {
+    const m = new vm.SyntheticModule(Object.keys(values), function () { for (const [key, value] of Object.entries(values)) this.setExport(key, value); }, { context });
+    await m.link(() => {}); await m.evaluate(); return m;
+  };
+  const modules = {
+    './analytics-config.js': await mock({ analyticsConfig: { enabled: true, endpoint: 'https://api.test', siteUrl: 'https://shine.test/' } }),
+    './analytics-model.js': await mock(model),
+  };
+  const code = new vm.SourceTextModule(await readFile(new URL('../analytics-admin.js', import.meta.url), 'utf8'), { context });
+  await code.link(name => modules[name]); await code.evaluate();
+  const manager = code.namespace.createAnalyticsManager();
+  await manager.login({ getIdToken: async () => 'admin-token' });
+  for (let i = 0; i < 6; i++) await tick();
+  return { dom, requests, manager };
+}
+
+test('질문 기록 삭제 (14): 기록마다 삭제 버튼이 렌더되고 확인 후 삭제 요청·목록 새로고침·상태 문구가 이어진다', async () => {
+  const logs = [
+    { id: 'log1', question: '첫 질문', answer: '첫 답변', fallback: false, createdAt: 1000 },
+    { id: 'log2', question: '둘째 질문', answer: '둘째 답변', fallback: true, createdAt: 2000 },
+  ];
+  const app = await chatbotUi(logs, []);
+  const doc = app.dom.window.document;
+  const cards = [...doc.querySelectorAll('#chatbot-admin-logs > article')];
+  assert.equal(cards.length, 2);
+  const buttons = cards.map(card => card.querySelector('button.chatbot-admin-log-delete'));
+  assert.ok(buttons.every(button => button && button.textContent === '삭제'));
+
+  app.dom.window.confirm = () => false;
+  buttons[0].click();
+  for (let i = 0; i < 6; i++) await tick();
+  assert.equal(app.requests.some(r => r.path === '/chatbot/logs/delete'), false);
+  assert.equal(doc.querySelectorAll('#chatbot-admin-logs > article').length, 2);
+
+  let prompted = '';
+  app.dom.window.confirm = message => { prompted = message; return true; };
+  buttons[0].click();
+  for (let i = 0; i < 10; i++) await tick();
+  assert.equal(prompted, '이 질문 기록을 삭제할까요?');
+  const del = app.requests.find(r => r.path === '/chatbot/logs/delete');
+  assert.deepEqual(del.input, { id: 'log1' });
+  assert.equal(del.authorization, 'Bearer admin-token');
+  assert.equal(app.requests.filter(r => r.path === '/chatbot/logs').length, 2);
+  const remaining = [...doc.querySelectorAll('#chatbot-admin-logs > article')];
+  assert.equal(remaining.length, 1);
+  assert.match(remaining[0].textContent, /둘째 질문/);
+  assert.equal(doc.querySelector('#chatbot-admin-status').textContent, '질문 기록을 삭제했습니다.');
+  app.dom.window.close();
 });

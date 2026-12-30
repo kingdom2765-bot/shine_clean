@@ -228,6 +228,12 @@ export const analyticsApi = onRequest({ region, secrets: [hashKey], maxInstances
       await db.collection('chatbot_rules').doc(id).delete();
       res.json({ deleted: true }); return;
     }
+    if (path === '/chatbot/logs/delete') {
+      const id = typeof input.id === 'string' ? input.id : '';
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) throw new Error('질문 기록 ID를 확인해 주세요.');
+      await db.collection('chatbot_logs').doc(id).delete();
+      res.json({ ok: true, id }); return;
+    }
     res.status(404).json({ error: '지원하지 않는 요청입니다.' });
   } catch (error) { const status = error.status || (error.code ? 503 : 400); res.status(status).json({ error: status >= 500 ? '일시적으로 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' : error.message }); }
 });

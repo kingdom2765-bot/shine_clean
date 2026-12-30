@@ -101,8 +101,24 @@ export function createAnalyticsManager() {
       logsHost.replaceChildren(...logs.map(log => {
         const card = el('article', undefined, 'analytics-flag');
         const head = el('div', undefined, 'analytics-panel-head');
-        head.append(el('strong', formatKst(log.createdAt)));
-        if (log.fallback) head.append(el('span', '안전 문구', 'admin-badge'));
+        const side = el('div', undefined, 'chatbot-admin-log-side');
+        if (log.fallback) side.append(el('span', '안전 문구', 'admin-badge'));
+        const delBtn = el('button', '삭제', 'admin-button secondary chatbot-admin-log-delete'); delBtn.type = 'button';
+        delBtn.addEventListener('click', async () => {
+          if (!window.confirm('이 질문 기록을 삭제할까요?')) return;
+          delBtn.disabled = true;
+          errEl.textContent = '';
+          try {
+            await api('/chatbot/logs/delete', { id: log.id });
+            const refreshed = await loadChatbot();
+            if ($('#chatbot-admin-status')) $('#chatbot-admin-status').textContent = refreshed ? '질문 기록을 삭제했습니다.' : '삭제했지만 목록을 새로 불러오지 못했습니다.';
+          } catch (error) {
+            errEl.textContent = error.message;
+            delBtn.disabled = false;
+          }
+        });
+        side.append(delBtn);
+        head.append(el('strong', formatKst(log.createdAt)), side);
         card.append(head, el('p', `질문: ${log.question}`), el('p', `답변: ${log.answer}`));
         const form = el('form', undefined, 'chatbot-admin-rule-form');
         const qInput = el('input'); qInput.name = 'questionPattern'; qInput.maxLength = 200; qInput.required = true; qInput.value = log.question || '';
@@ -189,14 +205,16 @@ export function createAnalyticsManager() {
     if ($('#chatbot-admin-status')) $('#chatbot-admin-status').textContent = '';
     try {
       const data = await api('/chatbot/logs', {});
-      if (current !== generation || reqId !== chatRequest) return;
+      if (current !== generation || reqId !== chatRequest) return false;
       chatLogs = Array.isArray(data?.logs) ? data.logs : [];
       chatRules = Array.isArray(data?.rules) ? data.rules : [];
       renderChatbot(chatLogs, chatRules);
+      return true;
     } catch (error) {
       if (current === generation && reqId === chatRequest && $('#chatbot-admin-status')) {
         $('#chatbot-admin-status').textContent = error.message;
       }
+      return false;
     }
   }
   $('#chatbot-admin-refresh')?.addEventListener('click', () => { if (user) void loadChatbot(); });
