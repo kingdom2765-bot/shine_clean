@@ -52,6 +52,9 @@ test('built pages contain accurate copy, approved metrics and crawlable twelve-c
     assert.equal(business.name, '원내케어');
     assert.equal(business.legalName, '샤인크린환경');
     assert.equal(business.telephone, siteConfig.telephone);
+    assert.ok((business.alternateName || []).every(name => !/wonnaecare/i.test(name)), `${path}: alternateName must not carry English wonnaecare`);
+    const websiteNode = graph.find(item => item['@type'] === 'WebSite');
+    if (websiteNode) assert.ok(websiteNode.alternateName.every(name => !/wonnaecare/i.test(name)), 'WebSite.alternateName must not carry English wonnaecare');
     assert.equal(business.address.streetAddress, siteConfig.businessAddress);
     for (const district of ['강남구', '서초구', '송파구', '강동구']) {
       assert.ok(business.areaServed.some(area => area.name === `서울특별시 ${district}`), `${path}: serves ${district}`);

@@ -88,7 +88,7 @@ export const organizationProfile = (config, base, id = base ? `${base}#organizat
     ...(config.sameAs?.length ? { sameAs: config.sameAs } : {}),
     ...(base ? { url: base } : {}),
     ...(config.legalName ? { legalName: config.legalName } : {}),
-    ...(config.legalName ? { alternateName: [`${config.businessName}(${config.legalName})`, 'wonnaecare'] } : config.brandEnglishName ? { alternateName: [config.brandEnglishName, 'wonnaecare'] } : {}),
+    ...(config.legalName ? { alternateName: [`${config.businessName}(${config.legalName})`] } : config.brandEnglishName ? { alternateName: [config.brandEnglishName] } : {}),
     ...(config.businessReport ? {
       hasCredential: {
         '@type': 'Credential',
@@ -153,7 +153,7 @@ export function searchMetadata(html, path, config) {
     'area/gwanak.html': '서울특별시 관악구',
   }[path];
   if (serviceNames[path]) graph.push({ '@type': 'Service', name: serviceNames[path], serviceType: serviceNames[path], provider: { '@id': organizationId }, areaServed: regionalArea ? [{ '@type': 'AdministrativeArea', name: regionalArea }] : areaServed, ...(url ? { url } : {}) });
-  if (path === 'index.html' && base) graph.push({ '@type': 'WebSite', '@id': `${base}#website`, name: config.businessName, ...(config.legalName ? { alternateName: [config.legalName, displayName, 'wonnaecare'] } : config.brandEnglishName ? { alternateName: [config.brandEnglishName, 'wonnaecare'] } : {}), url: base });
+  if (path === 'index.html' && base) graph.push({ '@type': 'WebSite', '@id': `${base}#website`, name: config.businessName, ...(config.legalName ? { alternateName: [config.legalName, displayName] } : config.brandEnglishName ? { alternateName: [config.brandEnglishName] } : {}), url: base });
   const category = { work: ['work/myeongdong-gongcha-restroom-cleaning.html', 'work/payhere-office-cleaning.html', 'work/thebookcompany-meeting-table-cleaning.html', 'work/thebookcompany-large-insect-screen-cleaning.html', 'work/thebookcompany-elevator-cleaning.html'].includes(path) ? '청소 작업사례' : '병원청소 작업사례', area: '지역별 청소', clinic: '진료과별 청소', guide: '청소 정보', service: '병원청소' }[path.split('/')[0]];
   if (category && base) graph.push({ '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: '홈', item: base },
