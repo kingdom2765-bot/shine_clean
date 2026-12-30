@@ -5,7 +5,6 @@ import { onRequest } from 'firebase-functions/v2/https';
 import { onDocumentWritten, onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { defineSecret, defineString } from 'firebase-functions/params';
-import { timingSafeEqual, createHmac } from 'node:crypto';
 import { cloudEvent } from '@google-cloud/functions-framework';
 import { normalizedEvent, nextVisit, digest, pseudonym, range, makeReport, validateCost } from './lib/service.js';
 import { DAY, dayKey, safeSource, safePage, summarize, validDay, slug } from './lib/analytics-model.js';
@@ -15,7 +14,6 @@ import { createEstimateNotifier, mailSettings, DEFAULT_RECIPIENT } from './lib/e
 initializeApp();
 const db = getFirestore();
 const hashKey = defineSecret('ANALYTICS_HASH_KEY');
-const webhookKey = defineSecret('ANALYTICS_CALL_WEBHOOK_KEY');
 const originSetting = defineString('ANALYTICS_ORIGINS', { default: 'https://www.wonnaecare.co.kr' });
 const region = 'asia-northeast3';
 const owner = 'cOLPnjEzpgXYKdowCJcsKIf4xP73';
@@ -202,22 +200,6 @@ export const analyticsEstimate = onDocumentWritten({ document: 'estimate_request
 // gcloud deployments must register this signature explicitly. Otherwise the
 // framework can pass legacy event data without the CloudEvent document path.
 cloudEvent('analyticsEstimate', analyticsEstimate);
-
-// Provider-neutral actual-call adapter. Only verified, signed provider events are accepted.
-export const analyticsCallWebhook = onRequest({ region, secrets: [webhookKey], maxInstances: 2 }, async (req, res) => {
-  if (req.method !== 'POST' || !req.rawBody || req.rawBody.length > 8192) { res.status(400).send('Invalid request'); return; }
-  const timestamp = String(req.headers['x-shine-timestamp'] || ''), signature = String(req.headers['x-shine-signature'] || '');
-  const expected = createHmac('sha256', webhookKey.value()).update(timestamp + '.').update(req.rawBody).digest('hex');
-  if (!/^\d{13}$/.test(timestamp) || Math.abs(Date.now() - Number(timestamp)) > 300000 || !/^[a-f0-9]{64}$/.test(signature) || !timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) { res.status(401).send('Invalid signature'); return; }
-  try {
-    const input = req.body;
-    if (!slug(input.id) || !validDay(input.day) || !Number.isSafeInteger(input.durationSeconds) || input.durationSeconds < 0 || typeof input.connected !== 'boolean') throw new Error('Invalid call');
-    range({ from: input.day, to: input.day }, Date.now());
-    const ref = collection('conversions').doc(`provider_${digest(input.id)}`);
-    await db.runTransaction(async tx => { const old = await tx.get(ref); if (old.exists) return; tx.set(ref, { type: 'call', day: input.day, source: safeSource(input.source), evidence: 'signed-provider', connected: input.connected, durationSeconds: input.durationSeconds, qualified: input.connected && input.durationSeconds >= 30, contracted: false, expiresAt: expiry(Date.now() + 90 * DAY) }); });
-    res.json({ accepted: true });
-  } catch { res.status(400).send('Invalid call'); }
-});
 
 export const analyticsMaintenance = onSchedule({ schedule: 'every day 01:15', timeZone: 'Asia/Seoul', region, timeoutSeconds: 540, maxInstances: 1 }, async () => {
   const now = Date.now(), today = dayKey(now);

@@ -24,7 +24,7 @@
 - 비밀키: Secret Manager의 `ANALYTICS_HASH_KEY` 버전 2를 참조합니다. 값을 공개 파일에 저장하지 않습니다.
 - 정리 작업: Cloud Scheduler의 `wonnae-analytics-maintenance`, 서울 리전, 매일 한국시간 01:15. 비공개 정리 함수에 OIDC 인증으로 접근합니다.
 - 서버 호출 주소: `analyticsapi-o7ryhfrbla-du.a.run.app`, `analyticsestimate-o7ryhfrbla-du.a.run.app`, `analyticsmaintenance-o7ryhfrbla-du.a.run.app`.
-- `analyticsCallWebhook`은 배포하지 않았습니다. 실제 통화 서비스 자동 연동과 광고 플랫폼 API 연결은 별도입니다.
+- 2026-12-30에 미운영 `analyticsCallWebhook`과 `ANALYTICS_CALL_WEBHOOK_KEY`를 삭제했습니다. 실제 통화 서비스 자동 연동과 광고 플랫폼 API 연결은 별도입니다.
 
 이번 배포는 설치된 `gcloud functions deploy --gen2`로 진행했습니다. 견적 이벤트는 Functions Framework에 `cloudEvent('analyticsEstimate', analyticsEstimate)`로 등록해야 하며, 이 등록을 제거하면 이벤트 문서 경로를 잃을 수 있습니다. 추후 Firebase CLI를 사용할 경우 별도 예약 작업을 중복 생성하지 않도록 기존 Scheduler 구성을 먼저 확인합니다.
 
@@ -40,12 +40,11 @@
 2. `npm run build`, `npm run check`, `npm run check:analytics`, `npm test`를 통과시킵니다.
 3. Firebase CLI가 있는 환경에서 기존 프로젝트로 로그인합니다. 새 프로젝트를 생성하지 않습니다.
 4. `firebase functions:secrets:set ANALYTICS_HASH_KEY --project trading-dashboard-480711`로 충분히 긴 무작위 비밀키를 등록합니다. 이 값은 브라우저 식별자 HMAC용이며 바꾸면 기존 방문자의 연결이 끊어집니다. 파일/클라이언트에 키를 저장하지 않습니다.
-5. 실제 통화 웹훅을 함께 배포하려면 `firebase functions:secrets:set ANALYTICS_CALL_WEBHOOK_KEY --project trading-dashboard-480711`로 별도 키를 등록합니다. 통화 연동이 불필요하면 `analyticsCallWebhook`은 배포 대상에서 제외할 수 있습니다.
-6. `ANALYTICS_ORIGINS`는 허용할 정확한 홈페이지 origin 목록(쉼표 구분)입니다. 기본은 `https://www.wonnaecare.co.kr`입니다. 기존 배포 환경에 이전 GitHub 도메인이 명시돼 있다면 현재 도메인으로 변경해야 합니다. 개발용 origin을 운영 환경에 추가하지 마세요.
-7. `firebase deploy --only functions:shine-analytics,firestore:rules --project trading-dashboard-480711`로 배포합니다. 기존 Firestore 규칙에 선택적 `analyticsContext` 검증만 추가했고 분석 컬렉션은 웹 클라이언트에서 직접 읽고 쓸 수 없습니다. 기존 견적의 TTL 설정은 변경하지 않습니다.
-8. 반환된 `analyticsApi` URL을 `analytics-config.js`의 `endpoint`와 대조하고 다르면 교체합니다. `enabled: true`와 정식 `siteUrl`도 확인합니다. 비밀키나 관리자 토큰을 이 파일에 넣지 마세요. `npm run verify:analytics`로 서버 연결·Firestore 읽기·현재 도메인의 CORS·통계 조회 인증을 점검합니다. 이 명령은 방문이나 가상 견적을 저장하지 않습니다.
-9. `npm run package`로 `_site`에 패키징해 기존 홈페이지 호스팅에 배포합니다. 수집이 활성화된 경우 서버 점검 실패 시 운영 패키징도 중단합니다. 로컬 확인용 `npm run package:preview`는 서버 연결 점검을 생략하며 운영 배포용으로 사용하지 않습니다. Functions 서버 코드와 비밀 설정은 정적 패키지에서 제외됩니다.
-10. 관리자 로그인 후 수집 상태를 확인합니다. 테스트 브라우저에서 확인창 미표시·장기 식별자 미저장, 전화 클릭, 실제 가상 견적 1건, 채널 링크, 반복 전송, 관리자 로그아웃, 비용 CSV를 확인합니다. 가상 신청은 확인 후 기존 관리자 화면에서 삭제합니다.
+5. `ANALYTICS_ORIGINS`는 허용할 정확한 홈페이지 origin 목록(쉼표 구분)입니다. 기본은 `https://www.wonnaecare.co.kr`입니다. 기존 배포 환경에 이전 GitHub 도메인이 명시돼 있다면 현재 도메인으로 변경해야 합니다. 개발용 origin을 운영 환경에 추가하지 마세요.
+6. `firebase deploy --only functions:shine-analytics,firestore:rules --project trading-dashboard-480711`로 배포합니다. 기존 Firestore 규칙에 선택적 `analyticsContext` 검증만 추가했고 분석 컬렉션은 웹 클라이언트에서 직접 읽고 쓸 수 없습니다. 기존 견적의 TTL 설정은 변경하지 않습니다.
+7. 반환된 `analyticsApi` URL을 `analytics-config.js`의 `endpoint`와 대조하고 다르면 교체합니다. `enabled: true`와 정식 `siteUrl`도 확인합니다. 비밀키나 관리자 토큰을 이 파일에 넣지 마세요. `npm run verify:analytics`로 서버 연결·Firestore 읽기·현재 도메인의 CORS·통계 조회 인증을 점검합니다. 이 명령은 방문이나 가상 견적을 저장하지 않습니다.
+8. `npm run package`로 `_site`에 패키징해 기존 홈페이지 호스팅에 배포합니다. 수집이 활성화된 경우 서버 점검 실패 시 운영 패키징도 중단합니다. 로컬 확인용 `npm run package:preview`는 서버 연결 점검을 생략하며 운영 배포용으로 사용하지 않습니다. Functions 서버 코드와 비밀 설정은 정적 패키지에서 제외됩니다.
+9. 관리자 로그인 후 수집 상태를 확인합니다. 테스트 브라우저에서 확인창 미표시·장기 식별자 미저장, 전화 클릭, 실제 가상 견적 1건, 채널 링크, 반복 전송, 관리자 로그아웃, 비용 CSV를 확인합니다. 가상 신청은 확인 후 기존 관리자 화면에서 삭제합니다.
 
 서버를 배포하지 않았거나 홈페이지를 배포하지 않았다면 실제 운영 수집이 완료되었다고 안내하면 안 됩니다.
 
@@ -70,21 +69,9 @@
 - 장기 집계의 방문 합은 방문 단위의 합계이며 실제 사람 수가 아닙니다. 기존 집계에는 이전 브라우저 기준이 포함될 수 있습니다. 90일 후 상세가 삭제되면 장기 집계를 현재 제외 설정으로 재계산할 수 없습니다. 방문 요약 및 문의 상태가 살아 있는 90일 동안 매일 이전 일자의 집계를 갱신합니다.
 - 상세 정리는 `analyticsMaintenance`가 분석 컬렉션만 대상으로 실행합니다. 대량 밀림은 다음 실행에서 계속 처리되므로 모니터링이 필요합니다. 원본 견적의 90일 관리 정책과 자동삭제 해제 상태는 그대로 유지합니다.
 
-## 실제 통화 서비스 연동
+## 실제 통화 서비스 연동 (2026-12-30 삭제)
 
-통화 서비스의 확인된 통화 이벤트를 중간 서버에서 다음 계약으로 변환합니다. 브라우저에서 비밀키를 사용하지 마세요.
-
-`POST <analyticsCallWebhook URL>`
-
-```json
-{"id":"provider-call-001","day":"2026-11-10","connected":true,"durationSeconds":120,"source":{"channel":"naver:cpc","campaign":"gangnam-cleaning","content":"","term":""}}
-```
-
-- `X-Shine-Timestamp`: 현재 Unix 밀리초 문자열.
-- `X-Shine-Signature`: `HMAC-SHA256(secret, timestamp + '.' + 원본 요청 바이트)`의 소문자 hex.
-- 5분 이상의 시차는 거절하고, 통화 ID는 중복 제거합니다. 실제 고객 번호를 전송하지 마세요.
-- `connected: true`이고 통화 30초 이상이면 초기 기준상 유효 문의로 분류합니다. 유효 문의 기준을 조정할 경우 `functions/index.js`의 웹훅 규칙을 수정합니다. 통화 시간만으로 실제 상담 품질을 입증하지는 않습니다.
-- 서비스 가입·추적번호 구매·기존 대표번호의 착신 변경은 자동 실행하지 않습니다. 제공사의 계약과 계정 설정 후 연동합니다.
+미운영으로 정리했습니다.
 
 ## 광고 플랫폼 자동 연동
 

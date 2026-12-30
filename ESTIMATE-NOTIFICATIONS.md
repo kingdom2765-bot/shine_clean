@@ -74,7 +74,7 @@ firebase deploy --only functions:shine-analytics:notifyEstimateCreated --project
 
 신규 함수만 배포하며 기존 analytics 함수/예약 작업/Firestore 규칙은 배포 대상으로 넣지 않습니다. Firebase CLI가 다른 기존 함수 삭제를 제안하면 진행하지 말고 codebase 및 기존 배포 구성을 확인합니다. gcloud 경로를 사용할 때는 `cloudEvent('notifyEstimateCreated', notifyEstimateCreated)` 등록을 유지하고 CloudEvent 진입점/생성 이벤트/리전/Secret 연결/재시도 설정을 동등하게 구성해야 합니다.
 
-Firebase CLI 16.0.1에서는 선택 배포에도 전체 소스의 Secret을 검사하여 미운영 `analyticsCallWebhook`의 `ANALYTICS_CALL_WEBHOOK_KEY`를 요구했습니다. 이 때문에 관련 없는 Secret을 만들거나 기존 함수를 변경하지 않고 gcloud의 단일 함수 배포를 사용했습니다.
+Firebase CLI 16.0.1에서는 선택 배포에도 전체 소스의 Secret을 검사하여 미운영 `analyticsCallWebhook`의 `ANALYTICS_CALL_WEBHOOK_KEY`를 요구했습니다. 이 때문에 관련 없는 Secret을 만들거나 기존 함수를 변경하지 않고 gcloud의 단일 함수 배포를 사용했습니다. 2026-12-30 WON-DEV-24에서 `analyticsCallWebhook`과 `ANALYTICS_CALL_WEBHOOK_KEY`를 삭제해 이 제약이 해소되었습니다.
 
 운영 체크:
 
