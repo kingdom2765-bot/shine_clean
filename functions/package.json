@@ -7,7 +7,7 @@
     "node": "22"
   },
   "scripts": {
-    "check": "node --check index.js && node --check lib/service.js && node --check lib/analytics-model.js && node --check lib/estimate-notification.js"
+    "check": "node --check index.js && node --check lib/service.js && node --check lib/analytics-model.js && node --check lib/estimate-notification.js && node --check lib/chatbot-manual.js && node --check lib/chatbot-service.js"
   },
   "dependencies": {
     "@google-cloud/functions-framework": "^5.0.5",
