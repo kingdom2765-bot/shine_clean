@@ -35,16 +35,41 @@ function makeDb() {
 
 const ts = (ms) => ({ toMillis: () => ms });
 
-test('1. FAQ 12개 항목이 모두 있고 고정 답변에 금지 표현이 없다', () => {
+test('1. FAQ 13개 항목이 모두 있고 고정 답변에 금지 표현이 없다', () => {
   assert.equal(CHATBOT_NAME, '원내케어 상담봇');
   assert.ok(CHATBOT_NOTICE.includes('개인정보'));
-  assert.equal(FAQ_ITEMS.length, 12);
+  assert.equal(FAQ_ITEMS.length, 13);
+  assert.deepEqual(FAQ_ITEMS.map((item) => item.id), [
+    'contact_direct', 'quality_check', 'hospital_experience', 'restroom_tools', 'switch_vendor',
+    'area', 'price', 'night', 'invoice', 'insurance', 'opening', 'clients', 'contact',
+  ]);
   assert.ok(SYSTEM_PROMPT.includes('가능 지역이 어디인가요?'));
+  assert.ok(SYSTEM_PROMPT.includes('병원과 사무실 총 110곳'));
+  assert.ok(SYSTEM_PROMPT.includes('12개월 이상'));
+  assert.ok(SYSTEM_PROMPT.includes('4년 이상'));
+  assert.ok(SYSTEM_PROMPT.includes('4색 컬러코드 타월'));
+  assert.ok(SYSTEM_PROMPT.includes('KIEHL'));
+  assert.ok(SYSTEM_PROMPT.includes('서울 전 자치구 25개 구, 경기 31개 시·군'));
+  assert.ok(SYSTEM_PROMPT.includes('재도급·하청 없는 직영 운영'));
+  assert.ok(SYSTEM_PROMPT.includes('직영 팀장이 즉시 대체 투입'));
+  assert.ok(SYSTEM_PROMPT.includes('텍스트 현장 점검표'));
+  assert.ok(SYSTEM_PROMPT.includes('실사를 받아도 계약 의무 없음'));
+  assert.ok(SYSTEM_PROMPT.includes('월 투입 인시'));
+  assert.ok(SYSTEM_PROMPT.includes('1차 인테리어 직후'));
+  assert.ok(SYSTEM_PROMPT.includes('2차 장비·가구 세팅 후 마감'));
+  assert.ok(SYSTEM_PROMPT.includes('제외 범위'));
+  assert.ok(SYSTEM_PROMPT.includes('가입 진행 중'));
   const forbidden = /\d+\s*(만\s*원|원\s*\/\s*평|평당)|(영업배상|배상책임).*?(가입\s*완료|가입되어\s*있)|병원\s*\d+\s*곳|사무실\s*\d+\s*곳|4대\s*보험|재도급\s*0\s*%|작업\s*후\s*사진\s*보고|실제 가입 완료 후 교체 필요/i;
   for (const item of FAQ_ITEMS) {
     assert.ok(item.id && item.question && item.answer && Array.isArray(item.links));
+    assert.ok(item.links.length > 0 && item.links.every((link) => link.label && link.href.startsWith('/')));
     assert.doesNotMatch(item.answer, forbidden, `FAQ ${item.id} contains forbidden text`);
   }
+  const insurance = FAQ_ITEMS.find((item) => item.id === 'insurance');
+  assert.ok(insurance.answer.includes('가입 진행 중'));
+  assert.ok(!insurance.answer.includes('가입 완료'));
+  const experience = FAQ_ITEMS.find((item) => item.id === 'hospital_experience');
+  assert.ok(experience.answer.includes('기기 본체, 렌즈, 조작부에 손대지 않고 주변 바닥과 벽면 위주'));
 });
 
 test('2. 정상 질문은 Gemini 응답을 그대로 반환하고 showEstimateCta: true를 포함한다', async () => {
