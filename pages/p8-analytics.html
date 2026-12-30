@@ -59,17 +59,19 @@
   </section>
   <section class="analytics-panel"><h2>측정·연동 상태</h2><p id="analytics-integrations"></p><p id="analytics-strategy"></p></section>
   <section class="analytics-panel" id="chatbot-admin" aria-labelledby="chatbot-admin-title">
-   <div class="analytics-panel-head">
-    <h2 id="chatbot-admin-title">상담봇 질문 기록</h2>
-    <button type="button" id="chatbot-admin-refresh" class="admin-button secondary">새로고침 ↻</button>
-   </div>
-   <p class="analytics-help">고객이 자유 질문을 남기면 전화번호·이메일만 가린 채 여기에 쌓입니다. 질문 옆 칸에 모범 답변을 적어 저장하면 다음 답변부터 최우선으로 반영됩니다(최대 30초 내 · 재배포 불필요). 단가·보험 가입 완료처럼 금지된 표현이 든 모범 답변은 안전 문구로 대체됩니다.</p>
-   <p id="chatbot-admin-status" class="analytics-status" role="status" aria-live="polite"></p>
-   <div id="chatbot-admin-logs"></div>
-   <p id="chatbot-admin-empty" class="admin-empty" hidden>아직 기록된 질문이 없습니다.</p>
-   <h3>저장된 모범 답변</h3>
-   <div id="chatbot-admin-rules"></div>
-   <p id="chatbot-admin-rules-empty" class="analytics-help" hidden>저장된 모범 답변이 없습니다.</p>
+   <details class="chatbot-admin-collapse">
+    <summary><h2 id="chatbot-admin-title">상담봇 질문 기록 · 모범 답변 관리</h2></summary>
+    <div class="analytics-panel-head chatbot-admin-head">
+     <p class="analytics-help">고객이 자유 질문을 남기면 전화번호·이메일만 가린 채 여기에 쌓입니다. 질문 옆 칸에 모범 답변을 적어 저장하면 다음 답변부터 최우선으로 반영됩니다(최대 30초 내 · 재배포 불필요). 단가·보험 가입 완료처럼 금지된 표현이 든 모범 답변은 안전 문구로 대체됩니다.</p>
+     <button type="button" id="chatbot-admin-refresh" class="admin-button secondary">새로고침 ↻</button>
+    </div>
+    <p id="chatbot-admin-status" class="analytics-status" role="status" aria-live="polite"></p>
+    <div id="chatbot-admin-logs"></div>
+    <p id="chatbot-admin-empty" class="admin-empty" hidden>아직 기록된 질문이 없습니다.</p>
+    <h3>저장된 모범 답변</h3>
+    <div id="chatbot-admin-rules"></div>
+    <p id="chatbot-admin-rules-empty" class="analytics-help" hidden>저장된 모범 답변이 없습니다.</p>
+   </details>
   </section>
  </section>
 </main>{{footer}}{{dialog}}<script src="app.js" defer></script><script src="admin.js" type="module"></script></body></html>
