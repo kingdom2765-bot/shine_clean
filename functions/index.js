@@ -251,9 +251,12 @@ export const chatbotReply = onRequest(
     if (req.method !== 'POST') { res.status(405).json({ error: 'POST 요청을 사용해 주세요.' }); return; }
     try {
       const input = body(req);
-      const result = await chatbot.handle({ ip: req.ip, message: input.message, history: input.history });
+      // createChatbotService returns the request handler function itself (not an object with .handle).
+      const result = await chatbot({ ip: req.ip, message: input.message, history: input.history });
       res.status(result.status).json(result.body);
-    } catch {
+    } catch (error) {
+      // Log only the error type and a short message; never secrets, request bodies or user input.
+      console.error('chatbot_unhandled', { name: error?.name || 'Error', message: String(error?.message || '').slice(0, 200) });
       res.status(200).json({ reply: SAFE_FALLBACK_REPLY, showEstimateCta: true, fallback: true, limited: false, redirect: null });
     }
   }

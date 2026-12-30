@@ -178,3 +178,50 @@ test('retention cleanup still runs when daily aggregation encounters a failure',
   await assert.rejects(app.exports.analyticsMaintenance());
   assert.equal(app.db.docs.has('analytics_events/expired'), false);
 });
+async function chatbotRequest(app, body) {
+  const req = { method: 'POST', body, rawBody: Buffer.from(JSON.stringify(body ?? {})), ip: '127.0.0.1', headers: { origin } };
+  const result = { status: 200, headers: {} };
+  const res = { set(k, v) { result.headers[k] = v; return res; }, status(n) { result.status = n; return res; }, json(value) { result.body = value; return res; }, send(value) { result.body = value; return res; } };
+  await app.exports.chatbotReply(req, res);
+  return result;
+}
+test('chatbotReply runs the chatbot handler: input validation and rate limiting are reachable, not swallowed by the fallback catch', async () => {
+  const app = await harness();
+  const empty = await chatbotRequest(app, { message: '' });
+  assert.equal(empty.status, 400);
+  assert.match(empty.body.error, /300자/);
+  assert.equal(app.db.docs.size, 0);
+  const tooLong = await chatbotRequest(app, { message: '가'.repeat(301) });
+  assert.equal(tooLong.status, 400);
+  assert.equal(app.db.docs.size, 0);
+
+  const limitedApp = await harness();
+  const today = model.dayKey(Date.now());
+  limitedApp.db.docs.set(`analytics_limits/chat_all_${today}`, { count: 500, expiresAt: { toMillis: () => Date.now() + model.DAY } });
+  const limited = await chatbotRequest(limitedApp, { message: '화장실이랑 진료실 도구를 따로 쓰나요?' });
+  assert.equal(limited.status, 429);
+  assert.equal(limited.body.limited, true);
+  assert.equal(limited.body.redirect, '/p5-estimate.html');
+  assert.equal(limited.headers['Access-Control-Allow-Origin'], origin);
+});
+test('chatbotReply returns the safe fallback on an unexpected error and logs only the error name and message', async () => {
+  const app = await harness();
+  const errors = [];
+  const originalError = console.error;
+  console.error = (...args) => errors.push(args);
+  app.db.runTransaction = async () => { throw new TypeError('firestore unavailable'); };
+  try {
+    const failed = await chatbotRequest(app, { message: '테스트 질문 010-1111-2222' });
+    assert.equal(failed.status, 200);
+    assert.equal(failed.body.fallback, true);
+    assert.equal(failed.body.reply, chatbotManual.SAFE_FALLBACK_REPLY);
+  } finally {
+    console.error = originalError;
+  }
+  const entry = errors.find(([tag]) => tag === 'chatbot_unhandled');
+  assert.ok(entry, 'unhandled chatbot errors must be logged');
+  assert.deepEqual(Object.keys(entry[1]).sort(), ['message', 'name']);
+  assert.equal(entry[1].name, 'TypeError');
+  assert.equal(entry[1].message, 'firestore unavailable');
+  assert.ok(!JSON.stringify(entry).includes('010-1111-2222'));
+});
