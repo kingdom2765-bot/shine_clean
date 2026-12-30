@@ -271,3 +271,57 @@ test('WON-DEV-31 (6): 전용 페이지 모드([data-chatbot-page])는 플로팅 
   res2.document.querySelector('.chatbot-page-back').click();
   assert.equal(res2.getHrefSet(), './');
 });
+
+test('WON-DEV-32 (1): 모바일 하단 바가 3버튼(무료견적요청·전화상담·챗봇상담)이고 깊이에 맞는 chatbot.html 링크를 갖는다', async () => {
+  await build();
+  const targets = [
+    { path: 'index.html', expectedHref: './chatbot.html' },
+    { path: 'area/gangnam.html', expectedHref: '../chatbot.html' },
+    { path: 'clinic/dermatology.html', expectedHref: '../chatbot.html' },
+    { path: 'p5-estimate.html', expectedHref: './chatbot.html' },
+  ];
+  for (const { path, expectedHref } of targets) {
+    const html = await readFile(new URL(path, root), 'utf8');
+    const dom = new JSDOM(html);
+    const links = [...dom.window.document.querySelectorAll('.site-mobile-contact a')];
+    assert.equal(links.length, 3, `${path}: expected 3 links in .site-mobile-contact`);
+    assert.equal(links[0].textContent.trim(), '무료견적요청');
+    assert.ok(links[1].textContent.trim().startsWith('전화상담'));
+    assert.equal(links[2].textContent.trim(), '🤖 챗봇상담');
+    assert.equal(links[2].getAttribute('href'), expectedHref);
+    assert.ok(links[2].classList.contains('site-mobile-chatbot'));
+  }
+});
+
+test('WON-DEV-32 (2): 전용 페이지 chatbot.html이 빌드되고 noindex·위젯 연결·자리표시자 치환·sitemap 제외를 만족한다', async () => {
+  await build();
+  const html = await readFile(new URL('chatbot.html', root), 'utf8');
+  assert.ok(html.includes('data-chatbot-page'));
+  assert.ok(html.includes('class="chatbot-page-back"'));
+  assert.ok(html.includes('<meta name="robots" content="noindex'));
+  assert.match(html, /chat-widget\.css\?v=[a-f0-9]{12}/);
+  assert.ok(html.includes('chat-widget.js'));
+  assert.ok(!html.includes('{{'));
+
+  const sitemap = await readFile(new URL('sitemap.xml', root), 'utf8');
+  assert.ok(!sitemap.includes('chatbot.html'));
+});
+
+test('WON-DEV-32 (3): 빌드된 chatbot.html을 jsdom에 올리면 플로팅 버튼 없이 전용 페이지 UI가 마운트된다', async () => {
+  await build();
+  const html = await readFile(new URL('chatbot.html', root), 'utf8');
+  const { document } = await mountWidget({ html });
+  assert.equal(document.querySelector('.site-chatbot-toggle'), null);
+  const pageEl = document.querySelector('[data-chatbot-page]');
+  assert.ok(pageEl);
+  assert.equal(pageEl.querySelectorAll('.site-chatbot-faq-btn').length, 5);
+  assert.ok(pageEl.querySelector('.site-chatbot-form'));
+});
+
+test('WON-DEV-32 (4): cta-bar.css에 3열·노란 챗봇 버튼·모바일 플로팅 숨김·p5 제외 규칙이 있다', async () => {
+  const css = await readFile(new URL('cta-bar.css', root), 'utf8');
+  assert.ok(css.includes('repeat(3'));
+  assert.ok(css.includes('#FEE500'));
+  assert.match(css, /\.site-chatbot\s*\{\s*display:\s*none\s*!important/);
+  assert.ok(css.includes('body[data-page="p5-estimate"]'));
+});
