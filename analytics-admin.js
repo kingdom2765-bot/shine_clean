@@ -21,7 +21,7 @@ const channelHeaders = ['경로', '방문', '견적', '유효 문의', '계약',
 const channelRow = r => [r.label, number(r.visitors), number(r.estimates), number(r.qualified), number(r.contracts), r.visitors ? percent(r.estimates / r.visitors) : '0.0%'];
 
 export function createAnalyticsManager() {
-  let user, generation = 0, report, busy = false, reportRequest = 0, generatedLink = '';
+  let user, generation = 0, report, busy = false, reportRequest = 0, generatedLink = '', chatLogs = [], chatRules = [], chatRequest = 0;
   async function api(path, values = {}) {
     if (!user) throw new Error('관리자 로그인을 확인해 주세요.');
     if (!config.endpoint) throw new Error('방문 분석 서버 연결이 필요합니다. ANALYTICS.md의 배포 절차를 확인해 주세요.');
@@ -94,8 +94,114 @@ export function createAnalyticsManager() {
   $('#analytics-export').addEventListener('click', () => { if (report) download(`shine-analytics-${report.from}-${report.to}.csv`, [channelHeaders, ...report.channels.map(channelRow), ...report.campaigns.map(channelRow)]); });
   $('#analytics-link-form').addEventListener('submit', event => { event.preventDefault(); try { const url = new URL($('#link-url').value), site = new URL(config.siteUrl); if (url.origin !== site.origin || !url.pathname.startsWith(site.pathname)) throw new Error('현재 홈페이지 안의 연결 주소를 입력해 주세요.'); generatedLink = buildLink(url, { channel: $('#link-channel').value, campaign: $('#link-campaign').value.trim(), content: $('#link-content').value.trim(), term: $('#link-term').value.trim() }); $('#link-result').textContent = generatedLink; $('#link-copy').disabled = false; } catch (error) { generatedLink = ''; $('#link-copy').disabled = true; $('#link-result').textContent = error.message; } });
   $('#link-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(generatedLink); $('#link-result').textContent = `복사했습니다. ${generatedLink}`; } catch { $('#link-result').textContent = `주소를 선택해 복사해 주세요: ${generatedLink}`; } });
+  const formatKst = ms => typeof ms === 'number' && Number.isFinite(ms) ? new Date(ms + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ') : '—';
+  function renderChatbot(logs, rules) {
+    const logsHost = $('#chatbot-admin-logs'), logsEmpty = $('#chatbot-admin-empty');
+    if (logsHost) {
+      logsHost.replaceChildren(...logs.map(log => {
+        const card = el('article', undefined, 'analytics-flag');
+        const head = el('div', undefined, 'analytics-panel-head');
+        head.append(el('strong', formatKst(log.createdAt)));
+        if (log.fallback) head.append(el('span', '안전 문구', 'admin-badge'));
+        card.append(head, el('p', `질문: ${log.question}`), el('p', `답변: ${log.answer}`));
+        const form = el('form', undefined, 'chatbot-admin-rule-form');
+        const qInput = el('input'); qInput.name = 'questionPattern'; qInput.maxLength = 200; qInput.required = true; qInput.value = log.question || '';
+        const aInput = el('input'); aInput.name = 'answer'; aInput.maxLength = 400; aInput.required = true; aInput.placeholder = '다음부터 이 질문에는 이렇게 답해 주세요';
+        const saveBtn = el('button', '모범 답변 저장', 'admin-button secondary'); saveBtn.type = 'submit';
+        const errEl = el('p', undefined, 'analytics-status');
+        form.append(qInput, aInput, saveBtn);
+        form.addEventListener('submit', async event => {
+          event.preventDefault();
+          errEl.textContent = '';
+          saveBtn.disabled = true;
+          try {
+            await api('/chatbot/rules', { questionPattern: qInput.value, answer: aInput.value });
+            await loadChatbot();
+          } catch (error) {
+            errEl.textContent = error.message;
+          } finally {
+            saveBtn.disabled = false;
+          }
+        });
+        card.append(form, errEl);
+        return card;
+      }));
+    }
+    if (logsEmpty) logsEmpty.hidden = logs.length > 0;
+    const rulesHost = $('#chatbot-admin-rules'), rulesEmpty = $('#chatbot-admin-rules-empty');
+    if (rulesHost) {
+      rulesHost.replaceChildren(...rules.map(rule => {
+        const row = el('article', undefined, 'analytics-flag');
+        row.append(el('strong', rule.questionPattern), el('p', rule.answer), el('p', `수정: ${formatKst(rule.updatedAt)}`, 'analytics-help'));
+        const actions = el('div', undefined, 'analytics-actions');
+        const editBtn = el('button', '수정', 'admin-button secondary'); editBtn.type = 'button';
+        const delBtn = el('button', '삭제', 'admin-button secondary'); delBtn.type = 'button';
+        editBtn.addEventListener('click', () => {
+          row.replaceChildren();
+          const form = el('form', undefined, 'chatbot-admin-rule-form');
+          const qInput = el('input'); qInput.name = 'questionPattern'; qInput.maxLength = 200; qInput.required = true; qInput.value = rule.questionPattern;
+          const aInput = el('input'); aInput.name = 'answer'; aInput.maxLength = 400; aInput.required = true; aInput.value = rule.answer;
+          const saveBtn = el('button', '저장', 'admin-button'); saveBtn.type = 'submit';
+          const cancelBtn = el('button', '취소', 'admin-button secondary'); cancelBtn.type = 'button';
+          const errEl = el('p', undefined, 'analytics-status');
+          cancelBtn.addEventListener('click', () => renderChatbot(chatLogs, chatRules));
+          form.append(qInput, aInput, saveBtn, cancelBtn);
+          form.addEventListener('submit', async event => {
+            event.preventDefault();
+            errEl.textContent = ''; saveBtn.disabled = true;
+            try {
+              await api('/chatbot/rules', { id: rule.id, questionPattern: qInput.value, answer: aInput.value });
+              await loadChatbot();
+            } catch (error) {
+              errEl.textContent = error.message;
+            } finally {
+              saveBtn.disabled = false;
+            }
+          });
+          row.append(form, errEl);
+        });
+        delBtn.addEventListener('click', () => {
+          actions.replaceChildren(el('span', '이 모범 답변을 삭제할까요?'));
+          const confirmBtn = el('button', '삭제 확인', 'admin-button'); confirmBtn.type = 'button';
+          const cancelBtn = el('button', '취소', 'admin-button secondary'); cancelBtn.type = 'button';
+          cancelBtn.addEventListener('click', () => renderChatbot(chatLogs, chatRules));
+          confirmBtn.addEventListener('click', async () => {
+            confirmBtn.disabled = true;
+            try {
+              await api('/chatbot/rules/delete', { id: rule.id });
+              await loadChatbot();
+            } catch (error) {
+              if ($('#chatbot-admin-status')) $('#chatbot-admin-status').textContent = error.message;
+              confirmBtn.disabled = false;
+            }
+          });
+          actions.append(confirmBtn, cancelBtn);
+        });
+        actions.append(editBtn, delBtn);
+        row.append(actions);
+        return row;
+      }));
+    }
+    if (rulesEmpty) rulesEmpty.hidden = rules.length > 0;
+  }
+  async function loadChatbot() {
+    const current = generation, reqId = ++chatRequest;
+    if ($('#chatbot-admin-status')) $('#chatbot-admin-status').textContent = '';
+    try {
+      const data = await api('/chatbot/logs', {});
+      if (current !== generation || reqId !== chatRequest) return;
+      chatLogs = Array.isArray(data?.logs) ? data.logs : [];
+      chatRules = Array.isArray(data?.rules) ? data.rules : [];
+      renderChatbot(chatLogs, chatRules);
+    } catch (error) {
+      if (current === generation && reqId === chatRequest && $('#chatbot-admin-status')) {
+        $('#chatbot-admin-status').textContent = error.message;
+      }
+    }
+  }
+  $('#chatbot-admin-refresh')?.addEventListener('click', () => { if (user) void loadChatbot(); });
   return {
-    async login(nextUser) { user = nextUser; generation++; $('#admin-notice').textContent = ''; if (!config.endpoint) { $('#analytics-connection').textContent = '분석 서버 미연결 · 추적 링크 생성은 이용할 수 있습니다. 서버 배포 후 analytics-config.js의 endpoint와 enabled 설정이 필요합니다.'; $('#analytics-integrations').textContent = '방문 수집: 연결 전'; return; } await load(); try { const status = await api('/integrations'); $('#analytics-integrations').textContent = `방문 수집: ${config.enabled ? '활성' : '중지'} · 광고 플랫폼 API: ${status.platformApis === 'not-connected' ? '미연결' : '연결'}`; } catch (error) { $('#analytics-integrations').textContent = error.message; } },
-    clear() { generation++; reportRequest++; user = undefined; report = undefined; busy = false; $('#analytics-refresh').disabled = false; for (const id of ['#analytics-stats', '#analytics-trend', '#analytics-channels', '#analytics-campaigns', '#analytics-pages', '#analytics-contents', '#analytics-terms', '#analytics-suspicious']) $(id)?.replaceChildren(); for (const id of ['#analytics-connection', '#analytics-integrations', '#analytics-strategy', '#link-result']) if ($(id)) $(id).textContent = ''; $('#analytics-export').disabled = true; },
+    async login(nextUser) { user = nextUser; generation++; $('#admin-notice').textContent = ''; if (!config.endpoint) { $('#analytics-connection').textContent = '분석 서버 미연결 · 추적 링크 생성은 이용할 수 있습니다. 서버 배포 후 analytics-config.js의 endpoint와 enabled 설정이 필요합니다.'; $('#analytics-integrations').textContent = '방문 수집: 연결 전'; return; } await load(); try { const status = await api('/integrations'); $('#analytics-integrations').textContent = `방문 수집: ${config.enabled ? '활성' : '중지'} · 광고 플랫폼 API: ${status.platformApis === 'not-connected' ? '미연결' : '연결'}`; } catch (error) { $('#analytics-integrations').textContent = error.message; } await loadChatbot(); },
+    clear() { generation++; reportRequest++; chatRequest++; user = undefined; report = undefined; busy = false; chatLogs = []; chatRules = []; $('#analytics-refresh').disabled = false; for (const id of ['#analytics-stats', '#analytics-trend', '#analytics-channels', '#analytics-campaigns', '#analytics-pages', '#analytics-contents', '#analytics-terms', '#analytics-suspicious', '#chatbot-admin-logs', '#chatbot-admin-rules']) $(id)?.replaceChildren(); for (const id of ['#analytics-connection', '#analytics-integrations', '#analytics-strategy', '#link-result', '#chatbot-admin-status']) if ($(id)) $(id).textContent = ''; for (const id of ['#chatbot-admin-empty', '#chatbot-admin-rules-empty']) if ($(id)) $(id).hidden = true; $('#analytics-export').disabled = true; },
   };
 }

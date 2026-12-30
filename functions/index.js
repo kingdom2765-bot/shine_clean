@@ -168,6 +168,66 @@ export const analyticsApi = onRequest({ region, secrets: [hashKey], maxInstances
     if (path === '/integrations') {
       res.json({ collector: true, actualCalls: 'signed-webhook-or-manual', adCosts: 'manual-or-csv', platformApis: 'not-connected', conversionDelivery: 'csv-export', detailRetentionDays: 90, aggregateRetentionDays: 730 }); return;
     }
+    if (path === '/chatbot/logs') {
+      const [logSnap, ruleSnap] = await Promise.all([
+        db.collection('chatbot_logs').orderBy('createdAt', 'desc').limit(200).get(),
+        db.collection('chatbot_rules').limit(100).get(),
+      ]);
+      const logs = logSnap.docs.map(d => {
+        const data = d.data() || {};
+        return {
+          id: d.id,
+          question: typeof data.question === 'string' ? data.question : '',
+          answer: typeof data.answer === 'string' ? data.answer : '',
+          fallback: Boolean(data.fallback),
+          createdAt: typeof data.createdAt?.toMillis === 'function' ? data.createdAt.toMillis() : (typeof data.createdAt === 'number' ? data.createdAt : null),
+        };
+      });
+      const rules = ruleSnap.docs.map(d => {
+        const data = d.data() || {};
+        return {
+          id: d.id,
+          questionPattern: typeof data.questionPattern === 'string' ? data.questionPattern : '',
+          answer: typeof data.answer === 'string' ? data.answer : '',
+          active: data.active !== false,
+          updatedAt: typeof data.updatedAt?.toMillis === 'function' ? data.updatedAt.toMillis() : (typeof data.updatedAt === 'number' ? data.updatedAt : null),
+        };
+      }).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0) || a.id.localeCompare(b.id));
+      res.json({ logs, rules }); return;
+    }
+    if (path === '/chatbot/rules') {
+      const questionPattern = typeof input.questionPattern === 'string' ? input.questionPattern.trim() : '';
+      const answer = typeof input.answer === 'string' ? input.answer.trim() : '';
+      if (!questionPattern || questionPattern.length > 200 || !answer || answer.length > 400) {
+        throw new Error('모범 답변은 질문 예시 1~200자, 답변 1~400자로 입력해 주세요.');
+      }
+      let id = input.id;
+      let existingCreatedAt = null;
+      if (id !== undefined && id !== null && id !== '') {
+        if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(id)) throw new Error('규칙 ID를 확인해 주세요.');
+        const existing = await db.collection('chatbot_rules').doc(id).get();
+        existingCreatedAt = existing.exists ? (existing.data()?.createdAt ?? null) : null;
+      } else {
+        const existingRules = await db.collection('chatbot_rules').limit(51).get();
+        if (existingRules.size >= 50) throw new Error('모범 답변 규칙은 최대 50개까지 저장할 수 있습니다.');
+        id = `rule_${now.toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+      }
+      await db.collection('chatbot_rules').doc(id).set({
+        questionPattern,
+        answer,
+        active: true,
+        createdAt: existingCreatedAt || now,
+        updatedAt: now,
+        updatedBy: user.uid,
+      });
+      res.json({ saved: true, id }); return;
+    }
+    if (path === '/chatbot/rules/delete') {
+      const id = typeof input.id === 'string' ? input.id : '';
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) throw new Error('규칙 ID를 확인해 주세요.');
+      await db.collection('chatbot_rules').doc(id).delete();
+      res.json({ deleted: true }); return;
+    }
     res.status(404).json({ error: '지원하지 않는 요청입니다.' });
   } catch (error) { const status = error.status || (error.code ? 503 : 400); res.status(status).json({ error: status >= 500 ? '일시적으로 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' : error.message }); }
 });
