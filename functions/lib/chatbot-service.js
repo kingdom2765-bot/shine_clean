@@ -2,7 +2,7 @@ import { SYSTEM_PROMPT, SAFE_FALLBACK_REPLY, guardReply, maskPii } from './chatb
 import { pseudonym } from './service.js';
 import { DAY, dayKey } from './analytics-model.js';
 
-export const DEFAULT_CHATBOT_MODEL = 'gemini-2.5-flash-lite';
+export const DEFAULT_CHATBOT_MODEL = 'gemini-3.5-flash-lite';
 const MAX_MESSAGE_LENGTH = 300;
 const MAX_HISTORY_TURNS = 4;
 const LIMIT_PER_MINUTE = 10;

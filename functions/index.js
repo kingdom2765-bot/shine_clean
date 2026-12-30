@@ -28,7 +28,7 @@ const smtpHost = defineString('ESTIMATE_SMTP_HOST', { default: 'smtp.gmail.com' 
 const smtpPort = defineString('ESTIMATE_SMTP_PORT', { default: '465' });
 const mailTo = defineString('ESTIMATE_MAIL_TO', { default: DEFAULT_RECIPIENT });
 const geminiApiKey = defineSecret('GEMINI_API_KEY');
-const geminiModel = defineString('GEMINI_MODEL', { default: 'gemini-2.5-flash-lite' });
+const geminiModel = defineString('GEMINI_MODEL', { default: 'gemini-3.5-flash-lite' });
 
 const readOptionalSecret = (secret, envName) => {
   try {
