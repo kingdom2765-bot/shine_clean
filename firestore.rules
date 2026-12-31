@@ -77,7 +77,7 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'adminNotes', 'contractAmount', 'contractVat', 'updatedAt', 'updatedBy'])
-        && request.resource.data.status in ['new', 'consulting', 'quoted', 'contracted', 'closed']
+        && request.resource.data.status in ['new', 'consulting', 'quoted', 'contracted', 'settled', 'closed']
         && text(request.resource.data.adminNotes, 5000)
         && (!('contractAmount' in request.resource.data) || request.resource.data.contractAmount == null || (request.resource.data.contractAmount is int && request.resource.data.contractAmount >= 0 && request.resource.data.contractAmount <= 1000000000))
         && (!('contractVat' in request.resource.data) || request.resource.data.contractVat == null || request.resource.data.contractVat in ['unknown', 'exclusive', 'inclusive'])
