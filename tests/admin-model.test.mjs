@@ -3,13 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   statuses,
-  revenueStatuses,
-  isRevenueStatus,
-  calculateContractAmount,
-  formatWon,
+  vatTypes,
+  splitVatAmounts,
+  summarizePayments,
   formatContractAmount,
-  formatContractBreakdown,
-  summarizeAmountBucket,
   summarizeContractedAmount,
   filterEstimates,
   managementChanges,
@@ -21,7 +18,7 @@ const records = [
   { clinicName: '정산완료 치과', contactName: '김정산', phone: '01099998888', address: '서울 서초구', status: 'settled' },
 ];
 
-test('statuses define 6 lifecycle stages including settled and revenue status helpers', () => {
+test('statuses define 6 lifecycle stages including settled', () => {
   assert.deepEqual(Object.entries(statuses), [
     ['new', '신규'],
     ['consulting', '상담 중'],
@@ -30,11 +27,7 @@ test('statuses define 6 lifecycle stages including settled and revenue status he
     ['settled', '정산 완료'],
     ['closed', '종료'],
   ]);
-  assert.deepEqual(revenueStatuses, ['contracted', 'settled']);
-  assert.equal(isRevenueStatus('contracted'), true);
-  assert.equal(isRevenueStatus('settled'), true);
-  assert.equal(isRevenueStatus('quoted'), false);
-  assert.equal(isRevenueStatus('closed'), false);
+  assert.deepEqual(Object.keys(vatTypes), ['unknown', 'exclusive', 'inclusive']);
 });
 
 test('search normalizes formatted phone and combines status filter including settled', () => {
@@ -47,13 +40,121 @@ test('search normalizes formatted phone and combines status filter including set
   assert.equal(filterEstimates(records, '', 'all').length, 3);
 });
 
-test('management changes accept all 6 statuses including settled and enforce notes/amount limits', () => {
+test('splitVatAmounts computes 3-tier VAT and 50% settlement amounts', () => {
+  assert.deepEqual(splitVatAmounts(4200000, 'exclusive'), {
+    inclusive: 4620000,
+    exclusive: 4200000,
+    settlement: 2100000,
+    known: true,
+  });
+  assert.deepEqual(splitVatAmounts(4620000, 'inclusive'), {
+    inclusive: 4620000,
+    exclusive: 4200000,
+    settlement: 2100000,
+    known: true,
+  });
+  assert.deepEqual(splitVatAmounts(1000000, 'inclusive'), {
+    inclusive: 1000000,
+    exclusive: 909091,
+    settlement: 454546,
+    known: true,
+  });
+  assert.deepEqual(splitVatAmounts(955, 'exclusive'), {
+    inclusive: 1051,
+    exclusive: 955,
+    settlement: 478,
+    known: true,
+  });
+  assert.deepEqual(splitVatAmounts(0, 'exclusive'), {
+    inclusive: 0,
+    exclusive: 0,
+    settlement: 0,
+    known: true,
+  });
+  assert.deepEqual(splitVatAmounts(0, 'inclusive'), {
+    inclusive: 0,
+    exclusive: 0,
+    settlement: 0,
+    known: true,
+  });
+  const unknownResult = { inclusive: null, exclusive: null, settlement: null, known: false };
+  assert.deepEqual(splitVatAmounts(4200000, 'unknown'), unknownResult);
+  assert.deepEqual(splitVatAmounts(4200000), unknownResult);
+  assert.deepEqual(splitVatAmounts(4200000, '__proto__'), unknownResult);
+  for (const invalid of [undefined, null, NaN, Infinity, -1, '4200000']) {
+    assert.deepEqual(splitVatAmounts(invalid, 'exclusive'), unknownResult);
+  }
+});
+
+test('summarizePayments tracks split payments, readyToSettle on full payment, overpayment and unknown VAT', () => {
+  assert.deepEqual(summarizePayments(4200000, 'exclusive', []), {
+    paidTotal: 0,
+    remainingBalance: 2100000,
+    overpaid: false,
+    readyToSettle: false,
+  });
+  assert.deepEqual(
+    summarizePayments(4200000, 'exclusive', [
+      { date: '2027-01-01', amount: 1000000, memo: '1차 입금' },
+      { date: '2027-01-05', amount: 500000, memo: '2차 입금' },
+    ]),
+    {
+      paidTotal: 1500000,
+      remainingBalance: 600000,
+      overpaid: false,
+      readyToSettle: false,
+    },
+  );
+  assert.deepEqual(
+    summarizePayments(4200000, 'exclusive', [
+      { date: '2027-01-01', amount: 1000000, memo: '1차' },
+      { date: '2027-01-10', amount: 1100000, memo: '잔금 완납' },
+    ]),
+    {
+      paidTotal: 2100000,
+      remainingBalance: 0,
+      overpaid: false,
+      readyToSettle: true,
+    },
+  );
+  assert.deepEqual(
+    summarizePayments(4620000, 'inclusive', [
+      { date: '2027-01-01', amount: 1000000, memo: '1차' },
+      { date: '2027-01-10', amount: 1300000, memo: '초과 입금' },
+    ]),
+    {
+      paidTotal: 2300000,
+      remainingBalance: -200000,
+      overpaid: true,
+      readyToSettle: true,
+    },
+  );
+  assert.deepEqual(
+    summarizePayments(4200000, 'unknown', [{ date: '2027-01-01', amount: 500000, memo: '선입금' }]),
+    {
+      paidTotal: 500000,
+      remainingBalance: null,
+      overpaid: false,
+      readyToSettle: false,
+    },
+  );
+  assert.deepEqual(summarizePayments(null, 'exclusive'), {
+    paidTotal: 0,
+    remainingBalance: null,
+    overpaid: false,
+    readyToSettle: false,
+  });
+  assert.deepEqual(summarizePayments(0, 'exclusive', []), {
+    paidTotal: 0,
+    remainingBalance: 0,
+    overpaid: false,
+    readyToSettle: false,
+  });
+});
+
+test('managementChanges validates 6 statuses, notes, contractAmount, contractVat and settlementPayments', () => {
   assert.deepEqual(managementChanges('quoted', '견적 전달 완료'), { status: 'quoted', adminNotes: '견적 전달 완료' });
   assert.deepEqual(managementChanges('settled', '정산 완료 처리'), { status: 'settled', adminNotes: '정산 완료 처리' });
-  assert.deepEqual(
-    managementChanges('settled', '세금계산서 발행 완료', '1100000', 'inclusive'),
-    { status: 'settled', adminNotes: '세금계산서 발행 완료', contractAmount: 1100000, contractVat: 'inclusive' },
-  );
   assert.throws(() => managementChanges('__proto__', ''));
   assert.throws(() => managementChanges('new', '가'.repeat(5001)));
   assert.throws(() => managementChanges('new', null));
@@ -63,10 +164,6 @@ test('management changes accept all 6 statuses including settled and enforce not
     { status: 'contracted', adminNotes: '계약 완료', contractAmount: 950000, contractVat: 'exclusive' },
   );
   assert.deepEqual(
-    managementChanges('contracted', '0원 계약', '0', 'exclusive'),
-    { status: 'contracted', adminNotes: '0원 계약', contractAmount: 0, contractVat: 'exclusive' },
-  );
-  assert.deepEqual(
     managementChanges('contracted', '금액 삭제', '', 'unknown'),
     { status: 'contracted', adminNotes: '금액 삭제', contractAmount: null, contractVat: 'unknown' },
   );
@@ -74,114 +171,162 @@ test('management changes accept all 6 statuses including settled and enforce not
   assert.throws(() => managementChanges('contracted', '', '1000000001', 'exclusive'));
   assert.throws(() => managementChanges('contracted', '', '950000.5', 'exclusive'));
   assert.throws(() => managementChanges('contracted', '', '950000', 'invalid'));
+
+  const validPayments = [
+    { date: '2027-01-02', amount: 1000000, memo: '1차 입금', ignoredExtra: 'drop' },
+    { date: '2027-01-15', amount: 0, memo: '' },
+    { date: '2027-01-20', amount: 1000000000, memo: '가'.repeat(200) },
+    { date: '2027-01-25', amount: 500000 },
+  ];
+  assert.deepEqual(
+    managementChanges('settled', '정산 완료', '4200000', 'exclusive', validPayments),
+    {
+      status: 'settled',
+      adminNotes: '정산 완료',
+      contractAmount: 4200000,
+      contractVat: 'exclusive',
+      settlementPayments: [
+        { date: '2027-01-02', amount: 1000000, memo: '1차 입금' },
+        { date: '2027-01-15', amount: 0, memo: '' },
+        { date: '2027-01-20', amount: 1000000000, memo: '가'.repeat(200) },
+        { date: '2027-01-25', amount: 500000, memo: '' },
+      ],
+    },
+  );
+  assert.deepEqual(
+    managementChanges('contracted', '입금 초기화', '4200000', 'exclusive', []),
+    {
+      status: 'contracted',
+      adminNotes: '입금 초기화',
+      contractAmount: 4200000,
+      contractVat: 'exclusive',
+      settlementPayments: [],
+    },
+  );
+  const fiftyPayments = Array.from({ length: 50 }, (_, index) => ({
+    date: '2027-01-02',
+    amount: index * 1000,
+    memo: `${index + 1}회차`,
+  }));
+  assert.equal(
+    managementChanges('contracted', '', '4200000', 'exclusive', fiftyPayments).settlementPayments.length,
+    50,
+  );
+
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', null));
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', 'invalid'));
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', [...fiftyPayments, { date: '2027-01-02', amount: 1000, memo: '' }]));
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', [null]));
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', [{ date: '2027/01/02', amount: 1000, memo: '' }]));
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', [{ date: '2027-02-30', amount: 1000, memo: '' }]));
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', [{ date: '', amount: 1000, memo: '' }]));
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', [{ date: '2027-01-02', amount: -1, memo: '' }]));
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', [{ date: '2027-01-02', amount: 1000000001, memo: '' }]));
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', [{ date: '2027-01-02', amount: 1000.5, memo: '' }]));
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', [{ date: '2027-01-02', amount: NaN, memo: '' }]));
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', [{ date: '2027-01-02', amount: '', memo: '' }]));
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', [{ date: '2027-01-02', amount: true, memo: '' }]));
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', [{ date: '2027-01-02', amount: 1000, memo: '가'.repeat(201) }]));
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', [{ date: '2027-01-02', amount: 1000, memo: 123 }]));
+  assert.throws(() => managementChanges('contracted', '', '4200000', 'exclusive', [{ date: '2027-01-02', amount: 1000, memo: null }]));
 });
 
-test('3-tier VAT calculation computes supply, vat and total accurately for exclusive, inclusive and unknown', () => {
-  assert.deepEqual(calculateContractAmount(950000, 'exclusive'), {
-    entered: 950000, vatType: 'exclusive', vatConfirmed: true, supply: 950000, vat: 95000, total: 1045000,
-  });
-  assert.deepEqual(calculateContractAmount(955, 'exclusive'), {
-    entered: 955, vatType: 'exclusive', vatConfirmed: true, supply: 955, vat: 96, total: 1051,
-  });
-  assert.deepEqual(calculateContractAmount(1100000, 'inclusive'), {
-    entered: 1100000, vatType: 'inclusive', vatConfirmed: true, supply: 1000000, vat: 100000, total: 1100000,
-  });
-  assert.deepEqual(calculateContractAmount(3300000, 'inclusive'), {
-    entered: 3300000, vatType: 'inclusive', vatConfirmed: true, supply: 3000000, vat: 300000, total: 3300000,
-  });
-  assert.deepEqual(calculateContractAmount(950000, 'inclusive'), {
-    entered: 950000, vatType: 'inclusive', vatConfirmed: true, supply: 863636, vat: 86364, total: 950000,
-  });
-  assert.deepEqual(calculateContractAmount(1000000, 'inclusive'), {
-    entered: 1000000, vatType: 'inclusive', vatConfirmed: true, supply: 909091, vat: 90909, total: 1000000,
-  });
-  assert.deepEqual(calculateContractAmount(0, 'exclusive'), {
-    entered: 0, vatType: 'exclusive', vatConfirmed: true, supply: 0, vat: 0, total: 0,
-  });
-  assert.deepEqual(calculateContractAmount(0, 'inclusive'), {
-    entered: 0, vatType: 'inclusive', vatConfirmed: true, supply: 0, vat: 0, total: 0,
-  });
-  assert.deepEqual(calculateContractAmount(950000, 'unknown'), {
-    entered: 950000, vatType: 'unknown', vatConfirmed: false, supply: null, vat: null, total: null,
-  });
-  assert.deepEqual(calculateContractAmount(950000, '__proto__'), {
-    entered: 950000, vatType: 'unknown', vatConfirmed: false, supply: null, vat: null, total: null,
-  });
-  for (const invalid of [undefined, null, NaN, Infinity, -1, '950000']) {
-    assert.equal(calculateContractAmount(invalid, 'exclusive'), null);
-  }
-});
-
-test('contract amount and 3-tier breakdown formatting handle all VAT states', () => {
-  assert.equal(formatWon(undefined), '금액 미입력');
-  assert.equal(formatWon(950000), '950,000원');
+test('formatContractAmount handles missing, unknown, exclusive and inclusive amounts', () => {
   assert.equal(formatContractAmount(undefined), '금액 미입력');
   assert.equal(formatContractAmount(950000), '950,000원');
+  assert.equal(formatContractAmount(950000, 'unknown'), '950,000원');
   assert.equal(formatContractAmount(950000, 'exclusive'), '950,000원 (VAT 별도)');
   assert.equal(formatContractAmount(1100000, 'inclusive'), '1,100,000원 (VAT 포함)');
-  assert.equal(formatContractBreakdown(undefined), '금액 미입력');
-  assert.equal(formatContractBreakdown(950000, 'unknown'), '950,000원 (VAT 미확인)');
-  assert.equal(formatContractBreakdown(950000, 'exclusive'), '공급가액 950,000원 · 부가세 95,000원 · 합계 1,045,000원');
-  assert.equal(formatContractBreakdown(1100000, 'inclusive'), '공급가액 1,000,000원 · 부가세 100,000원 · 합계 1,100,000원');
 });
 
-test('summary counts contracted and settled records with 3-tier VAT totals and preserves legacy unknown compatibility', () => {
-  const legacy = summarizeContractedAmount([
+test('summarizeContractedAmount aggregates 3-tier VAT totals, settlement payments, per-record remaining and excludes unknown VAT', () => {
+  const summary = summarizeContractedAmount([
+    {
+      status: 'contracted',
+      contractAmount: 4200000,
+      contractVat: 'exclusive',
+      settlementPayments: [
+        { date: '2027-01-01', amount: 1000000, memo: '1차' },
+      ],
+    },
+    {
+      status: 'settled',
+      contractAmount: 2200000,
+      contractVat: 'inclusive',
+      settlementPayments: [
+        { date: '2027-01-02', amount: 1200000, memo: '초과 완납' },
+      ],
+    },
+    {
+      status: 'contracted',
+      contractAmount: 950000,
+      contractVat: 'unknown',
+    },
+    {
+      status: 'contracted',
+    },
+    {
+      status: 'quoted',
+      contractAmount: 700000,
+      contractVat: 'exclusive',
+      settlementPayments: [{ date: '2027-01-03', amount: 100000, memo: '무시 대상' }],
+    },
+    {
+      status: 'closed',
+      contractAmount: 800000,
+      contractVat: 'exclusive',
+    },
+  ]);
+
+  assert.deepEqual(summary, {
+    total: 6200000,
+    priced: 3,
+    contracted: 4,
+    supplyTotal: 6200000,
+    inclusiveTotal: 6820000,
+    settlementTotal: 3100000,
+    paidTotal: 2200000,
+    remainingTotal: 1100000,
+    settledCount: 1,
+    unsettledCount: 3,
+    unknownVatCount: 1,
+  });
+
+  const unknownOnly = summarizeContractedAmount([
     { status: 'contracted', contractAmount: 950000 },
     { status: 'contracted' },
     { status: 'quoted', contractAmount: 500000 },
   ]);
-  assert.equal(legacy.total, 950000);
-  assert.equal(legacy.priced, 1);
-  assert.equal(legacy.contracted, 2);
-  assert.equal(legacy.unpriced, 1);
-  assert.equal(legacy.unknownCount, 1);
-  assert.equal(legacy.unknownAmount, 950000);
-  assert.equal(legacy.supply, 0);
-  assert.equal(legacy.vat, 0);
-  assert.equal(legacy.gross, 0);
-
-  const summary = summarizeContractedAmount([
-    { status: 'contracted', contractAmount: 1000000, contractVat: 'exclusive' },
-    { status: 'settled', contractAmount: 1100000, contractVat: 'inclusive' },
-    { status: 'settled', contractAmount: 500000, contractVat: 'unknown' },
-    { status: 'settled' },
-    { status: 'quoted', contractAmount: 700000, contractVat: 'exclusive' },
-    { status: 'closed', contractAmount: 800000, contractVat: 'exclusive' },
-  ]);
-
-  assert.deepEqual(summary.byStatus.contracted, {
-    count: 1, priced: 1, unpriced: 0, confirmedCount: 1, unknownCount: 0,
-    supply: 1000000, vat: 100000, gross: 1100000, unknownAmount: 0, enteredTotal: 1000000, total: 1100000,
+  assert.deepEqual(unknownOnly, {
+    total: 0,
+    priced: 1,
+    contracted: 2,
+    supplyTotal: 0,
+    inclusiveTotal: 0,
+    settlementTotal: 0,
+    paidTotal: 0,
+    remainingTotal: 0,
+    settledCount: 0,
+    unsettledCount: 2,
+    unknownVatCount: 1,
   });
-  assert.deepEqual(summary.byStatus.settled, {
-    count: 3, priced: 2, unpriced: 1, confirmedCount: 1, unknownCount: 1,
-    supply: 1000000, vat: 100000, gross: 1100000, unknownAmount: 500000, enteredTotal: 1600000, total: 1600000,
-  });
-  assert.equal(summary.contracted, 4);
-  assert.equal(summary.contractedCount, 1);
-  assert.equal(summary.settledCount, 3);
-  assert.equal(summary.priced, 3);
-  assert.equal(summary.unpriced, 1);
-  assert.equal(summary.confirmedCount, 2);
-  assert.equal(summary.unknownCount, 1);
-  assert.equal(summary.supply, 2000000);
-  assert.equal(summary.vat, 200000);
-  assert.equal(summary.gross, 2200000);
-  assert.equal(summary.unknownAmount, 500000);
-  assert.equal(summary.enteredTotal, 2600000);
-  assert.equal(summary.total, 2700000);
-  assert.equal(summary.supply + summary.vat, summary.gross);
-  assert.equal(summary.gross + summary.unknownAmount, summary.total);
 
-  const emptyBucket = summarizeAmountBucket([]);
-  assert.deepEqual(emptyBucket, {
-    count: 0, priced: 0, unpriced: 0, confirmedCount: 0, unknownCount: 0,
-    supply: 0, vat: 0, gross: 0, unknownAmount: 0, enteredTotal: 0, total: 0,
+  assert.deepEqual(summarizeContractedAmount([]), {
+    total: 0,
+    priced: 0,
+    contracted: 0,
+    supplyTotal: 0,
+    inclusiveTotal: 0,
+    settlementTotal: 0,
+    paidTotal: 0,
+    remainingTotal: 0,
+    settledCount: 0,
+    unsettledCount: 0,
+    unknownVatCount: 0,
   });
 });
 
-test('firestore.rules allows all 6 estimate statuses including settled while preserving field constraints', async () => {
+test('firestore.rules allows all 6 statuses and settlementPayments list up to 50 items', async () => {
   const rules = await readFile(new URL('../firestore.rules', import.meta.url), 'utf8');
   assert.match(
     rules,
@@ -189,7 +334,11 @@ test('firestore.rules allows all 6 estimate statuses including settled while pre
   );
   assert.match(
     rules,
-    /affectedKeys\(\)\.hasOnly\(\['status', 'adminNotes', 'contractAmount', 'contractVat', 'updatedAt', 'updatedBy'\]\)/,
+    /affectedKeys\(\)\.hasOnly\(\['status', 'adminNotes', 'contractAmount', 'contractVat', 'settlementPayments', 'updatedAt', 'updatedBy'\]\)/,
   );
   assert.match(rules, /request\.resource\.data\.contractVat in \['unknown', 'exclusive', 'inclusive'\]/);
+  assert.match(
+    rules,
+    /request\.resource\.data\.settlementPayments is list && request\.resource\.data\.settlementPayments\.size\(\) <= 50/,
+  );
 });
