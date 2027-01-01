@@ -31,6 +31,10 @@ test('WON-DEV-36: clinic/dentistry unit chair non-contact standard and wn-190 li
   assert.doesNotMatch(html, /\{\{[^}]+\}\}/);
   const doc = new JSDOM(html, { url: 'https://www.wonnaecare.co.kr/clinic/dentistry.html' }).window.document;
 
+  const expectedTitle = '치과 병원청소 업체 | 유니트체어 주변 바닥·정기관리 - 원내케어';
+  assert.equal(doc.title, expectedTitle);
+  assert.equal(doc.querySelector('meta[property="og:title"]')?.content, expectedTitle);
+
   const desc = doc.querySelector('meta[name="description"]')?.content || '';
   assert.ok(desc.length >= 80 && desc.length <= 160, `description length: ${desc.length}`);
   assert.ok(desc.includes('유니트체어 본체 비접촉'));
@@ -122,5 +126,27 @@ test('WON-DEV-36: wn-190 mutual link to clinic/dentistry and non-contact scope r
 
   for (const pattern of forbiddenPatterns) {
     assert.doesNotMatch(prose.textContent, pattern, `wn-190 forbidden ${pattern}`);
+  }
+});
+
+test('WON-DEV-36: p1-hospital-regular-cleaning links to wn-190 and dentistry boundary table', async () => {
+  const html = await read('p1-hospital-regular-cleaning.html');
+  assert.doesNotMatch(html, /\{\{[^}]+\}\}/);
+  const doc = new JSDOM(html, { url: 'https://www.wonnaecare.co.kr/p1-hospital-regular-cleaning.html' }).window.document;
+
+  const wn190Link = doc.querySelector('#service-process a[href="./info/building-hygiene-business-report-check/"]');
+  assert.ok(wn190Link, 'p1 missing wn-190 link');
+  assert.ok(wn190Link.textContent.includes('건물위생관리업 영업신고 확인 방법'));
+
+  const dentistryBoundaryLink = doc.querySelector('#service-process a[href="./clinic/dentistry.html#dentistry-boundary-table"]');
+  assert.ok(dentistryBoundaryLink, 'p1 missing dentistry boundary table link');
+  assert.ok(dentistryBoundaryLink.textContent.includes('치과 유니트체어 주변 비접촉 작업 기준'));
+
+  const dentistryDoc = new JSDOM(await read('clinic/dentistry.html')).window.document;
+  assert.ok(dentistryDoc.querySelector('#dentistry-boundary-table'), 'dentistry missing #dentistry-boundary-table target');
+
+  const mainText = doc.querySelector('main').textContent;
+  for (const pattern of forbiddenPatterns) {
+    assert.doesNotMatch(mainText, pattern, `p1 forbidden ${pattern}`);
   }
 });
