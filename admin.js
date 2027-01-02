@@ -1,6 +1,7 @@
 import { loadFirestore } from './firebase-client.js';
 import {
   statuses,
+  vatTypes,
   splitVatAmounts,
   summarizePayments,
   formatContractAmount,
@@ -24,6 +25,7 @@ const deletion = $('#admin-delete-dialog');
 const notice = (message, error = false) => { $('#admin-notice').textContent = message; $('#admin-notice').classList.toggle('error', error); };
 const date = value => value?.toDate ? new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Seoul' }).format(value.toDate()) : '—';
 const won = value => `${Math.round(value).toLocaleString('ko-KR')}원`;
+const hasValidAmount = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 const todayKst = () => {
   try {
     return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -59,10 +61,10 @@ function renderSettlementSummary(summary) {
   );
   const cards = [
     ['inclusive', 'VAT 포함 합계', won(summary.inclusiveTotal), '부가세 10% 포함 기준'],
-    ['exclusive', '공급가액 합계 (VAT 별도)', won(summary.supplyTotal), '월 계약 공급가액 기준'],
-    ['settlement', '정산금 합계 (50%)', won(summary.settlementTotal), '공급가액의 50% 기준'],
-    ['paid', '정산 입금 합계', won(summary.paidTotal), '등록된 분할·일괄 입금 누계'],
-    ['remaining', '미정산 잔액 합계', won(summary.remainingTotal), '건별 미정산 잔액 합산'],
+    ['exclusive', 'VAT 제외(공급가액) 합계', won(summary.supplyTotal), '월 계약 공급가액 기준'],
+    ['settlement', '정산금액(50%) 합계', won(summary.settlementTotal), '공급가액의 50% 기준'],
+    ['paid', '입금 완료 합계', won(summary.paidTotal), '등록된 분할·일괄 입금 누계'],
+    ['remaining', '남은 미정산 잔액', won(summary.remainingTotal), '건별 남은 미정산 잔액 합산'],
     ['progress', '정산 진행 현황', `완료 ${summary.settledCount}건 · 미정산 ${summary.unsettledCount}건`, `계약·정산 총 ${summary.contracted}건`],
   ].map(([metric, label, value, subtext]) => {
     const card = node('div', undefined, 'admin-settlement-card');
@@ -87,10 +89,16 @@ function renderRowAmountTiers(record) {
   const split = splitVatAmounts(record.contractAmount, record.contractVat);
   const payment = summarizePayments(record.contractAmount, record.contractVat, record.settlementPayments);
   if (split.known) {
+    const vatLabel = vatTypes[record.contractVat];
+    if (vatLabel) {
+      const vatBadge = node('span', `${vatLabel} 기준`, 'admin-badge admin-vat-badge');
+      vatBadge.dataset.vat = record.contractVat;
+      tiers.append(vatBadge);
+    }
     for (const [tier, text] of [
-      ['inclusive', `VAT포함 ${won(split.inclusive)}`],
-      ['exclusive', `공급가액 ${won(split.exclusive)}`],
-      ['settlement', `정산금(50%) ${won(split.settlement)}`],
+      ['inclusive', `VAT 포함(합계) ${won(split.inclusive)}`],
+      ['exclusive', `VAT 제외(공급가액) ${won(split.exclusive)}`],
+      ['settlement', `정산금액(50%) ${won(split.settlement)}`],
     ]) {
       const badge = node('span', text, 'admin-badge admin-tier-badge');
       badge.dataset.tier = tier;
@@ -105,7 +113,7 @@ function renderRowAmountTiers(record) {
       payBadge.dataset.state = 'complete';
       tiers.append(payBadge);
     } else if (payment.paidTotal > 0) {
-      const payBadge = node('span', `입금 ${won(payment.paidTotal)} · 잔액 ${won(payment.remainingBalance)}`, 'admin-badge admin-payment-badge');
+      const payBadge = node('span', `입금 ${won(payment.paidTotal)} · 남은 미정산 잔액 ${won(payment.remainingBalance)}`, 'admin-badge admin-payment-badge');
       payBadge.dataset.state = 'partial';
       tiers.append(payBadge);
     } else if (record.status === 'settled') {
@@ -113,7 +121,7 @@ function renderRowAmountTiers(record) {
       payBadge.dataset.state = 'settled-unrecorded';
       tiers.append(payBadge);
     }
-  } else if (typeof record.contractAmount === 'number' && Number.isFinite(record.contractAmount) && record.contractAmount >= 0) {
+  } else if (hasValidAmount(record.contractAmount)) {
     tiers.append(node('span', formatContractAmount(record.contractAmount, record.contractVat), 'admin-badge admin-amount-badge'));
     const unknownBadge = node('span', 'VAT 미확인 · 3단 계산 불가', 'admin-badge admin-amount-badge');
     unknownBadge.dataset.vat = 'unknown';
@@ -142,22 +150,24 @@ function renderDetailPreview() {
     if (!parsed.valid) {
       preview.replaceChildren(node('p', '월 계약금액은 0원 이상 10억원 이하의 정수로 입력해 주세요.', 'admin-vat-preview-msg error'));
     } else if (parsed.empty) {
-      preview.replaceChildren(node('p', '월 계약금액과 VAT 구분을 입력하면 VAT 포함·공급가액·정산금(50%)이 자동 계산됩니다.', 'admin-vat-preview-msg'));
+      preview.replaceChildren(node('p', '월 계약금액과 VAT 구분을 입력하면 VAT 포함(합계)·VAT 제외(공급가액)·정산금액(50%)이 자동 계산됩니다.', 'admin-vat-preview-msg'));
     } else if (!split.known) {
-      preview.replaceChildren(node('p', 'VAT 구분(VAT 별도 또는 VAT 포함)을 선택하면 3단 금액과 정산금(50%)이 자동 계산됩니다.', 'admin-vat-preview-msg warn'));
+      preview.replaceChildren(node('p', 'VAT 구분(VAT 별도 또는 VAT 포함)을 선택하면 VAT 포함(합계)·VAT 제외(공급가액)·정산금액(50%)이 자동 계산됩니다.', 'admin-vat-preview-msg warn'));
     } else {
+      const basis = node('p', `VAT 구분: ${vatTypes[vat]} 기준`, 'admin-vat-preview-basis');
+      basis.dataset.vat = vat;
       const grid = node('div', undefined, 'admin-vat-preview-grid');
       for (const [tier, label, value] of [
-        ['inclusive', 'VAT 포함', won(split.inclusive)],
-        ['exclusive', '공급가액 (VAT 별도)', won(split.exclusive)],
-        ['settlement', '정산금 (50%)', won(split.settlement)],
+        ['inclusive', 'VAT 포함(합계)', won(split.inclusive)],
+        ['exclusive', 'VAT 제외(공급가액)', won(split.exclusive)],
+        ['settlement', '정산금액(50%)', won(split.settlement)],
       ]) {
         const item = node('div', undefined, 'admin-vat-preview-item');
         item.dataset.tier = tier;
         item.append(node('span', label), node('strong', value));
         grid.append(item);
       }
-      preview.replaceChildren(grid);
+      preview.replaceChildren(basis, grid);
     }
   }
   if (paymentSummary) {
@@ -167,11 +177,12 @@ function renderDetailPreview() {
       if (pay.overpaid) {
         parts.push(node('span', ' · 초과 입금 '), node('strong', won(Math.abs(pay.remainingBalance)), 'admin-payment-overpaid'));
       } else {
-        parts.push(node('span', ' · 미정산 잔액 '), node('strong', won(pay.remainingBalance)));
+        parts.push(node('span', ' · 남은 미정산 잔액 '), node('strong', won(pay.remainingBalance)));
       }
       if (pay.readyToSettle) {
         if ($('#admin-status')?.value !== 'settled') {
-          parts.push(node('span', ' · 정산금 완납', 'admin-payment-ready'));
+          const readyRow = node('div', undefined, 'admin-payment-ready-row');
+          readyRow.append(node('span', '정산금액(50%)이 모두 입금되었습니다. 처리 상태를 "정산 완료"로 변경해 주세요.', 'admin-payment-ready'));
           const applyButton = node('button', '정산 완료로 전환', 'admin-text-button admin-apply-settled');
           applyButton.type = 'button';
           applyButton.id = 'admin-apply-settled';
@@ -180,13 +191,14 @@ function renderDetailPreview() {
             if ($('#admin-status')) $('#admin-status').value = 'settled';
             renderDetailPreview();
           });
-          parts.push(applyButton);
+          readyRow.append(applyButton);
+          parts.push(readyRow);
         } else {
           parts.push(node('span', ' · 정산 완료 상태', 'admin-payment-ready'));
         }
       }
     } else {
-      parts.push(node('span', ' · VAT 구분 입력 시 잔액 자동 계산'));
+      parts.push(node('span', ' · VAT 구분 입력 시 남은 미정산 잔액 자동 계산'));
     }
     paymentSummary.replaceChildren(...parts);
   }
@@ -263,8 +275,8 @@ function render() {
       node('span', ' · 상담 중 '), node('strong', `${consultingCount}건`),
       node('span', ' · 계약 완료 '), node('strong', `${summary.unsettledCount}건`),
       node('span', ' · 정산 완료 '), node('strong', `${summary.settledCount}건`),
-      node('span', ` · 정산금 합계 `), node('strong', won(summary.settlementTotal)),
-      node('span', ` (잔액 ${won(summary.remainingTotal)})`),
+      node('span', ' · 정산금액(50%) 합계 '), node('strong', won(summary.settlementTotal)),
+      node('span', ` (남은 미정산 잔액 ${won(summary.remainingTotal)})`),
     ];
     if (summary.unknownVatCount > 0) {
       barParts.push(node('span', ` · VAT 미확인 ${summary.unknownVatCount}건`));
@@ -281,7 +293,7 @@ function render() {
   $('#admin-list').replaceChildren(...filtered.map(record => {
     const button = node('button', undefined, 'admin-row'); button.type = 'button';
     const title = node('div'); title.append(node('h3', record.clinicName || '병원명 없음'), node('p', record.clinicType));
-    if (record.status === 'contracted' || record.status === 'settled') {
+    if (record.status === 'contracted' || record.status === 'settled' || hasValidAmount(record.contractAmount)) {
       title.append(renderRowAmountTiers(record));
     }
     const time = node('time', date(record.createdAt));

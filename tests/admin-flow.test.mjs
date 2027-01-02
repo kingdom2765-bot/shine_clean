@@ -194,6 +194,11 @@ test('WON-DEV-35: p6 renders 6 status stages, 3-tier VAT amounts, settlement sum
       clinicName: '노원 정형외과', contactName: '정팀장', phone: '01099990000', address: '서울 노원구',
       clinicType: '정형외과 / 재활', frequency: '주 5회 (월~금)', status: 'quoted',
       contractAmount: 700000, contractVat: 'exclusive',
+      createdAt: stamp(1500),
+    }],
+    ['rec-quoted-empty', {
+      clinicName: '강동 이비인후과', contactName: '한실장', phone: '01088887777', address: '서울 강동구',
+      clinicType: '내과 / 이비인후과', frequency: '주 3회', status: 'quoted',
       createdAt: stamp(1000),
     }],
   ];
@@ -235,17 +240,24 @@ test('WON-DEV-35: p6 renders 6 status stages, 3-tier VAT amounts, settlement sum
     [
       ['new', '신규', '0'],
       ['consulting', '상담 중', '0'],
-      ['quoted', '견적 전달', '1'],
+      ['quoted', '견적 전달', '2'],
       ['contracted', '계약 완료', '3'],
       ['settled', '정산 완료', '1'],
       ['closed', '종료', '0'],
     ],
   );
 
-  // Settlement summary cards reflect summarizeContractedAmount totals
+  // Settlement summary cards reflect exact spec labels and summarizeContractedAmount totals (quoted excluded from totals)
   const summarySection = $('#admin-settlement-summary');
   assert.equal(summarySection.hidden, false);
+  const metricLabel = name => summarySection.querySelector(`.admin-settlement-card[data-metric="${name}"] span`).textContent;
   const metric = name => summarySection.querySelector(`.admin-settlement-card[data-metric="${name}"] strong`).textContent;
+  assert.equal(metricLabel('inclusive'), 'VAT 포함 합계');
+  assert.equal(metricLabel('exclusive'), 'VAT 제외(공급가액) 합계');
+  assert.equal(metricLabel('settlement'), '정산금액(50%) 합계');
+  assert.equal(metricLabel('paid'), '입금 완료 합계');
+  assert.equal(metricLabel('remaining'), '남은 미정산 잔액');
+  assert.equal(metricLabel('progress'), '정산 진행 현황');
   assert.equal(metric('inclusive'), '6,820,000원');
   assert.equal(metric('exclusive'), '6,200,000원');
   assert.equal(metric('settlement'), '3,100,000원');
@@ -254,23 +266,27 @@ test('WON-DEV-35: p6 renders 6 status stages, 3-tier VAT amounts, settlement sum
   assert.equal(metric('progress'), '완료 1건 · 미정산 3건');
   assert.match(summarySection.querySelector('.admin-settlement-note').textContent, /VAT 미확인 1건/);
 
-  // Summary bar includes settled & settlement totals
+  // Summary bar includes settled & unified 정산금액(50%) totals
   assert.match($('#admin-summary-bar').textContent, /계약 완료 3건/);
   assert.match($('#admin-summary-bar').textContent, /정산 완료 1건/);
-  assert.match($('#admin-summary-bar').textContent, /정산금 합계 3,100,000원/);
-  assert.match($('#admin-summary-bar').textContent, /잔액 1,100,000원/);
+  assert.match($('#admin-summary-bar').textContent, /정산금액\(50%\) 합계 3,100,000원/);
+  assert.match($('#admin-summary-bar').textContent, /남은 미정산 잔액 1,100,000원/);
 
-  // Row 3-tier display per record
+  // Row 3-tier display and VAT basis badges per record (including quoted with amount)
   const rows = $$('#admin-list .admin-row');
-  assert.equal(rows.length, 5);
-  assert.match(rows[0].textContent, /VAT포함 4,620,000원/);
-  assert.match(rows[0].textContent, /공급가액 4,200,000원/);
-  assert.match(rows[0].textContent, /정산금\(50%\) 2,100,000원/);
-  assert.match(rows[0].textContent, /입금 1,000,000원 · 잔액 1,100,000원/);
+  assert.equal(rows.length, 6);
+  assert.equal(rows[0].querySelector('.admin-vat-badge').textContent, 'VAT 별도 기준');
+  assert.equal(rows[0].querySelector('.admin-vat-badge').dataset.vat, 'exclusive');
+  assert.match(rows[0].textContent, /VAT 포함\(합계\) 4,620,000원/);
+  assert.match(rows[0].textContent, /VAT 제외\(공급가액\) 4,200,000원/);
+  assert.match(rows[0].textContent, /정산금액\(50%\) 2,100,000원/);
+  assert.match(rows[0].textContent, /입금 1,000,000원 · 남은 미정산 잔액 1,100,000원/);
 
-  assert.match(rows[1].textContent, /VAT포함 2,200,000원/);
-  assert.match(rows[1].textContent, /공급가액 2,000,000원/);
-  assert.match(rows[1].textContent, /정산금\(50%\) 1,000,000원/);
+  assert.equal(rows[1].querySelector('.admin-vat-badge').textContent, 'VAT 포함 기준');
+  assert.equal(rows[1].querySelector('.admin-vat-badge').dataset.vat, 'inclusive');
+  assert.match(rows[1].textContent, /VAT 포함\(합계\) 2,200,000원/);
+  assert.match(rows[1].textContent, /VAT 제외\(공급가액\) 2,000,000원/);
+  assert.match(rows[1].textContent, /정산금액\(50%\) 1,000,000원/);
   assert.match(rows[1].textContent, /입금 1,200,000원 · 초과 200,000원/);
   assert.equal(rows[1].querySelector('.admin-row-badge').dataset.status, 'settled');
   assert.equal(rows[1].querySelector('.admin-row-badge').textContent, '정산 완료');
@@ -278,7 +294,17 @@ test('WON-DEV-35: p6 renders 6 status stages, 3-tier VAT amounts, settlement sum
   assert.match(rows[2].textContent, /950,000원/);
   assert.match(rows[2].textContent, /VAT 미확인 · 3단 계산 불가/);
   assert.match(rows[3].textContent, /금액 미입력/);
-  assert.equal(rows[4].querySelector('.admin-amount-tiers'), null);
+
+  // Quoted record with amount shows VAT basis + 3-tier badges (while excluded from contracted summary totals)
+  assert.equal(rows[4].querySelector('.admin-vat-badge').textContent, 'VAT 별도 기준');
+  assert.match(rows[4].textContent, /VAT 포함\(합계\) 770,000원/);
+  assert.match(rows[4].textContent, /VAT 제외\(공급가액\) 700,000원/);
+  assert.match(rows[4].textContent, /정산금액\(50%\) 350,000원/);
+  // Quoted record without amount omits tier block
+  assert.equal(rows[5].querySelector('.admin-amount-tiers'), null);
+
+  // Never uses legacy '정산금' label without '액'
+  assert.equal(/정산금(?!액)/.test($('#admin-dashboard').textContent), false);
 
   // Filter by settled status
   $('#admin-filter').value = 'settled';
@@ -313,17 +339,28 @@ test('WON-DEV-35: detail dialog previews 3-tier VAT live, manages split payments
   app.click('.admin-row');
   assert.equal($('#admin-detail').open, true);
 
-  // Live 3-tier VAT preview on open
-  assert.match($('#admin-vat-preview').textContent, /4,620,000원/);
-  assert.match($('#admin-vat-preview').textContent, /4,200,000원/);
-  assert.match($('#admin-vat-preview').textContent, /2,100,000원/);
+  // Live 3-tier VAT preview on open with exact spec labels
+  assert.match($('#admin-vat-preview').textContent, /VAT 구분: VAT 별도 기준/);
+  assert.deepEqual(
+    $$('#admin-vat-preview .admin-vat-preview-item').map(item => [
+      item.dataset.tier,
+      item.querySelector('span').textContent,
+      item.querySelector('strong').textContent,
+    ]),
+    [
+      ['inclusive', 'VAT 포함(합계)', '4,620,000원'],
+      ['exclusive', 'VAT 제외(공급가액)', '4,200,000원'],
+      ['settlement', '정산금액(50%)', '2,100,000원'],
+    ],
+  );
   assert.match($('#admin-payment-summary').textContent, /누적 입금 1,000,000원/);
-  assert.match($('#admin-payment-summary').textContent, /미정산 잔액 1,100,000원/);
+  assert.match($('#admin-payment-summary').textContent, /남은 미정산 잔액 1,100,000원/);
 
   // Switch VAT to unknown shows warning preview
   $('#admin-contract-vat').value = 'unknown';
   $('#admin-contract-vat').dispatchEvent(new app.dom.window.Event('change', { bubbles: true }));
   assert.match($('#admin-vat-preview').textContent, /VAT 구분\(VAT 별도 또는 VAT 포함\)을 선택하면/);
+  assert.match($('#admin-vat-preview').textContent, /정산금액\(50%\)/);
 
   // Switch back to exclusive and add 2nd payment to complete settlement
   $('#admin-contract-vat').value = 'exclusive';
@@ -344,13 +381,19 @@ test('WON-DEV-35: detail dialog previews 3-tier VAT live, manages split payments
   assert.match($('#admin-detail-feedback').textContent, /입금액은 0원 이상/);
   assert.equal(app.store.get('rec-1').settlementPayments.length, 1);
 
-  // Valid remaining payment triggers readyToSettle quick button
+  // Valid remaining payment triggers exact full-payment notice without auto-mutating status
   secondAmount.value = '1100000';
   secondAmount.dispatchEvent(new app.dom.window.Event('input', { bubbles: true }));
   secondMemo.value = '잔금 완납';
   secondMemo.dispatchEvent(new app.dom.window.Event('input', { bubbles: true }));
   assert.match($('#admin-payment-summary').textContent, /누적 입금 2,100,000원/);
-  assert.match($('#admin-payment-summary').textContent, /미정산 잔액 0원/);
+  assert.match($('#admin-payment-summary').textContent, /남은 미정산 잔액 0원/);
+  assert.equal(
+    $('#admin-payment-summary').textContent.includes('정산금액(50%)이 모두 입금되었습니다. 처리 상태를 "정산 완료"로 변경해 주세요.'),
+    true,
+  );
+  assert.equal($('#admin-status').value, 'contracted', 'status stays manual until admin confirms');
+  assert.equal(/정산금(?!액)/.test($('#admin-detail').textContent), false);
   assert.ok($('#admin-apply-settled'));
 
   app.click('#admin-apply-settled');
@@ -376,7 +419,7 @@ test('WON-DEV-35: detail dialog previews 3-tier VAT live, manages split payments
   assert.equal($$('#admin-payment-list .admin-payment-row').length, 2);
   $$('#admin-payment-list .admin-payment-remove')[1].click();
   assert.equal($$('#admin-payment-list .admin-payment-row').length, 1);
-  assert.match($('#admin-payment-summary').textContent, /미정산 잔액 1,100,000원/);
+  assert.match($('#admin-payment-summary').textContent, /남은 미정산 잔액 1,100,000원/);
   $('#admin-status').value = 'contracted';
   app.submit('#admin-edit-form');
   await until(() => !$('#admin-save').disabled);
