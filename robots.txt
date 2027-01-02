@@ -1,0 +1,96 @@
+# 원내케어(wonnaecare.co.kr) — 검색엔진·AI 답변엔진 크롤러 허용
+# 견적·거래처·방문분석 관리자 화면은 수집하지 않도록 막습니다.
+
+User-agent: Googlebot
+Allow: /
+Disallow: /p6-admin.html
+Disallow: /p7-clients.html
+Disallow: /p8-analytics.html
+Disallow: /p9-field.html
+
+User-agent: Yeti
+Allow: /
+Disallow: /p6-admin.html
+Disallow: /p7-clients.html
+Disallow: /p8-analytics.html
+Disallow: /p9-field.html
+
+User-agent: Daum
+Allow: /
+Disallow: /p6-admin.html
+Disallow: /p7-clients.html
+Disallow: /p8-analytics.html
+Disallow: /p9-field.html
+
+User-agent: Bingbot
+Allow: /
+Disallow: /p6-admin.html
+Disallow: /p7-clients.html
+Disallow: /p8-analytics.html
+Disallow: /p9-field.html
+
+User-agent: Applebot
+Allow: /
+Disallow: /p6-admin.html
+Disallow: /p7-clients.html
+Disallow: /p8-analytics.html
+Disallow: /p9-field.html
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /p6-admin.html
+Disallow: /p7-clients.html
+Disallow: /p8-analytics.html
+Disallow: /p9-field.html
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /p6-admin.html
+Disallow: /p7-clients.html
+Disallow: /p8-analytics.html
+Disallow: /p9-field.html
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /p6-admin.html
+Disallow: /p7-clients.html
+Disallow: /p8-analytics.html
+Disallow: /p9-field.html
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /p6-admin.html
+Disallow: /p7-clients.html
+Disallow: /p8-analytics.html
+Disallow: /p9-field.html
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /p6-admin.html
+Disallow: /p7-clients.html
+Disallow: /p8-analytics.html
+Disallow: /p9-field.html
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /p6-admin.html
+Disallow: /p7-clients.html
+Disallow: /p8-analytics.html
+Disallow: /p9-field.html
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /p6-admin.html
+Disallow: /p7-clients.html
+Disallow: /p8-analytics.html
+Disallow: /p9-field.html
+
+User-agent: *
+Allow: /
+Disallow: /p6-admin.html
+Disallow: /p7-clients.html
+Disallow: /p8-analytics.html
+Disallow: /p9-field.html
+
+Sitemap: https://www.wonnaecare.co.kr/sitemap.xml
+Sitemap: https://www.wonnaecare.co.kr/rss.xml
